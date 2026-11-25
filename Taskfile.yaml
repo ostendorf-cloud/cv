@@ -166,6 +166,11 @@ tasks:
       - scripts/install-typst_test.sh
       - scripts/check-pdf-pages_test.sh
 
+  test:shell:
+    desc: Tests of the profile README script, against a fake gh
+    cmds:
+      - scripts/test-update-profile-readme.sh
+
   check:
     desc: Every check, one after another
     cmds:
@@ -191,6 +196,7 @@ tasks:
       - task: build:cv
       - task: build:cvd
       - task: test:go
+      - task: test:shell
 
   fmt:
     desc: Format Go code
