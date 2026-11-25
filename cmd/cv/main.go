@@ -32,7 +32,7 @@ Usage:
 Commands:
   version    print the version
   validate   validate data/cv.de.yaml and data/cv.en.yaml
-  render     render an artefact, json or pdf
+  render     render an artefact, json, pdf or readme
   suggest-skills
              print skills the repositories suggest, as a diff; writes nothing
 
@@ -54,6 +54,7 @@ Usage:
   cv render json [--dir data] [--out rendered] [--no-github] [--github-url URL]
   cv render pdf [--dir data] [--out rendered] [--typst typst] [--photo assets/portrait.jpg]
                 [--typst-timeout 1m]
+  cv render readme [--dir data] [--into README.md]
 
 json writes cv.de.json and cv.en.json into --out.
 
@@ -67,6 +68,12 @@ pdf writes cv.de.pdf and cv.en.pdf into --out. It fills a typst template and run
 is the JPEG portrait in the header; a missing file fails the render, and an
 empty value renders without a photo. --typst-timeout stops a compile that runs
 longer and fails the render. It makes no GitHub call.
+
+readme writes the block for the GitHub profile README, from the English data,
+between the markers "<!-- cv:begin -->" and "<!-- cv:end -->", on stdout. With
+--into it reads that README instead and writes the whole README on stdout with
+the block between its markers replaced. It fails when the README has no
+marker, a duplicated or a misordered one.
 `
 
 func main() {
@@ -134,8 +141,12 @@ func renderPDF(doc cv.Document, lang, typstBin string, photo []byte, timeout tim
 	return cv.CompilePDF(ctx, typstBin, source, photo)
 }
 
-// runRender dispatches "cv render <artefact>": json or pdf. It validates both data files first and writes nothing when they fail.
+// runRender dispatches "cv render <artefact>": json, pdf or readme. It validates
+// both data files first and writes nothing when they fail.
 func runRender(args []string, stdout, stderr io.Writer) int {
+	if len(args) > 0 && args[0] == "readme" {
+		return runRenderReadme(args[1:], stdout, stderr)
+	}
 	if len(args) == 0 || (args[0] != "json" && args[0] != "pdf") {
 		fmt.Fprint(stderr, renderUsage)
 		return 2
