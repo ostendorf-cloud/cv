@@ -73,4 +73,6 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           PROFILE_REPO: ${{ vars.PROFILE_README_OWNER }}/${{ vars.PROFILE_README_REPOSITORY }}
           README_PATH: ${{ vars.PROFILE_README_PATH || 'README.md' }}
+          # The stats images read this account.
+          README_GITHUB_USER: ${{ vars.PROFILE_README_OWNER }}
         run: ./scripts/update-profile-readme.sh

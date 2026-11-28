@@ -258,14 +258,21 @@ or more than three pages. With the real data both PDFs have three pages today.
 
 ## Profile README
 
-`cv render readme` writes a Markdown block from the English data on stdout: experience,
-education, certificates, skills, projects and languages. It carries no contact data.
+`cv render readme` writes a Markdown block from the English data on stdout, styled like the
+owner's own profile README: emoji headings, the public profiles and the skills as shields.io
+badges, then experience, education, certificates, projects and languages. With
+`--github-user` it adds GitHub stats images and a visit counter for that account. It carries
+no email, address or other private data. A skill without a badge entry is listed as text.
 
 ```sh
-./bin/cv render readme
-./bin/cv render readme --into README.md
+./bin/cv render readme --github-user <user>
+./bin/cv render readme --no-stats
+./bin/cv render readme --github-user <user> --into README.md
 ```
 
+- `--github-user` or `--no-stats` is required. An empty `--github-user` leaves the stats out
+  too. The name is checked as a GitHub account name before it goes into an image URL.
+- The workflow passes the owner of the profile repository as the user.
 - The block sits between `<!-- cv:begin -->` and `<!-- cv:end -->`. With `--into` the block
   between those markers in the given README is replaced, and the rest of the README stays
   byte for byte.

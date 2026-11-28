@@ -95,11 +95,14 @@ milestones:
 renders the block with `cv render readme` and proposes it to the profile repository as a
 pull request. The owner reads and merges it. Nothing merges it automatically.
 
-- The block holds experience, education, certificates, skills by category, projects and
-  languages, from the English data. It leaves out contact data, references, engagements and
-  tools on purpose. The model has no visibility field ("No visibility" in
-  `docs/concepts/cv.md`), so the renderer's section list is the only gate, and
+- The block copies the owner's own profile README: emoji headings (the owner asked for
+  them, this block only), shields.io badges for profiles and skills, stats images and a visit
+  counter. A skill id missing from `skillBadges` is listed as text, never dropped. It leaves
+  out the email, address, references, engagements and tools. The model has no visibility
+  field (`docs/concepts/cv.md`), so the section list is the only gate:
   `TestRenderReadmeKeepsPrivateSectionsOut` pins it.
+- `cv render readme` needs `--github-user` or `--no-stats`. The script passes
+  `README_GITHUB_USER`, set by the workflow from `PROFILE_README_OWNER`. Empty means no stats.
 - The profile repository must already carry both markers once, each on its own. Text outside
   them is never touched. A missing, duplicated or misordered marker fails the run.
 - The script writes through the contents API to the dedicated branch `cv/readme-block` and
@@ -116,8 +119,8 @@ pull request. The owner reads and merges it. Nothing merges it automatically.
   data or the renderer opens a new one. To stop the proposals, disable the workflow or remove
   a variable.
 - The renderer refuses text with an HTML comment opener, which would hide the rest of the
-  README, and a project repository that is not `owner/name`.
-- A README with CRLF line endings gets a CRLF block.
+  README, a project repository that is not `owner/name`, and a profile URL that is not a
+  plain https URL. A README with CRLF line endings gets a CRLF block.
 - A manual run takes the input `dry-run`, default `true`: it prints the diff and writes
   nothing, and its token asks for read permissions only. A push to `main` that touches the
   data or the renderer runs with `dry-run` false.

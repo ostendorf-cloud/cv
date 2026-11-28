@@ -3,9 +3,13 @@ package cv
 import (
 	"bytes"
 	"errors"
+	"regexp"
 	"strings"
 	"testing"
 )
+
+// readmeUser is the GitHub account the tests render the stats for.
+const readmeUser = "example-user"
 
 // readmeDocument fills every section. The sections the block leaves out carry
 // a sentinel, so a test can prove the sentinel never reaches the block.
@@ -28,9 +32,9 @@ func readmeDocument() Document {
 			{ID: "empty", Name: "Empty Group"},
 		},
 		Skills: []SkillEntry{
-			{ID: "s1", Name: "Kubernetes", Level: LevelExpert, Category: "first"},
-			{ID: "s2", Name: "Go", Level: LevelWorking, Category: "later"},
-			{ID: "s3", Name: "OpenTofu", Level: LevelProficient, Category: "first"},
+			{ID: "kubernetes", Name: "Kubernetes", Level: LevelExpert, Category: "first"},
+			{ID: "go", Name: "Go", Level: LevelWorking, Category: "later"},
+			{ID: "no-badge", Name: "Plain Skill", Level: LevelProficient, Category: "first"},
 		},
 		Projects: []ProjectEntry{
 			{ID: "p1", GithubRepo: "example/repo", Description: "A folded\n  description.\n"},
@@ -47,7 +51,8 @@ func readmeDocument() Document {
 			Email:   "sentinel-email@example.com",
 			Address: &Address{Street: "SENTINEL-STREET 1", City: "SENTINEL-CITY"},
 			Profiles: []Profile{
-				{ID: "gh", Platform: "GitHub", URL: "https://sentinel-profile.example.com"},
+				{ID: "gh", Platform: "GitHub", URL: "https://github.com/example-org"},
+				{ID: "li", Platform: "LinkedIn", URL: "https://www.linkedin.com/in/example-person"},
 			},
 		},
 		Engagements: []EngagementEntry{
@@ -83,7 +88,7 @@ func readmeDocument() Document {
 func TestRenderReadme(t *testing.T) {
 	t.Parallel()
 
-	got, err := RenderReadme(readmeDocument(), "en")
+	got, err := RenderReadme(readmeDocument(), "en", ReadmeOptions{GithubUser: readmeUser})
 	if err != nil {
 		t.Fatalf("RenderReadme() error = %v", err)
 	}
@@ -104,12 +109,43 @@ func TestRenderReadme(t *testing.T) {
 		t.Parallel()
 
 		for _, want := range []string{
-			"- Platform Engineer, Example Employer (2022-03 to present)\n",
-			"- Admin, Old Employer (2018-01 to 2022-02)\n",
-			"- BSc Computer Science, Example University (2015-10 to 2018-09)\n",
-			"- Example Certificate, Example Body (2023-01)\n",
-			"- [example/repo](https://github.com/example/repo): A folded description.\n",
-			"- English (proficient)\n",
+			"# 💫 About Me\n",
+			"## 💼 Experience\n\n- **Platform Engineer**, Example Employer (2022-03 to present)\n",
+			"- **Admin**, Old Employer (2018-01 to 2022-02)\n",
+			"## 🎓 Education\n\n- **BSc Computer Science**, Example University (2015-10 to 2018-09)\n",
+			"## 📜 Certificates\n\n- **Example Certificate**, Example Body (2023-01)\n",
+			"## 🚀 Projects\n\n- [example/repo](https://github.com/example/repo): A folded description.\n",
+			"## 🗣️ Languages\n\n- English (proficient)\n",
+		} {
+			if !strings.Contains(text, want) {
+				t.Errorf("block lacks %q:\n%s", want, text)
+			}
+		}
+	})
+
+	t.Run("the sections come in the owner's order", func(t *testing.T) {
+		t.Parallel()
+
+		last := -1
+		for _, heading := range []string{
+			"# 💫 About Me", "## 🌐 Socials", "## 💻 Tech Stack", "## 💼 Experience", "## 🎓 Education",
+			"## 📜 Certificates", "## 🚀 Projects", "## 🗣️ Languages", "## 📊 GitHub Stats", "### 🔝 Top Contributed Repo",
+			"![Visitor count]",
+		} {
+			at := strings.Index(text, heading)
+			if at <= last {
+				t.Errorf("%q at %d, not after the previous section at %d:\n%s", heading, at, last, text)
+			}
+			last = at
+		}
+	})
+
+	t.Run("the profiles are shield badges linking the public URL", func(t *testing.T) {
+		t.Parallel()
+
+		for _, want := range []string{
+			"[![GitHub](https://img.shields.io/badge/GitHub-%23181717.svg?style=for-the-badge&logo=github&logoColor=white)](https://github.com/example-org)",
+			"[![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/example-person)",
 		} {
 			if !strings.Contains(text, want) {
 				t.Errorf("block lacks %q:\n%s", want, text)
@@ -120,20 +156,67 @@ func TestRenderReadme(t *testing.T) {
 	t.Run("skills follow the category display order and omit an empty category", func(t *testing.T) {
 		t.Parallel()
 
-		first := strings.Index(text, "- **First Group:** Kubernetes, OpenTofu\n")
-		later := strings.Index(text, "- **Later Group:** Go\n")
+		first := strings.Index(text, "**First Group**\n")
+		later := strings.Index(text, "**Later Group**\n")
 		if first < 0 || later < 0 || first > later {
-			t.Errorf("category lines wrong or out of order:\n%s", text)
+			t.Errorf("category headings wrong or out of order:\n%s", text)
 		}
 		if strings.Contains(text, "Empty Group") {
 			t.Errorf("an empty category is listed:\n%s", text)
 		}
 	})
 
-	t.Run("an empty section writes no heading", func(t *testing.T) {
+	t.Run("a known skill is a badge and an unknown one stays as text", func(t *testing.T) {
 		t.Parallel()
 
-		out, err := RenderReadme(Document{}, "en")
+		want := "**First Group**\n\n" +
+			"![Kubernetes](https://img.shields.io/badge/Kubernetes-%23326CE5.svg?style=for-the-badge&logo=kubernetes&logoColor=white)\n\n" +
+			"Also: Plain Skill\n"
+		if !strings.Contains(text, want) {
+			t.Errorf("block lacks %q:\n%s", want, text)
+		}
+		if strings.Contains(text, "badge/Plain") {
+			t.Errorf("a skill without a table entry got a badge:\n%s", text)
+		}
+	})
+
+	t.Run("the stats images and the visit counter name the user", func(t *testing.T) {
+		t.Parallel()
+
+		for _, want := range []string{
+			"![GitHub stats](https://github-readme-stats.vercel.app/api?username=example-user&theme=material-palenight&hide_border=false&include_all_commits=true&count_private=true)\n",
+			"![GitHub streak](https://github-readme-streak-stats.herokuapp.com/?user=example-user&theme=material-palenight&hide_border=false)\n",
+			"![Top languages](https://github-readme-stats.vercel.app/api/top-langs/?username=example-user&theme=material-palenight&hide_border=false&include_all_commits=true&count_private=true&layout=compact)\n",
+			"![Top contributed repositories](https://github-contributor-stats.vercel.app/api?username=example-user&limit=5&theme=material-palenight&combine_all_yearly_contributions=true)\n",
+			"![Visitor count](https://visitcount.itsvg.in/api?id=example-user&icon=0&color=0)\n",
+		} {
+			if !strings.Contains(text, want) {
+				t.Errorf("block lacks %q:\n%s", want, text)
+			}
+		}
+	})
+
+	t.Run("without a user the stats and the visit counter are left out", func(t *testing.T) {
+		t.Parallel()
+
+		out, err := RenderReadme(readmeDocument(), "en", ReadmeOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, banned := range []string{"GitHub Stats", "vercel.app", "herokuapp.com", "visitcount", "Top Contributed"} {
+			if strings.Contains(string(out), banned) {
+				t.Errorf("block without a user carries %q:\n%s", banned, out)
+			}
+		}
+		if !strings.Contains(string(out), "## 💻 Tech Stack") {
+			t.Errorf("the other sections are gone:\n%s", out)
+		}
+	})
+
+	t.Run("an empty document writes no heading", func(t *testing.T) {
+		t.Parallel()
+
+		out, err := RenderReadme(Document{}, "en", ReadmeOptions{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -144,6 +227,81 @@ func TestRenderReadme(t *testing.T) {
 			t.Errorf("empty document block = %q, want %q", out, want)
 		}
 	})
+
+	t.Run("an empty document with a user carries the stats only", func(t *testing.T) {
+		t.Parallel()
+
+		out, err := RenderReadme(Document{}, "en", ReadmeOptions{GithubUser: readmeUser})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(out), "About Me") || !strings.Contains(string(out), "## 📊 GitHub Stats") {
+			t.Errorf("block = %q", out)
+		}
+	})
+}
+
+func TestRenderReadmeBadges(t *testing.T) {
+	t.Parallel()
+
+	doc := Document{
+		SkillCategories: []SkillCategoryEntry{{ID: "c", Name: "Category [one]"}},
+		Skills: []SkillEntry{
+			// A known id with a name that needs every kind of escaping.
+			{ID: "go", Name: "C++ A_B-C & x/y?#", Category: "c"},
+			// An unknown id keeps its name as text, link syntax escaped.
+			{ID: "unknown", Name: "[click](https://evil.invalid) ![i](x)", Category: "c"},
+		},
+		Contact: Contact{Profiles: []Profile{
+			{ID: "m", Platform: "Mastodon [fedi]", URL: "https://social.invalid/@me"},
+		}},
+	}
+	got, err := RenderReadme(doc, "en", ReadmeOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(got)
+
+	for _, want := range []string{
+		// The label is escaped for the path: "-" and "_" doubled, the rest percent encoded.
+		"![C++ A_B-C & x/y?#](https://img.shields.io/badge/C%2B%2B%20A__B--C%20%26%20x%2Fy%3F%23-%2300ADD8.svg?style=for-the-badge&logo=go&logoColor=white)",
+		`Also: \[click\](https://evil.invalid) !\[i\](x)`,
+		`**Category \[one\]**`,
+		// An unknown platform gets a plain badge without a logo.
+		`[![Mastodon \[fedi\]](https://img.shields.io/badge/Mastodon%20%5Bfedi%5D-%23555555.svg?style=for-the-badge)](https://social.invalid/@me)`,
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("block lacks %q:\n%s", want, text)
+		}
+	}
+	if strings.Contains(text, "logo=&") || strings.HasSuffix(strings.TrimSpace(text), "logo=") {
+		t.Errorf("a badge names an empty logo:\n%s", text)
+	}
+}
+
+func TestBadgeTable(t *testing.T) {
+	t.Parallel()
+
+	// Every entry is a six digit hex colour and a plain slug, so a typo cannot
+	// break a URL, and a logo colour is one shields.io knows.
+	hex := regexp.MustCompile(`^[0-9A-F]{6}$`)
+	slug := regexp.MustCompile(`^[a-z0-9]+$`)
+	check := func(t *testing.T, name string, spec badgeSpec) {
+		t.Helper()
+		if !hex.MatchString(spec.color) || (spec.logo != "" && !slug.MatchString(spec.logo)) ||
+			(spec.logoColor != "" && spec.logoColor != "black") {
+			t.Errorf("%s: bad badge spec %+v", name, spec)
+		}
+	}
+	for id, spec := range skillBadges {
+		check(t, id, spec)
+	}
+	for platform, spec := range platformBadges {
+		check(t, platform, spec)
+		if platform != strings.ToLower(platform) {
+			t.Errorf("platform key %q is not lower case", platform)
+		}
+	}
 }
 
 // TestRenderReadmeKeepsPrivateSectionsOut proves a profile README, the most
@@ -153,15 +311,45 @@ func TestRenderReadme(t *testing.T) {
 func TestRenderReadmeKeepsPrivateSectionsOut(t *testing.T) {
 	t.Parallel()
 
-	got, err := RenderReadme(readmeDocument(), "en")
-	if err != nil {
-		t.Fatalf("RenderReadme() error = %v", err)
+	// The block with and without the stats: the stats add URLs, and none of
+	// them may carry anything but the user name.
+	for _, opts := range []ReadmeOptions{{}, {GithubUser: readmeUser}} {
+		got, err := RenderReadme(readmeDocument(), "en", opts)
+		if err != nil {
+			t.Fatalf("RenderReadme() error = %v", err)
+		}
+		for _, banned := range []string{
+			"SENTINEL", "sentinel", "example.com", "Example Street", "@",
+		} {
+			if strings.Contains(string(got), banned) {
+				t.Errorf("block %+v contains %q:\n%s", opts, banned, got)
+			}
+		}
 	}
-	for _, banned := range []string{
-		"SENTINEL", "sentinel", "example.com", "Example Street", "@",
-	} {
-		if strings.Contains(string(got), banned) {
-			t.Errorf("block contains %q:\n%s", banned, got)
+}
+
+// TestRenderReadmeProfilesAreTheOnlyContactData proves the public profile URLs
+// reach the block and the rest of the contact section stays out of it: the
+// email, the address and every profile field that is not a public URL.
+func TestRenderReadmeProfilesAreTheOnlyContactData(t *testing.T) {
+	t.Parallel()
+
+	doc := readmeDocument()
+	doc.Contact.Email = "SENTINEL-EMAIL@mail.invalid"
+	doc.Contact.Address = &Address{Street: "SENTINEL-STREET", City: "SENTINEL-CITY"}
+	got, err := RenderReadme(doc, "en", ReadmeOptions{GithubUser: readmeUser})
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(got)
+	for _, want := range []string{"https://github.com/example-org", "https://www.linkedin.com/in/example-person"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("block lacks the profile %q:\n%s", want, text)
+		}
+	}
+	for _, banned := range []string{"SENTINEL", "mail.invalid", "@"} {
+		if strings.Contains(text, banned) {
+			t.Errorf("block contains %q:\n%s", banned, text)
 		}
 	}
 }
@@ -169,14 +357,19 @@ func TestRenderReadmeKeepsPrivateSectionsOut(t *testing.T) {
 func TestRenderReadmeIsDeterministic(t *testing.T) {
 	t.Parallel()
 
-	a, errA := RenderReadme(readmeDocument(), "en")
-	b, errB := RenderReadme(readmeDocument(), "en")
+	a, errA := RenderReadme(readmeDocument(), "en", ReadmeOptions{GithubUser: readmeUser})
+	b, errB := RenderReadme(readmeDocument(), "en", ReadmeOptions{GithubUser: readmeUser})
 	if errA != nil || errB != nil {
 		t.Fatalf("errors: %v, %v", errA, errB)
 	}
 	if !bytes.Equal(a, b) {
 		t.Errorf("two renders differ")
 	}
+}
+
+// profileDoc is a document whose only content is one contact profile.
+func profileDoc(rawURL string) Document {
+	return Document{Contact: Contact{Profiles: []Profile{{ID: "p", Platform: "Site", URL: rawURL}}}}
 }
 
 func TestRenderReadmeRefusals(t *testing.T) {
@@ -186,6 +379,7 @@ func TestRenderReadmeRefusals(t *testing.T) {
 		name    string
 		doc     Document
 		lang    string
+		opts    ReadmeOptions
 		wantErr error
 	}{
 		{name: "unknown language", doc: Document{}, lang: "fr"},
@@ -231,12 +425,57 @@ func TestRenderReadmeRefusals(t *testing.T) {
 			lang:    "en",
 			wantErr: ErrReadmeUnsafeContent,
 		},
+		{
+			name:    "a comment opener in the name of a skill that gets a badge",
+			doc:     Document{Skills: []SkillEntry{{ID: "go", Name: "Go <!--", Category: "c"}}, SkillCategories: []SkillCategoryEntry{{ID: "c", Name: "C"}}},
+			lang:    "en",
+			wantErr: ErrReadmeUnsafeContent,
+		},
+		{
+			name:    "the end marker in the name of a skill that gets a badge",
+			doc:     Document{Skills: []SkillEntry{{ID: "go", Name: ReadmeEndMarker, Category: "c"}}, SkillCategories: []SkillCategoryEntry{{ID: "c", Name: "C"}}},
+			lang:    "en",
+			wantErr: ErrReadmeMarkerInContent,
+		},
+		{
+			name:    "a comment opener in a profile platform",
+			doc:     Document{Contact: Contact{Profiles: []Profile{{ID: "p", Platform: "<!--", URL: "https://example.org/me"}}}},
+			lang:    "en",
+			wantErr: ErrReadmeUnsafeContent,
+		},
+		{
+			name:    "an unknown language with a user",
+			doc:     Document{},
+			lang:    "fr",
+			opts:    ReadmeOptions{GithubUser: readmeUser},
+			wantErr: nil,
+		},
+		{name: "a user with a space", opts: ReadmeOptions{GithubUser: "a b"}, wantErr: ErrReadmeInvalidUser},
+		{name: "a user with a query separator", opts: ReadmeOptions{GithubUser: "me&theme=x"}, wantErr: ErrReadmeInvalidUser},
+		{name: "a user with a path", opts: ReadmeOptions{GithubUser: "me/../x"}, wantErr: ErrReadmeInvalidUser},
+		{name: "a user with a link closing character", opts: ReadmeOptions{GithubUser: "me)"}, wantErr: ErrReadmeInvalidUser},
+		{name: "a user with a leading hyphen", opts: ReadmeOptions{GithubUser: "-me"}, wantErr: ErrReadmeInvalidUser},
+		{name: "a user with a trailing hyphen", opts: ReadmeOptions{GithubUser: "me-"}, wantErr: ErrReadmeInvalidUser},
+		{name: "a user with a newline", opts: ReadmeOptions{GithubUser: "me\nx"}, wantErr: ErrReadmeInvalidUser},
+		{name: "a user of 40 characters", opts: ReadmeOptions{GithubUser: strings.Repeat("a", 40)}, wantErr: ErrReadmeInvalidUser},
+		{name: "a profile over http", doc: profileDoc("http://example.org/me"), wantErr: ErrReadmeUnsafeContent},
+		{name: "a profile that is a mail address", doc: profileDoc("mailto:me@example.org"), wantErr: ErrReadmeUnsafeContent},
+		{name: "a profile with a script scheme", doc: profileDoc("javascript:alert(1)"), wantErr: ErrReadmeUnsafeContent},
+		{name: "a profile with user information", doc: profileDoc("https://me:secret@example.org/me"), wantErr: ErrReadmeUnsafeContent},
+		{name: "a profile without a host", doc: profileDoc("https:///me"), wantErr: ErrReadmeUnsafeContent},
+		{name: "a profile with a link closing character", doc: profileDoc("https://example.org/me)x"), wantErr: ErrReadmeUnsafeContent},
+		{name: "a profile with a space", doc: profileDoc("https://example.org/m e"), wantErr: ErrReadmeUnsafeContent},
+		{name: "an empty profile url", doc: profileDoc(""), wantErr: ErrReadmeUnsafeContent},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			out, err := RenderReadme(tt.doc, tt.lang)
+			lang := tt.lang
+			if lang == "" {
+				lang = "en"
+			}
+			out, err := RenderReadme(tt.doc, lang, tt.opts)
 			if err == nil {
 				t.Fatalf("RenderReadme() = %q, want an error", out)
 			}
@@ -338,7 +577,7 @@ func TestReplaceReadmeBlock(t *testing.T) {
 func TestReplaceReadmeBlockIsIdempotent(t *testing.T) {
 	t.Parallel()
 
-	block, err := RenderReadme(readmeDocument(), "en")
+	block, err := RenderReadme(readmeDocument(), "en", ReadmeOptions{GithubUser: readmeUser})
 	if err != nil {
 		t.Fatal(err)
 	}

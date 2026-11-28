@@ -24,8 +24,22 @@ func runRenderReadme(args []string, stdout, stderr io.Writer) int {
 	fs.Usage = func() { fmt.Fprint(stderr, renderUsage) }
 	dir := fs.String("dir", "data", "directory holding cv.de.yaml and cv.en.yaml")
 	into := fs.String("into", "", "README to replace the block in, written on stdout")
+	user := fs.String("github-user", "", "GitHub account the stats images read, required unless --no-stats")
+	noStats := fs.Bool("no-stats", false, "leave out the stats images and the visit counter")
 	if err := fs.Parse(args); err != nil {
 		return 2
+	}
+	userSet := false
+	fs.Visit(func(f *flag.Flag) { userSet = userSet || f.Name == "github-user" })
+	// The stats block is on by default and needs a user. An explicitly empty
+	// user turns it off, a missing one is a mistake and fails.
+	if !*noStats && !userSet {
+		fmt.Fprintln(stderr, "cv: render readme: --github-user is required, or pass --no-stats")
+		return 2
+	}
+	opts := cv.ReadmeOptions{GithubUser: *user}
+	if *noStats {
+		opts.GithubUser = ""
 	}
 
 	_, en, err := cv.LoadPair(filepath.Join(*dir, "cv.de.yaml"), filepath.Join(*dir, "cv.en.yaml"))
@@ -33,7 +47,7 @@ func runRenderReadme(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
-	block, err := cv.RenderReadme(en, readmeLanguage)
+	block, err := cv.RenderReadme(en, readmeLanguage, opts)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1

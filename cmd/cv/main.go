@@ -54,7 +54,7 @@ Usage:
   cv render json [--dir data] [--out rendered] [--no-github] [--github-url URL]
   cv render pdf [--dir data] [--out rendered] [--typst typst] [--photo assets/portrait.jpg]
                 [--typst-timeout 1m]
-  cv render readme [--dir data] [--into README.md]
+  cv render readme [--dir data] [--into README.md] (--github-user USER | --no-stats)
 
 json writes cv.de.json and cv.en.json into --out.
 
@@ -74,6 +74,11 @@ between the markers "<!-- cv:begin -->" and "<!-- cv:end -->", on stdout. With
 --into it reads that README instead and writes the whole README on stdout with
 the block between its markers replaced. It fails when the README has no
 marker, a duplicated or a misordered one.
+
+The block shows the skills and the public profiles as badges and, with
+--github-user, GitHub stats images and a visit counter for that account. Pass
+--no-stats, or an empty --github-user, to leave the stats and the counter out.
+The block is the owner's choice of style and carries emojis in its headings.
 `
 
 func main() {

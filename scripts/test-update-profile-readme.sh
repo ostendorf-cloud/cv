@@ -72,7 +72,8 @@ stale=$'hello\n\n<!-- cv:begin -->\nstale\n<!-- cv:end -->\n\nbye\n'
 dir="cmd/cv/testdata/render-pair"
 current="${tmp}/current.md"
 printf '%s' "${stale}" >"${current}"
-"${tmp}/cv" render readme --dir "${dir}" --into "${current}" >"${tmp}/fresh.md"
+# The script's default user is the owner of PROFILE_REPO, "me" in every scenario.
+"${tmp}/cv" render readme --dir "${dir}" --github-user me --into "${current}" >"${tmp}/fresh.md"
 
 # scenario NAME: a fresh FAKE_DIR with the default fixtures.
 scenario() {
@@ -105,6 +106,9 @@ expect_writes() {
 expect_out() {
   grep -qF -- "$1" "${fake}/out" || fail "$name: output lacks '$1': $(cat "${fake}/out")"
 }
+expect_no_out() {
+  ! grep -qF -- "$1" "${fake}/out" || fail "$name: output has '$1': $(cat "${fake}/out")"
+}
 expect_call() {
   grep -qF -- "$1" "${fake}/calls.log" || fail "$name: no call with '$1': $(cat "${fake}/calls.log")"
 }
@@ -124,6 +128,35 @@ expect_out "the block in me/me changes"
 expect_out "-stale"
 expect_out "dry run, nothing written"
 expect_no_secret
+
+name="the stats images read the owner of the profile repository by default"
+scenario user-default
+run_script PROFILE_REPO=me/me DRY_RUN=true
+expect_status 0
+expect_out "+![GitHub streak](https://github-readme-streak-stats.herokuapp.com/?user=me&"
+expect_out "visitcount.itsvg.in/api?id=me&"
+
+name="README_GITHUB_USER overrides the user of the stats images"
+scenario user-override
+run_script PROFILE_REPO=me/me DRY_RUN=true README_GITHUB_USER=someone-else
+expect_status 0
+expect_out "username=someone-else&"
+expect_no_out "username=me&"
+
+name="an empty README_GITHUB_USER leaves the stats out"
+scenario user-empty
+run_script PROFILE_REPO=me/me DRY_RUN=true README_GITHUB_USER=
+expect_status 0
+expect_out "the block in me/me changes"
+expect_no_out "GitHub Stats"
+expect_no_out "visitcount"
+
+name="a README_GITHUB_USER that is not an account name fails before any call"
+scenario user-bad
+run_script PROFILE_REPO=me/me DRY_RUN=true 'README_GITHUB_USER=a&b=c'
+expect_status 1
+expect_out "README_GITHUB_USER is not a GitHub account name"
+[[ ! -s "${fake}/calls.log" ]] || fail "$name: gh was called"
 
 name="dry run is the default"
 scenario dry-default
