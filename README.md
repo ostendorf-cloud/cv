@@ -281,8 +281,12 @@ no email, address or other private data. A skill without a badge entry is listed
   `cv/readme-block`, against the profile repository named by the variables
   `PROFILE_README_OWNER` and `PROFILE_README_REPOSITORY`. Nothing is pushed to that
   repository's default branch and nothing is merged automatically.
-- The workflow is idle until both variables exist. Which variables and secret the owner
-  creates, and which App permissions it needs, is in `AGENTS.md`, "Profile README".
+- The workflow is idle until the three variables `PROFILE_README_OWNER`,
+  `PROFILE_README_REPOSITORY` and `GH_APP_PROFILE_README_APP_ID` exist. Which variables and
+  secret the owner creates, and which App permissions it needs, is in `AGENTS.md`,
+  "Profile README".
+- The script never closes a pull request. A stale one, with an older block, only gets a
+  warning in the log and stays open until the owner closes it.
 - A manual run starts as a dry run: it prints the diff and opens nothing. Set the input
   `dry-run` to `false` to write.
 - The branch `cv/readme-block` is owned by the workflow. A hand commit on it is discarded.

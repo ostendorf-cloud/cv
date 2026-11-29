@@ -112,9 +112,9 @@ pull request. The owner reads and merges it. Nothing merges it automatically.
   to the default branch before the next write, with a forced update of the ref.
 - `cv/readme-block` is owned by the workflow. A hand commit on it is discarded by that
   reset or overwritten by the next update.
-- When the data changes back to what the default branch carries, an open pull request with
-  an older block is closed with a comment, since merging it would undo the current block. A
-  pull request whose branch equals the default branch stays.
+- The script never closes a pull request. When the data changes back to what the default
+  branch carries, an open pull request with an older block only gets a warning in the log,
+  since merging it would undo the current block. The owner closes it by hand.
 - Closing an unmerged pull request by hand does not stick: the next push that touches the
   data or the renderer opens a new one. To stop the proposals, disable the workflow or remove
   a variable.

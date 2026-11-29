@@ -183,7 +183,7 @@ run_script PROFILE_REPO=me/me DRY_RUN=false
 expect_status 0
 expect_writes 0
 
-name="an unchanged block closes an open pull request that carries an older block"
+name="an unchanged block only warns about an open pull request that carries an older block"
 scenario unchanged-stale
 cp "${tmp}/fresh.md" "${fake}/readme_main"
 printf 'older block\n' >"${fake}/readme_branch"
@@ -191,11 +191,11 @@ echo "cccc3333" >"${fake}/branch_sha"
 echo '[{"number":7,"isCrossRepository":false}]' >"${fake}/open_pr"
 run_script PROFILE_REPO=me/me DRY_RUN=false
 expect_status 0
-expect_writes 1
-expect_call "pr close 7 --repo me/me --comment"
+expect_writes 0
+expect_no_call "pr close"
 expect_no_call "--method"
 expect_no_call "pr create"
-expect_out "closed the stale pull request #7"
+expect_out "warning: pull request #7 carries an older block"
 
 name="a pull request from a fork with the same head name is ignored"
 scenario fork-pr
@@ -217,8 +217,10 @@ echo "cccc3333" >"${fake}/branch_sha"
 echo '[{"number":9,"isCrossRepository":true},{"number":7,"isCrossRepository":false}]' >"${fake}/open_pr"
 run_script PROFILE_REPO=me/me DRY_RUN=false
 expect_status 0
-expect_call "pr close 7 --repo me/me"
-expect_no_call "pr close 9"
+expect_writes 0
+expect_out "warning: pull request #7 carries an older block"
+expect_no_out "#9"
+expect_no_call "pr close"
 
 name="a dry run warns about a stale pull request and closes nothing"
 scenario unchanged-stale-dry
@@ -229,7 +231,8 @@ echo '[{"number":7,"isCrossRepository":false}]' >"${fake}/open_pr"
 run_script PROFILE_REPO=me/me DRY_RUN=true
 expect_status 0
 expect_writes 0
-expect_out "a real run closes it"
+expect_no_call "pr close"
+expect_out "warning: pull request #7 carries an older block"
 
 name="a master default branch is read, branched from and targeted"
 scenario master

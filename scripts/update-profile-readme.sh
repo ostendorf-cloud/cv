@@ -7,8 +7,8 @@
 #   1. reads the README on the profile repository's default branch,
 #   2. replaces the block between the cv markers with "cv render readme",
 #   3. stops when the README does not change: no pull request. An open pull
-#      request that carries an older block is closed with a comment, since
-#      merging it would undo the current block. One that matches is left alone,
+#      request is never closed. One that carries an older block gets a warning,
+#      since merging it would undo the current block. One that matches is left alone,
 #   4. stops after printing the diff when DRY_RUN is true,
 #   5. otherwise writes the README to the dedicated branch BRANCH through the
 #      contents API and opens the pull request, or updates the open one.
@@ -76,16 +76,10 @@ open_pr="$(gh pr list --repo "${repo}" --head "${branch}" --state open --json nu
 if cmp -s "${workdir}/current.md" "${workdir}/proposed.md"; then
   echo "the block in ${repo} is unchanged, no pull request"
   # An open pull request that carries an older block is stale: merging it would
-  # undo the current block. Close it. One that equals the default branch stays.
+  # undo the current block. Only warn, the owner closes it. Never write here.
   if [[ -n "${open_pr}" ]] && raw "${branch}" >"${workdir}/branch.md" 2>/dev/null &&
     ! cmp -s "${workdir}/branch.md" "${workdir}/current.md"; then
-    if [[ "${dry_run}" == "true" ]]; then
-      echo "dry run: pull request #${open_pr} carries an older block, a real run closes it"
-    else
-      gh pr close "${open_pr}" --repo "${repo}" \
-        --comment "The block on ${default_branch} is already current. This proposal is stale, closing it. A later change of the CV data opens a new one."
-      echo "closed the stale pull request #${open_pr}"
-    fi
+    echo "warning: pull request #${open_pr} carries an older block, merging it would undo the current one. Close it by hand."
   fi
   exit 0
 fi
