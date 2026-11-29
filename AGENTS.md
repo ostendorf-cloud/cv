@@ -97,7 +97,7 @@ pull request. The owner reads and merges it. Nothing merges it automatically.
 
 - The block copies the owner's own profile README: emoji headings (the owner asked for
   them, this block only), shields.io badges for profiles and skills, stats images and a visit
-  counter. A skill id missing from `skillBadges` is listed as text, never dropped. It leaves
+  counter. A skill id missing from `skillBadges` gets a grey badge, never dropped. It leaves
   out the email, address, references, engagements and tools. The model has no visibility
   field (`docs/concepts/cv.md`), so the section list is the only gate:
   `TestRenderReadmeKeepsPrivateSectionsOut` pins it.

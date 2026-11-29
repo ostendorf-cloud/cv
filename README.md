@@ -262,7 +262,7 @@ or more than three pages. With the real data both PDFs have three pages today.
 owner's own profile README: emoji headings, the public profiles and the skills as shields.io
 badges, then experience, education, certificates, projects and languages. With
 `--github-user` it adds GitHub stats images and a visit counter for that account. It carries
-no email, address or other private data. A skill without a badge entry is listed as text.
+no email, address or other private data. A skill without a badge entry gets a grey badge.
 
 ```sh
 ./bin/cv render readme --github-user <user>

@@ -166,17 +166,41 @@ func TestRenderReadme(t *testing.T) {
 		}
 	})
 
-	t.Run("a known skill is a badge and an unknown one stays as text", func(t *testing.T) {
+	t.Run("a known skill and an unknown one are both badges, in data order", func(t *testing.T) {
 		t.Parallel()
 
 		want := "**First Group**\n\n" +
-			"![Kubernetes](https://img.shields.io/badge/Kubernetes-%23326CE5.svg?style=for-the-badge&logo=kubernetes&logoColor=white)\n\n" +
-			"Also: Plain Skill\n"
+			"![Kubernetes](https://img.shields.io/badge/Kubernetes-%23326CE5.svg?style=for-the-badge&logo=kubernetes&logoColor=white) " +
+			"![Plain Skill](https://img.shields.io/badge/Plain%20Skill-%23555555.svg?style=for-the-badge)\n"
 		if !strings.Contains(text, want) {
 			t.Errorf("block lacks %q:\n%s", want, text)
 		}
-		if strings.Contains(text, "badge/Plain") {
-			t.Errorf("a skill without a table entry got a badge:\n%s", text)
+		if strings.Contains(text, "Also:") {
+			t.Errorf("a skill is listed as text:\n%s", text)
+		}
+	})
+
+	t.Run("unknown and known skills keep the file order without grouping", func(t *testing.T) {
+		t.Parallel()
+
+		doc := Document{
+			SkillCategories: []SkillCategoryEntry{{ID: "c", Name: "C"}},
+			Skills: []SkillEntry{
+				{ID: "u1", Name: "Alpha", Category: "c"},
+				{ID: "go", Name: "Go", Category: "c"},
+				{ID: "u2", Name: "Beta", Category: "c"},
+			},
+		}
+		out, err := RenderReadme(doc, "en", ReadmeOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := "**C**\n\n" +
+			"![Alpha](https://img.shields.io/badge/Alpha-%23555555.svg?style=for-the-badge) " +
+			"![Go](https://img.shields.io/badge/Go-%2300ADD8.svg?style=for-the-badge&logo=go&logoColor=white) " +
+			"![Beta](https://img.shields.io/badge/Beta-%23555555.svg?style=for-the-badge)\n"
+		if !strings.Contains(string(out), want) {
+			t.Errorf("block lacks %q:\n%s", want, out)
 		}
 	})
 
@@ -249,8 +273,11 @@ func TestRenderReadmeBadges(t *testing.T) {
 		Skills: []SkillEntry{
 			// A known id with a name that needs every kind of escaping.
 			{ID: "go", Name: "C++ A_B-C & x/y?#", Category: "c"},
-			// An unknown id keeps its name as text, link syntax escaped.
+			// An unknown id is a grey badge. The name is hostile: it must not
+			// become a link or an image of its own.
 			{ID: "unknown", Name: "[click](https://evil.invalid) ![i](x)", Category: "c"},
+			// An unknown id with every character shields.io treats specially.
+			{ID: "unknown-2", Name: "A-B_C D)", Category: "c"},
 		},
 		Contact: Contact{Profiles: []Profile{
 			{ID: "m", Platform: "Mastodon [fedi]", URL: "https://social.invalid/@me"},
@@ -265,7 +292,11 @@ func TestRenderReadmeBadges(t *testing.T) {
 	for _, want := range []string{
 		// The label is escaped for the path: "-" and "_" doubled, the rest percent encoded.
 		"![C++ A_B-C & x/y?#](https://img.shields.io/badge/C%2B%2B%20A__B--C%20%26%20x%2Fy%3F%23-%2300ADD8.svg?style=for-the-badge&logo=go&logoColor=white)",
-		`Also: \[click\](https://evil.invalid) !\[i\](x)`,
+		// The hostile name: brackets escaped in the alt text, every reserved
+		// byte percent encoded in the path.
+		`![\[click\](https://evil.invalid) !\[i\](x)](https://img.shields.io/badge/%5Bclick%5D%28https%3A%2F%2Fevil.invalid%29%20%21%5Bi%5D%28x%29-%23555555.svg?style=for-the-badge)`,
+		// "-" and "_" doubled, the space and the closing parenthesis encoded.
+		"![A-B_C D)](https://img.shields.io/badge/A--B__C%20D%29-%23555555.svg?style=for-the-badge)",
 		`**Category \[one\]**`,
 		// An unknown platform gets a plain badge without a logo.
 		`[![Mastodon \[fedi\]](https://img.shields.io/badge/Mastodon%20%5Bfedi%5D-%23555555.svg?style=for-the-badge)](https://social.invalid/@me)`,
@@ -276,6 +307,14 @@ func TestRenderReadmeBadges(t *testing.T) {
 	}
 	if strings.Contains(text, "logo=&") || strings.HasSuffix(strings.TrimSpace(text), "logo=") {
 		t.Errorf("a badge names an empty logo:\n%s", text)
+	}
+	// A link or an image opens with an unescaped "](". The hostile name carries
+	// one only escaped, so none points at the name's own URL.
+	if regexp.MustCompile(`[^\\]\]\(https://evil\.invalid`).MatchString(text) {
+		t.Errorf("a skill name became a link or an image:\n%s", text)
+	}
+	if strings.Contains(text, "Also:") {
+		t.Errorf("a skill is listed as text:\n%s", text)
 	}
 }
 

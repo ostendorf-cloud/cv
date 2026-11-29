@@ -27,7 +27,7 @@ type badgeSpec struct {
 }
 
 // skillBadges maps a skill id to its badge. A skill without an entry is not
-// dropped: the block lists its name as text.
+// dropped: it becomes a badge in genericBadge.
 var skillBadges = map[string]badgeSpec{
 	"ansible":         {color: "EE0000", logo: "ansible"},
 	"bash":            {color: "4EAA25", logo: "gnubash"},
@@ -79,7 +79,7 @@ var platformBadges = map[string]badgeSpec{
 	"linkedin": {color: "0077B5", logo: "linkedin"},
 }
 
-// genericBadge is the badge of a platform the table does not know.
+// genericBadge is the badge of a platform or skill the table does not know.
 var genericBadge = badgeSpec{color: "555555"}
 
 // shieldsEscape escapes label for the path of a shields.io static badge. Its
@@ -156,40 +156,31 @@ func socialsSection(profiles []Profile) (string, error) {
 	return strings.Join(links, " ") + "\n", nil
 }
 
-// techStack returns the skills by category in display order. A skill with an
-// entry in skillBadges becomes a badge, every other skill is listed by name in
-// the line below, so no skill is dropped. A category without skills is omitted.
+// techStack returns the skills by category in display order, every skill as a
+// badge in the order of the data. A skill with an entry in skillBadges gets
+// its own colour and logo, every other skill gets genericBadge, so no skill is
+// dropped. A category without skills is omitted.
 func techStack(doc Document) string {
 	var b strings.Builder
 	for _, c := range sortedCategories(doc.SkillCategories) {
-		var badges, plain []string
+		var badges []string
 		for _, s := range doc.Skills {
 			if s.Category != c.ID {
 				continue
 			}
-			if spec, ok := skillBadges[s.ID]; ok {
-				badges = append(badges, badgeImage(oneLine(s.Name), spec))
-			} else {
-				plain = append(plain, mdText(s.Name))
+			spec, ok := skillBadges[s.ID]
+			if !ok {
+				spec = genericBadge
 			}
+			badges = append(badges, badgeImage(oneLine(s.Name), spec))
 		}
-		if len(badges) == 0 && len(plain) == 0 {
+		if len(badges) == 0 {
 			continue
 		}
 		if b.Len() > 0 {
 			b.WriteString("\n")
 		}
-		fmt.Fprintf(&b, "**%s**\n", mdText(c.Name))
-		if len(badges) > 0 {
-			b.WriteString("\n" + strings.Join(badges, " ") + "\n")
-		}
-		if len(plain) > 0 {
-			lead := ""
-			if len(badges) > 0 {
-				lead = "Also: "
-			}
-			b.WriteString("\n" + lead + strings.Join(plain, ", ") + "\n")
-		}
+		fmt.Fprintf(&b, "**%s**\n\n%s\n", mdText(c.Name), strings.Join(badges, " "))
 	}
 	return b.String()
 }
