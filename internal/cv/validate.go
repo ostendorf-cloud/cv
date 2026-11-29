@@ -90,6 +90,13 @@ func Validate(doc Document, source string) error {
 			v.fail(ref, "github_repo: %q is not spelled owner/name", e.GithubRepo)
 		}
 		v.required(ref, "description", e.Description)
+		v.required(ref, "category", e.Category)
+		// Only ASCII is refused: letters, digits, spaces and punctuation. Whether
+		// the rest is one emoji or several is not checked, the standard library
+		// has no grapheme segmentation.
+		if strings.IndexFunc(e.Emoji, func(r rune) bool { return r < 0x80 }) >= 0 {
+			v.fail(ref, "emoji: %q holds an ASCII character, letters, digits, spaces and punctuation are not allowed", e.Emoji)
+		}
 	}
 	for i, e := range doc.References {
 		ref := entryRef("references", i, e.ID)

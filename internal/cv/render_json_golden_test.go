@@ -117,7 +117,7 @@ func legacyFixture(lang string, p func(string) string) Document {
 			{ID: p("skill-2"), Name: p("Go " + lang), Level: Level(p(string(LevelWorking))), Category: p("cat-2")},
 		},
 		Projects: []ProjectEntry{
-			{ID: p("proj-1"), GithubRepo: p("example/repo"), Description: p("Project text " + lang + ".")},
+			{ID: p("proj-1"), GithubRepo: p("example/repo"), Description: p("Project text " + lang + "."), Category: p("Tools"), Emoji: p("🧩")},
 		},
 		References: []ReferenceEntry{
 			{ID: p("ref-1"), Name: p("Example Person"), Role: p("Manager " + lang)},

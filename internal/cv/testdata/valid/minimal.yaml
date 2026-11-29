@@ -40,6 +40,7 @@ skills:
 projects:
   - id: cv
     github_repo: ostendorf-cloud/cv
+    category: Tools
     description: >
       The one source for this CV: a CLI that renders it, a service that serves it.
 

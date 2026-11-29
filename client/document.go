@@ -185,6 +185,8 @@ type Project struct {
 	ID            string            `json:"id"`
 	GithubRepo    string            `json:"github_repo"`
 	Description   string            `json:"description"`
+	Category      string            `json:"category"`
+	Emoji         *string           `json:"emoji"`
 	Languages     []ProjectLanguage `json:"languages,omitempty"`
 	LatestRelease *ProjectRelease   `json:"latest_release,omitempty"`
 }

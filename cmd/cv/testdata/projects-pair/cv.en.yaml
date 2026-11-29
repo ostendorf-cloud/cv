@@ -1,9 +1,11 @@
 projects:
   - id: alpha
     github_repo: example/alpha
+    category: Examples
     description: The first project.
   - id: gone
     github_repo: example/gone
+    category: Examples
     description: A project whose repository does not exist.
 contact:
   email: contact@example.com

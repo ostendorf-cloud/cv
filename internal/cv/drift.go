@@ -39,7 +39,36 @@ func Drift(de, en Document) error {
 	}
 	problems = append(problems, groupingDrift(de, en)...)
 	problems = append(problems, toolGroupDrift(de, en)...)
+	problems = append(problems, projectGroupingDrift(de, en)...)
 	return errors.Join(problems...)
+}
+
+// projectGroupingDrift reports a project whose category or emoji differs
+// between the two files, so the grouping cannot depend on the language. Ids
+// present on one side only are reported by Drift itself.
+func projectGroupingDrift(de, en Document) []error {
+	enProjects := make(map[string]ProjectEntry, len(en.Projects))
+	for _, p := range en.Projects {
+		enProjects[p.ID] = p
+	}
+	var problems []error
+	for _, p := range de.Projects {
+		other, ok := enProjects[p.ID]
+		if !ok {
+			continue
+		}
+		if p.Category != other.Category {
+			problems = append(problems, fmt.Errorf(
+				"cv: drift: projects %q has category %q in the German file but %q in the English one",
+				p.ID, p.Category, other.Category))
+		}
+		if p.Emoji != other.Emoji {
+			problems = append(problems, fmt.Errorf(
+				"cv: drift: projects %q has emoji %q in the German file but %q in the English one",
+				p.ID, p.Emoji, other.Emoji))
+		}
+	}
+	return problems
 }
 
 // groupingDrift reports a skill whose category differs, and a category whose

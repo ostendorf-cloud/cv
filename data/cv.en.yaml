@@ -777,68 +777,98 @@ skills:
 projects:
   - id: cv
     github_repo: ostendorf-cloud/cv
+    category: Tools
+    emoji: 📄
     description: >
       The one source for this CV: a CLI that validates and renders it, and a service that serves it.
   - id: govue
     github_repo: ostendorf-cloud/govue
+    category: Libraries
+    emoji: 🧩
     description: >
       A library for web applications with a Go backend and a Vue frontend: an HTTP server layer with timeouts, security
       headers, health endpoints, sessions, OIDC login, CSRF protection, rate limiting and Prometheus metrics, plus a Vue
       package with components and a design token contract.
   - id: release-me
     github_repo: ostendorf-cloud/release-me
+    category: CI and Automation
+    emoji: 🚀
     description: >
       Release automation for repositories that merge with merge commits: one changelog entry per pull request, versions from
       Conventional Commits, a release pull request, a tag and a release.
   - id: gitcd
     github_repo: ostendorf-cloud/gitcd
+    category: Tools
+    emoji: 🌿
     description: >
       Clones repositories into a predictable path layout, applies a git identity profile per remote and jumps to any of them
       from the shell.
   - id: skills
     github_repo: ostendorf-cloud/skills
+    category: Tools
+    emoji: 🧠
     description: >
       Rules, skills, hooks and settings for coding agents, Claude Code first, then every agent that reads AGENTS.md.
   - id: workflows
     github_repo: ostendorf-cloud/workflows
+    category: CI and Automation
+    emoji: 🔁
     description: >
       Shared, reusable GitHub Actions workflows for the ostendorf-cloud organisation.
   - id: qarr
     github_repo: ostendorf-cloud/qarr
+    category: Apps
+    emoji: 🔳
     description: >
       QR codes with your own content, colours and logo, generated in your browser.
   - id: burnlink
     github_repo: ostendorf-cloud/burnlink
+    category: Apps
+    emoji: 🔥
     description: >
       One time secret sharing: the browser encrypts, the server hands the secret out exactly once and never sees a key.
   - id: wishlist
     github_repo: ostendorf-cloud/wishlist
+    category: Apps
+    emoji: 🎁
     description: >
       Shared wish lists with reservations the owner never sees. A Go service with a Vue 3 single page application on govue.
   - id: calbridge
     github_repo: ostendorf-cloud/calbridge
+    category: Apps
+    emoji: 📅
     description: >
       Selective calendar mirroring across Google Calendar, Microsoft 365 and iCloud, one detail level per sync edge.
   - id: solobill
     github_repo: ostendorf-cloud/solobill
+    category: Apps
+    emoji: 🧾
     description: >
       Accounting for a sole trader: offers, invoices, expenses, EÜR and the numbers for Elster. A Go API and a Vue
       application on govue, backed by Postgres, under construction.
   - id: homebrew-tap
     github_repo: ostendorf-cloud/homebrew-tap
+    category: Tools
+    emoji: 🍺
     description: >
       Homebrew formulae for ostendorf-cloud tools.
   - id: ostendorf-dev
     github_repo: ostendorf-cloud/ostendorf.dev
+    category: Websites
+    emoji: 💻
     description: >
       The developer site of Simon Ostendorf: projects, skills and contact. A Go service with a Vue 3 application on govue.
   - id: ostendorf-tech
     github_repo: ostendorf-cloud/ostendorf.tech
+    category: Websites
+    emoji: 🎤
     description: >
       The business website of Simon Ostendorf Veranstaltungstechnik: German and English, light and dark themed, prerendered
       at build time.
   - id: simon-ostendorf-de
     github_repo: ostendorf-cloud/simon-ostendorf.de
+    category: Websites
+    emoji: 🏠
     description: >
       The personal hub of Simon Ostendorf: the way to development or event technology, plus the CV.
 

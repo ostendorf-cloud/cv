@@ -83,8 +83,12 @@
   | `familiar` | Grundkenntnisse | Basic |
 
 - `projects`, a hand written description plus a GitHub repository to enrich from. Required:
-  `id`, `github_repo`, `description`. `languages`, `stars` and `latest_release` are never stored
-  here; they are merged in at render time.
+  `id`, `github_repo`, `description`, `category`. Optional: `emoji`. `languages`, `stars` and
+  `latest_release` are never stored here; they are merged in at render time.
+  - `category` is the heading the profile README lists the project under, English text, the
+    same in both files. `emoji` is meant to be one emoji, validation only refuses an ASCII
+    character. The drift rule compares both across the two files. Both are JSON keys of the
+    project, `emoji` is `null` when unset.
 - `references`, people who can vouch. Required: `id`, `name`, `role`.
 - `languages`, spoken languages. Required: `id`, `name`, `level`.
 - `contact`, a flat set of contact fields plus a `profiles` list. Required on each profile:
@@ -287,6 +291,8 @@ skills:
 projects:
   - id: cv
     github_repo: ostendorf-cloud/cv
+    category: Tools
+    emoji: 📄
     description: >
       The one source for this CV: a CLI that renders it, a service that serves it.
 
@@ -328,14 +334,34 @@ contact:
 ### Three renderers, no fourth
 
 - `cv render pdf`, `cv render json` and `cv render readme` each read both data files and write
-  one artefact. `render json` and `render pdf` exist today. Only `render json` merges in GitHub
-  project data. The other renderers take the same `cv.Enrichment`. No `cv render linkedin`:
-  dropped per the non goals above.
+  one artefact. `render json`, `render pdf` and `render readme` exist today. Only
+  `render json` merges in GitHub project data. The other renderers take the same
+  `cv.Enrichment`. No `cv render linkedin`: dropped per the non goals above.
 - `cvd` is not a fourth renderer. It serves the JSON document `cv render json` also writes and
   the PDFs `cv render pdf` wrote before the image build, see the next section.
 - The README block is never committed directly to the profile repository. `cv render readme`
-  writes the block; the release pipeline opens a pull request against the profile repository with
-  it, so the owner reads it before it is public.
+  writes the block; the workflow `profile-readme.yaml` opens a pull request against the profile
+  repository with it, on a push to `main` that touches the data or the renderer or by a manual
+  run, so the owner reads it before it is public.
+- The block has two layouts, chosen by `--variant`. The workflow takes the choice from the
+  repository variable `PROFILE_README_VARIANT`, unset or empty means `skills`. Experience,
+  education, certificates and languages stay out of both by the owner's decision. The owner
+  asked for the emojis, so they stand in this block only. The email and the street never
+  reach the block. Only the public profile URLs do, and the `projects` variant also shows the
+  city.
+  - `skills` looks like the owner's own profile README: emoji headings, shields.io badges for
+    the public contact profiles and the skills, the projects and, for a GitHub user passed
+    as `--github-user`, stats images. The model has no summary field, so it has no intro
+    sentence. The data names only the organisation, so the user comes from the caller.
+  - `projects` is modelled on another profile README that shows work instead of skills: a
+    header with the name, the location, the current role and the `ostendorf-cloud`
+    organisation, one sentence saying the projects live there, the contact badges, then the
+    projects under one heading per `category`, in order of first appearance, each with its
+    optional `emoji`. It has no skills and no stats. The name is the constant the PDF
+    renderer uses, the role is the title of the current position, the location is the city
+    of the contact address. The organisation is a constant in the renderer, not derived from
+    the `github_repo` values: the header states where the owner's work lives, and a
+    constant is simpler than a rule for mixed owners.
 
 ### `cvd` serves the data to the sites
 

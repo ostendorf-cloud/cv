@@ -4,8 +4,8 @@ The one source for Simon Ostendorf's curriculum vitae.
 
 ## What it does
 
-- `cv`, a CLI that validates the CV data and renders the website's JSON and a PDF per
-  language. A GitHub profile README block follows.
+- `cv`, a CLI that validates the CV data and renders the website's JSON, a PDF per
+  language and the block for the GitHub profile README.
 - `cvd`, a small service that serves the same JSON document at `GET /api/v1/cv` and the
   PDF at `GET /api/v1/cv.pdf` inside the cluster, and health, readiness and metrics on
   govue's admin listener.
@@ -174,6 +174,8 @@ default:
   lookup failed and no earlier data exists, the repository has no language or no release,
   or the render ran with `--no-github`. `cvd` serves both keys for both languages, from its
   own cache. A consumer must not assume either key. Added without a version bump.
+- Every `projects` entry carries `category`, a string, and `emoji`, a string or `null` when
+  unset. Both come from the data. Added without a version bump.
 - `tools` is the last key: a list of `id`, `name`, `group` and `description`, in file order.
   `group` is one of `workstation`, `editor-shell`, `command-line`, `homelab-hardware` and
   `homelab-platform`. Added without a version bump.
@@ -255,6 +257,58 @@ go test ./internal/cv -run TestRenderTypstGolden -update
 To look at the PDFs, run `task render:pdf`, or download the `cv-pdf-preview` artefact of
 the `render-pdf` job in the `checks` workflow. That job fails when a PDF has fewer than one
 or more than three pages. With the real data both PDFs have three pages today.
+
+## Profile README
+
+`cv render readme` writes a Markdown block from the English data on stdout, styled like the
+owner's own profile README: emoji headings, the public profiles and the skills as shields.io
+badges, then the projects. With `--github-user` it adds GitHub stats images for that
+account. It carries no email, street or other private data. A skill without a badge entry
+gets a grey badge. A second layout, `--variant projects`, lists the projects by category and
+shows the city of the address and the current role.
+
+```sh
+./bin/cv render readme --github-user <user>
+./bin/cv render readme --no-stats
+./bin/cv render readme --github-user <user> --into README.md
+./bin/cv render readme --variant projects
+```
+
+- `--variant` picks the layout, `skills` (the default) or `projects`. Anything else fails
+  with exit code 2.
+- `skills` is the layout above. `--github-user` or `--no-stats` is required. An empty
+  `--github-user` leaves the stats out too. The name is checked as a GitHub account name
+  before it goes into an image URL.
+- `projects` starts with `# 👋 Hi, I'm <name>`, a line with the location, the current role and
+  a link to the `ostendorf-cloud` organisation, one sentence saying the projects live there,
+  and the contact badges. Then `## 🚀 Projects` lists every project under `### <category>`,
+  categories in order of first appearance, as `- <emoji> **[<repo>](url)** - <description>`.
+  The emoji is left out when the project has none. There are no skills, no stats and no
+  private sections, so neither `--github-user` nor `--no-stats` is needed.
+- The workflow passes the owner of the profile repository as the user, and the repository
+  variable `PROFILE_README_VARIANT` (`skills` or `projects`, unset or empty means `skills`) as
+  the variant.
+- The block sits between `<!-- cv:begin -->` and `<!-- cv:end -->`. With `--into` the block
+  between those markers in the given README is replaced, and the rest of the README stays
+  byte for byte.
+- A README with no marker, a duplicated marker or the end marker first is refused.
+- The workflow `profile-readme.yaml` proposes the block as a pull request, from the branch
+  `cv/readme-block`, against the profile repository named by the variables
+  `PROFILE_README_OWNER` and `PROFILE_README_REPOSITORY`. Nothing is pushed to that
+  repository's default branch and nothing is merged automatically.
+- The workflow is idle until the three variables `PROFILE_README_OWNER`,
+  `PROFILE_README_REPOSITORY` and `GH_APP_PROFILE_README_APP_ID` exist. Which variables and
+  secret the owner creates, and which App permissions it needs, is in `AGENTS.md`,
+  "Profile README".
+- The script never closes a pull request. A stale one, with an older block, only gets a
+  warning in the log and stays open until the owner closes it.
+- A manual run starts as a dry run: it prints the diff and opens nothing. Set the input
+  `dry-run` to `false` to write.
+- The branch `cv/readme-block` is owned by the workflow. A hand commit on it is discarded.
+- Closing an unmerged pull request does not stick: the next push that touches the data opens
+  a new one. Stop the workflow instead.
+- To stop it, disable the workflow `profile-readme` in the Actions tab, or remove the variable
+  `PROFILE_README_REPOSITORY`. An open pull request stays open until it is closed by hand.
 
 ## Configuration
 

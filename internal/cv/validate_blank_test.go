@@ -17,7 +17,7 @@ func validDocument() Document {
 			ID: "skill-1", Name: "Kubernetes", Level: LevelExpert, Category: "cat-1",
 			Evidence: []Evidence{{Type: EvidenceTypeProject, Ref: "proj-1"}},
 		}},
-		Projects:   []ProjectEntry{{ID: "proj-1", GithubRepo: "acme/cv", Description: "A CV"}},
+		Projects:   []ProjectEntry{{ID: "proj-1", GithubRepo: "acme/cv", Description: "A CV", Category: "Tools"}},
 		References: []ReferenceEntry{{ID: "ref-1", Name: "Jane Doe", Role: "Manager"}},
 		Languages:  []LanguageEntry{{ID: "lang-1", Name: "German", Level: LevelExpert}},
 		Contact: Contact{

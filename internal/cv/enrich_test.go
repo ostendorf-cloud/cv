@@ -30,7 +30,7 @@ func (f *fakeSource) Repo(_ context.Context, repo string) (github.Info, error) {
 func projectDoc(repos ...string) Document {
 	var doc Document
 	for i, r := range repos {
-		doc.Projects = append(doc.Projects, ProjectEntry{ID: fmt.Sprintf("p%d", i), GithubRepo: r, Description: "Hand written " + r})
+		doc.Projects = append(doc.Projects, ProjectEntry{ID: fmt.Sprintf("p%d", i), GithubRepo: r, Description: "Hand written " + r, Category: "Tools"})
 	}
 	return doc
 }
@@ -176,8 +176,8 @@ func TestRenderJSONEnriched(t *testing.T) {
 
 	t.Run("a repository with no data adds no keys", func(t *testing.T) {
 		t.Parallel()
-		if len(projects[3]) != 3 {
-			t.Errorf("project = %v, want id, github_repo, description", projects[3])
+		if len(projects[3]) != 5 {
+			t.Errorf("project = %v, want id, github_repo, description, category, emoji", projects[3])
 		}
 	})
 

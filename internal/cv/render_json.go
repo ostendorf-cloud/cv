@@ -190,12 +190,14 @@ type jsonSkill struct {
 	Category string         `json:"category"`
 }
 
-// jsonProjectCore is the hand written part of a project. It matches the YAML
-// model field for field, so a new model field breaks the build.
+// jsonProjectCore is the hand written part of a project. Emoji is optional, so
+// it is null when unset like every other optional scalar.
 type jsonProjectCore struct {
-	ID          string `json:"id"`
-	GithubRepo  string `json:"github_repo"`
-	Description string `json:"description"`
+	ID          string  `json:"id"`
+	GithubRepo  string  `json:"github_repo"`
+	Description string  `json:"description"`
+	Category    string  `json:"category"`
+	Emoji       *string `json:"emoji"`
 }
 
 // jsonProject is the hand written part plus the two keys merged in from
@@ -383,7 +385,10 @@ func RenderJSONEnriched(doc Document, lang string, enr Enrichment) ([]byte, erro
 		})
 	}
 	for _, e := range doc.Projects {
-		p := jsonProject{jsonProjectCore: jsonProjectCore(e)}
+		p := jsonProject{jsonProjectCore: jsonProjectCore{
+			ID: e.ID, GithubRepo: e.GithubRepo, Description: e.Description,
+			Category: e.Category, Emoji: optional(e.Emoji),
+		}}
 		if info, ok := enr.For(e); ok {
 			for _, l := range info.Languages {
 				p.Languages = append(p.Languages, jsonProjectLanguage{Name: l.Name, Bytes: l.Bytes})

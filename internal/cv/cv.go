@@ -190,15 +190,21 @@ type SkillEntry struct {
 func (e SkillEntry) identity() string { return e.ID }
 
 // ProjectEntry is a hand written project description plus the GitHub
-// repository it enriches from. Required: ID, GithubRepo, Description.
+// repository it enriches from. Required: ID, GithubRepo, Description,
+// Category. Emoji is optional.
 // docs/concepts/cv.md is explicit that languages, stars and latest_release
 // are never stored here; they are merged in at render time, so this type
 // carries no field for any of the three, and the strict YAML decoder in
 // Parse rejects a data file that tries to set one anyway.
+//
+// Category is the heading the project is listed under, free text in English
+// and the same in both files. Emoji is placed before the name and holds no ASCII character.
 type ProjectEntry struct {
 	ID          string `yaml:"id"`
 	GithubRepo  string `yaml:"github_repo"`
 	Description string `yaml:"description"`
+	Category    string `yaml:"category"`
+	Emoji       string `yaml:"emoji,omitempty"`
 }
 
 func (e ProjectEntry) identity() string { return e.ID }

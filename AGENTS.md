@@ -6,9 +6,9 @@ service that serves it. The baseline rules apply and are not repeated here.
 ## Layout
 
 - `cmd/cv/`: the CLI. Flag parsing and command dispatch only; `validate`, `render json`
-  `render pdf` and `suggest-skills` are its commands so far. `render pdf` needs `typst` (pinned in
-  `scripts/install-typst.sh`, see Deviations) on the path, or `--typst <binary>`, and reads
-  the portrait from
+  `render pdf`, `render readme` and `suggest-skills` are its commands so far. `render pdf`
+  needs `typst` (pinned in `scripts/install-typst.sh`, see Deviations) on the path, or
+  `--typst <binary>`, and reads the portrait from
   `assets/portrait.jpg` (`--photo`; a missing file fails, `--photo ""` renders without).
 - `assets/portrait.jpg`: the owner's portrait for the PDF sidebar, 600x600, made from the
   920 pixel portrait of `ostendorf.tech`.
@@ -39,7 +39,9 @@ service that serves it. The baseline rules apply and are not repeated here.
   with the fonts in `templates/fonts/` (Go fonts, BSD-3-Clause, embedded in the binary);
   the golden test pins the typst source. The
   model holds what LinkedIn holds, except recommendations (third party text) and interests
-  (not CV content).
+  (not CV content). `render_readme.go` renders the block for the GitHub profile README and
+  replaces it between the markers `<!-- cv:begin -->` and `<!-- cv:end -->`. See "Profile
+  README" below.
 - `data/cv.de.yaml` and `data/cv.en.yaml`: the checked in CV data, one file per
   language, matched by each entry's `id`. Both hold the owner's real, approved career data
   (merged in #38): experience, education, certificates, skills, projects, languages,
@@ -74,19 +76,84 @@ service that serves it. The baseline rules apply and are not repeated here.
 
 ## Scope of this milestone
 
-The CLI compiles and answers `version`, `help`, `validate`, `render json`, `render pdf`
-and `suggest-skills`.
+The CLI compiles and answers `version`, `help`, `validate`, `render json`, `render pdf`,
+`render readme` and `suggest-skills`.
 The service answers `GET /api/v1/cv` with the JSON document, loaded once at start from
 `DATA_DIR`, `GET /api/v1/cv.pdf` with the PDF from `PDF_DIR`, and its own health,
 readiness and metrics. It refuses to start on invalid data. Left out, tracked as later
 milestones:
 
-- `cv`'s other renderer: the block for the GitHub profile README. A LinkedIn export is a
-  non goal of the concept. Every renderer calls
+- A LinkedIn export is a non goal of the concept. Every renderer calls
   `internal/cv`'s validation before it writes anything, the same way `validate` already does.
 - Applying a suggestion. `suggest-skills` only prints, see "Skill suggestions" below.
-- The consumers: `simon-ostendorf.de` rendering the CV page, `ostendorf.dev` rendering
-  projects, skills and tools, and the profile README written from here.
+- The consumers: `simon-ostendorf.de` rendering the CV page and `ostendorf.dev` rendering
+  projects, skills and tools.
+
+## Profile README
+
+`.github/workflows/profile-readme.yaml` runs `scripts/update-profile-readme.sh`, which
+renders the block with `cv render readme` and proposes it to the profile repository as a
+pull request. The owner reads and merges it. Nothing merges it automatically.
+
+- `--variant skills` (default) copies the owner's own profile README: emoji headings (the
+  owner asked for them, this block only), shields.io badges, projects and stats images.
+  A skill id missing from `skillBadges` gets a grey badge. `--variant projects` is a header
+  (name, city, current role, the `ostendorf-cloud` constant), the contact badges and the
+  projects under their `category`, in order of first appearance. Neither shows experience,
+  education, certificates, languages, email, street, references, engagements or tools. Only
+  `projects` shows the city and the current title. The model has no visibility field, so the
+  section list is the only gate: `TestRenderReadmeKeepsPrivateSectionsOut` pins it.
+- The skills variant needs `--github-user` or `--no-stats`, the projects variant neither. The
+  script passes `README_GITHUB_USER` (from `PROFILE_README_OWNER`, empty means no stats) and
+  `README_VARIANT` (from `PROFILE_README_VARIANT`, empty means skills).
+- The profile repository must already carry both markers once, each on its own. Text outside
+  them is never touched. Any other marker state fails the run.
+- The script writes through the contents API to the dedicated branch `cv/readme-block` and
+  refuses a branch equal to the default branch. A block that is unchanged opens no pull
+  request. An open pull request is updated when the block changed and left alone when its
+  branch already carries the block. A leftover branch without an open pull request is reset
+  to the default branch before the next write, with a forced update of the ref.
+- `cv/readme-block` is owned by the workflow. A hand commit on it is discarded.
+- The script never closes a pull request. A stale one, whose merge would undo the current
+  block, only gets a warning in the log. The owner closes it by hand. That does not stick:
+  the next push that touches the data or the renderer opens a new one. To stop the
+  proposals, disable the workflow.
+- The renderer refuses text with an HTML comment opener, which would hide the rest of the
+  README, a project repository that is not `owner/name`, and a profile URL that is not a
+  plain https URL. A README with CRLF line endings gets a CRLF block.
+- A manual run takes the input `dry-run`, default `true`: it prints the diff and writes
+  nothing, and its token asks for read permissions only. A push to `main` that touches the
+  data or the renderer runs with `dry-run` false.
+- It runs only when the variables below are set. The owner creates them in the
+  infrastructure repository, none exists yet. Create the secret first: the job tests only
+  `PROFILE_README_OWNER`, `PROFILE_README_REPOSITORY` and `GH_APP_PROFILE_README_APP_ID`, a
+  secret cannot be tested there, so a missing key fails the run once they exist.
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `PROFILE_README_OWNER` | variable | account that owns the profile repository |
+| `PROFILE_README_REPOSITORY` | variable | its name, `<user>` for a user profile README |
+| `PROFILE_README_PATH` | variable, optional | README path, default `README.md` |
+| `PROFILE_README_VARIANT` | variable, optional | `skills` (default) or `projects` |
+| `GH_APP_PROFILE_README_APP_ID` | organisation variable | the GitHub App's id |
+| `GH_APP_PROFILE_README_PRIVATE_KEY` | organisation secret | the GitHub App's private key |
+
+The first four are repository variables. The two App values live at organisation level,
+scoped to this repository only, and follow the `GH_APP_<NAME>_APP_ID` and
+`GH_APP_<NAME>_PRIVATE_KEY` scheme.
+
+The App is installed on the profile repository only. Which App it is stays the owner's
+decision: a dedicated one, or the org wide release App with the same permissions. The
+workflow reads `GH_APP_PROFILE_README_*`, not `GH_APP_RELEASE_*`, so it never uses the
+release App by accident. Needed repository permissions:
+
+- Contents: read and write. Writes the dedicated branch through the contents and refs API.
+- Pull requests: read and write. Lists, opens and updates the pull request.
+- Metadata: read, which every App has.
+
+The token is minted per run, scoped to the one repository and, on a dry run, to read.
+A ruleset on the profile repository that protects its default branch and requires a pull
+request stays in force: the App has no bypass.
 
 ## The GitHub token
 
