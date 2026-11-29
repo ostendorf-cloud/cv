@@ -86,8 +86,9 @@
   `id`, `github_repo`, `description`, `category`. Optional: `emoji`. `languages`, `stars` and
   `latest_release` are never stored here; they are merged in at render time.
   - `category` is the heading the profile README lists the project under, English text, the
-    same in both files. `emoji` is one emoji, no ASCII character. The drift rule compares both
-    across the two files. Both are JSON keys of the project, `emoji` is `null` when unset.
+    same in both files. `emoji` is meant to be one emoji, validation only refuses an ASCII
+    character. The drift rule compares both across the two files. Both are JSON keys of the
+    project, `emoji` is `null` when unset.
 - `references`, people who can vouch. Required: `id`, `name`, `role`.
 - `languages`, spoken languages. Required: `id`, `name`, `level`.
 - `contact`, a flat set of contact fields plus a `profiles` list. Required on each profile:
@@ -339,13 +340,15 @@ contact:
 - `cvd` is not a fourth renderer. It serves the JSON document `cv render json` also writes and
   the PDFs `cv render pdf` wrote before the image build, see the next section.
 - The README block is never committed directly to the profile repository. `cv render readme`
-  writes the block; the release pipeline opens a pull request against the profile repository with
-  it, so the owner reads it before it is public.
+  writes the block; the workflow `profile-readme.yaml` opens a pull request against the profile
+  repository with it, on a push to `main` that touches the data or the renderer or by a manual
+  run, so the owner reads it before it is public.
 - The block has two layouts, chosen by `--variant`. The workflow takes the choice from the
   repository variable `PROFILE_README_VARIANT`, unset or empty means `skills`. Experience,
   education, certificates and languages stay out of both by the owner's decision. The owner
-  asked for the emojis, so they stand in this block only. The email and the postal address
-  never reach the block, only the public profile URLs do.
+  asked for the emojis, so they stand in this block only. The email and the street never
+  reach the block. Only the public profile URLs do, and the `projects` variant also shows the
+  city.
   - `skills` looks like the owner's own profile README: emoji headings, shields.io badges for
     the public contact profiles and the skills, the projects and, for a GitHub user passed
     as `--github-user`, stats images. The model has no summary field, so it has no intro

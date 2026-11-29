@@ -100,9 +100,9 @@ pull request. The owner reads and merges it. Nothing merges it automatically.
   A skill id missing from `skillBadges` gets a grey badge. `--variant projects` is a header
   (name, city, current role, the `ostendorf-cloud` constant), the contact badges and the
   projects under their `category`, in order of first appearance. Neither shows experience,
-  education, certificates, languages, email, address, references, engagements or tools. The
-  model has no visibility field, so the section list is the only gate:
-  `TestRenderReadmeKeepsPrivateSectionsOut` pins it.
+  education, certificates, languages, email, street, references, engagements or tools. Only
+  `projects` shows the city and the current title. The model has no visibility field, so the
+  section list is the only gate: `TestRenderReadmeKeepsPrivateSectionsOut` pins it.
 - The skills variant needs `--github-user` or `--no-stats`, the projects variant neither. The
   script passes `README_GITHUB_USER` (from `PROFILE_README_OWNER`, empty means no stats) and
   `README_VARIANT` (from `PROFILE_README_VARIANT`, empty means skills).
