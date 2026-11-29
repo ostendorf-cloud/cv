@@ -198,7 +198,7 @@ func (e SkillEntry) identity() string { return e.ID }
 // Parse rejects a data file that tries to set one anyway.
 //
 // Category is the heading the project is listed under, free text in English
-// and the same in both files. Emoji is one emoji placed before the name.
+// and the same in both files. Emoji is placed before the name and holds no ASCII character.
 type ProjectEntry struct {
 	ID          string `yaml:"id"`
 	GithubRepo  string `yaml:"github_repo"`

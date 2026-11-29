@@ -91,8 +91,11 @@ func Validate(doc Document, source string) error {
 		}
 		v.required(ref, "description", e.Description)
 		v.required(ref, "category", e.Category)
+		// Only ASCII is refused: letters, digits, spaces and punctuation. Whether
+		// the rest is one emoji or several is not checked, the standard library
+		// has no grapheme segmentation.
 		if strings.IndexFunc(e.Emoji, func(r rune) bool { return r < 0x80 }) >= 0 {
-			v.fail(ref, "emoji: %q holds an ASCII character, it must be an emoji alone", e.Emoji)
+			v.fail(ref, "emoji: %q holds an ASCII character, letters, digits, spaces and punctuation are not allowed", e.Emoji)
 		}
 	}
 	for i, e := range doc.References {

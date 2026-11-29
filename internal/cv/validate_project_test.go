@@ -24,6 +24,11 @@ func TestValidateProjectCategoryAndEmoji(t *testing.T) {
 		{name: "text as emoji", category: "Tools", emoji: "go", wantErr: "emoji"},
 		{name: "an emoji with a letter", category: "Tools", emoji: "🧩x", wantErr: "emoji"},
 		{name: "an emoji with a space", category: "Tools", emoji: "🧩 ", wantErr: "emoji"},
+		{name: "a digit", category: "Tools", emoji: "1", wantErr: "emoji"},
+		{name: "punctuation", category: "Tools", emoji: "#", wantErr: "emoji"},
+		// Only ASCII is checked. Several emoji pass, the standard library has
+		// no grapheme segmentation to count them.
+		{name: "two emoji pass", category: "Tools", emoji: "🧩🚀"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
