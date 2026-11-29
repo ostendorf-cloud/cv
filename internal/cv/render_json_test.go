@@ -32,7 +32,7 @@ func deepDocument() Document {
 			{ID: "skill-2", Name: "Go", Level: LevelWorking},
 		},
 		Projects: []ProjectEntry{
-			{ID: "proj-1", GithubRepo: "example/repo", Description: "A project."},
+			{ID: "proj-1", GithubRepo: "example/repo", Description: "A project.", Category: "Tools", Emoji: "🧩"},
 		},
 		References: []ReferenceEntry{
 			{ID: "ref-1", Name: "Example Person", Role: "Manager"},
@@ -287,7 +287,7 @@ func TestRenderJSONShapes(t *testing.T) {
 		},
 		"html characters stay unescaped": {
 			doc: Document{
-				Projects: []ProjectEntry{{ID: "p", GithubRepo: "a/b", Description: "R&D <tools>"}},
+				Projects: []ProjectEntry{{ID: "p", GithubRepo: "a/b", Description: "R&D <tools>", Category: "Tools"}},
 				Contact:  Contact{Email: "contact@example.com"},
 			},
 			want: []string{`"description": "R&D <tools>"`},

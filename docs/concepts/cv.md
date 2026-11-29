@@ -83,8 +83,11 @@
   | `familiar` | Grundkenntnisse | Basic |
 
 - `projects`, a hand written description plus a GitHub repository to enrich from. Required:
-  `id`, `github_repo`, `description`. `languages`, `stars` and `latest_release` are never stored
-  here; they are merged in at render time.
+  `id`, `github_repo`, `description`, `category`. Optional: `emoji`. `languages`, `stars` and
+  `latest_release` are never stored here; they are merged in at render time.
+  - `category` is the heading the profile README lists the project under, English text, the
+    same in both files. `emoji` is one emoji, no ASCII character. The drift rule compares both
+    across the two files. Both are JSON keys of the project, `emoji` is `null` when unset.
 - `references`, people who can vouch. Required: `id`, `name`, `role`.
 - `languages`, spoken languages. Required: `id`, `name`, `level`.
 - `contact`, a flat set of contact fields plus a `profiles` list. Required on each profile:
@@ -287,6 +290,8 @@ skills:
 projects:
   - id: cv
     github_repo: ostendorf-cloud/cv
+    category: Tools
+    emoji: 📄
     description: >
       The one source for this CV: a CLI that renders it, a service that serves it.
 

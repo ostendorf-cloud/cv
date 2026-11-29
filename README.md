@@ -174,6 +174,8 @@ default:
   lookup failed and no earlier data exists, the repository has no language or no release,
   or the render ran with `--no-github`. `cvd` serves both keys for both languages, from its
   own cache. A consumer must not assume either key. Added without a version bump.
+- Every `projects` entry carries `category`, a string, and `emoji`, a string or `null` when
+  unset. Both come from the data. Added without a version bump.
 - `tools` is the last key: a list of `id`, `name`, `group` and `description`, in file order.
   `group` is one of `workstation`, `editor-shell`, `command-line`, `homelab-hardware` and
   `homelab-platform`. Added without a version bump.

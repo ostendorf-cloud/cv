@@ -12,9 +12,11 @@ skills:
 projects:
   - id: alpha
     github_repo: example/alpha
+    category: Examples
     description: Das erste Projekt.
   - id: beta
     github_repo: example/beta
+    category: Examples
     description: Das zweite Projekt.
 contact:
   email: contact@example.com

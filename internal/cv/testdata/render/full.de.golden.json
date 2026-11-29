@@ -88,7 +88,9 @@
     {
       "id": "proj-1",
       "github_repo": "example/repo",
-      "description": "Project text de."
+      "description": "Project text de.",
+      "category": "Tools",
+      "emoji": "🧩"
     }
   ],
   "references": [
