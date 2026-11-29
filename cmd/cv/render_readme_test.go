@@ -34,7 +34,7 @@ func TestRunRenderReadme(t *testing.T) {
 		}
 	})
 
-	t.Run("no stats, or an empty user, leaves out the stats",func(t *testing.T) {
+	t.Run("no stats, or an empty user, leaves out the stats", func(t *testing.T) {
 		t.Parallel()
 
 		for _, args := range [][]string{
@@ -48,11 +48,67 @@ func TestRunRenderReadme(t *testing.T) {
 				t.Fatalf("%v: code = %d, stderr = %q", args, code, stderr.String())
 			}
 			got := stdout.String()
-			if strings.Contains(got, "GitHub Stats") ||strings.Contains(got, "example-user") {
+			if strings.Contains(got, "GitHub Stats") || strings.Contains(got, "example-user") {
 				t.Errorf("%v: block carries the stats:\n%s", args, got)
 			}
 			if !strings.Contains(got, "Kubernetes English") {
 				t.Errorf("%v: the other sections are gone:\n%s", args, got)
+			}
+		}
+	})
+
+	t.Run("the projects variant needs neither a user nor no-stats", func(t *testing.T) {
+		t.Parallel()
+
+		var stdout, stderr bytes.Buffer
+		code := run([]string{"render", "readme", "--dir", "testdata/projects-pair", "--variant", "projects"}, &stdout, &stderr)
+		if code != 0 {
+			t.Fatalf("code = %d, stderr = %q", code, stderr.String())
+		}
+		got := stdout.String()
+		if !strings.HasPrefix(got, "<!-- cv:begin -->\n") || !strings.HasSuffix(got, "<!-- cv:end -->\n") {
+			t.Errorf("block is not delimited:\n%s", got)
+		}
+		for _, want := range []string{"# 👋 Hi, I'm Simon Ostendorf\n", "## 🚀 Projects\n\n### Examples\n"} {
+			if !strings.Contains(got, want) {
+				t.Errorf("block lacks %q:\n%s", want, got)
+			}
+		}
+		if strings.Contains(got, "Tech Stack") || strings.Contains(got, "GitHub Stats") {
+			t.Errorf("block carries the skills layout:\n%s", got)
+		}
+	})
+
+	t.Run("an explicit skills variant is the default", func(t *testing.T) {
+		t.Parallel()
+
+		var def, explicit, stderr bytes.Buffer
+		base := []string{"render", "readme", "--dir", "testdata/render-pair", "--no-stats"}
+		if code := run(base, &def, &stderr); code != 0 {
+			t.Fatalf("default: code = %d, stderr = %q", code, stderr.String())
+		}
+		if code := run(append(base, "--variant", "skills"), &explicit, &stderr); code != 0 {
+			t.Fatalf("skills: code = %d, stderr = %q", code, stderr.String())
+		}
+		if def.String() != explicit.String() {
+			t.Errorf("--variant skills differs from the default:\n%s\n---\n%s", explicit.String(), def.String())
+		}
+	})
+
+	t.Run("an unknown variant fails with a clear error", func(t *testing.T) {
+		t.Parallel()
+
+		for _, variant := range []string{"nope", "Projects", "skills,projects"} {
+			var stdout, stderr bytes.Buffer
+			code := run([]string{"render", "readme", "--dir", "testdata/render-pair", "--no-stats", "--variant", variant}, &stdout, &stderr)
+			if code != 2 {
+				t.Errorf("variant %q: code = %d, want 2", variant, code)
+			}
+			if !strings.Contains(stderr.String(), `variant "`+variant+`" is not skills or projects`) {
+				t.Errorf("variant %q: stderr = %q", variant, stderr.String())
+			}
+			if stdout.Len() != 0 {
+				t.Errorf("variant %q: stdout = %q, want empty", variant, stdout.String())
 			}
 		}
 	})

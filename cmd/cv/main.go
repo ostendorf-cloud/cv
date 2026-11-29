@@ -54,7 +54,8 @@ Usage:
   cv render json [--dir data] [--out rendered] [--no-github] [--github-url URL]
   cv render pdf [--dir data] [--out rendered] [--typst typst] [--photo assets/portrait.jpg]
                 [--typst-timeout 1m]
-  cv render readme [--dir data] [--into README.md] (--github-user USER | --no-stats)
+  cv render readme [--dir data] [--into README.md] [--variant skills|projects]
+                   (--github-user USER | --no-stats)
 
 json writes cv.de.json and cv.en.json into --out.
 
@@ -78,6 +79,10 @@ marker, a duplicated or a misordered one.
 The block shows the skills and the public profiles as badges, the projects and,
 with --github-user, GitHub stats images for that account. Pass --no-stats, or an
 empty --github-user, to leave the stats out.
+--variant projects writes another layout instead: a header with location, role
+and the organisation, the contact badges and the projects grouped by category.
+It has no skills and no stats and needs neither --github-user nor --no-stats.
+An unknown variant fails with exit code 2. The default is skills.
 The block is the owner's choice of style and carries emojis in its headings.
 `
 

@@ -26,18 +26,25 @@ func runRenderReadme(args []string, stdout, stderr io.Writer) int {
 	into := fs.String("into", "", "README to replace the block in, written on stdout")
 	user := fs.String("github-user", "", "GitHub account the stats images read, required unless --no-stats")
 	noStats := fs.Bool("no-stats", false, "leave out the stats images")
+	variantName := fs.String("variant", "skills", "layout of the block: skills or projects")
 	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	variant, err := cv.ParseReadmeVariant(*variantName)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
 		return 2
 	}
 	userSet := false
 	fs.Visit(func(f *flag.Flag) { userSet = userSet || f.Name == "github-user" })
 	// The stats block is on by default and needs a user. An explicitly empty
-	// user turns it off, a missing one is a mistake and fails.
-	if !*noStats && !userSet {
+	// user turns it off, a missing one is a mistake and fails. The projects
+	// variant has no stats, so it needs neither flag.
+	if variant == cv.ReadmeVariantSkills && !*noStats && !userSet {
 		fmt.Fprintln(stderr, "cv: render readme: --github-user is required, or pass --no-stats")
 		return 2
 	}
-	opts := cv.ReadmeOptions{GithubUser: *user}
+	opts := cv.ReadmeOptions{GithubUser: *user, Variant: variant}
 	if *noStats {
 		opts.GithubUser = ""
 	}
