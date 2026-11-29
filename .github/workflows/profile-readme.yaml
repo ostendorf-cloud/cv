@@ -75,4 +75,6 @@ jobs:
           README_PATH: ${{ vars.PROFILE_README_PATH || 'README.md' }}
           # The stats images read this account.
           README_GITHUB_USER: ${{ vars.PROFILE_README_OWNER }}
+          # skills or projects, an unset or empty variable means skills.
+          README_VARIANT: ${{ vars.PROFILE_README_VARIANT }}
         run: ./scripts/update-profile-readme.sh

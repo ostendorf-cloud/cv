@@ -158,6 +158,55 @@ expect_status 1
 expect_out "README_GITHUB_USER is not a GitHub account name"
 [[ ! -s "${fake}/calls.log" ]] || fail "$name: gh was called"
 
+name="an unset or empty README_VARIANT is the skills variant"
+scenario variant-default
+run_script PROFILE_REPO=me/me DRY_RUN=true
+expect_status 0
+expect_out "+## 💻 Tech Stack"
+expect_out "+## 📊 GitHub Stats"
+expect_no_out "+# 👋 Hi, I'm"
+scenario variant-empty
+run_script PROFILE_REPO=me/me DRY_RUN=true README_VARIANT=
+expect_status 0
+expect_out "+## 💻 Tech Stack"
+scenario variant-skills
+run_script PROFILE_REPO=me/me DRY_RUN=true README_VARIANT=skills
+expect_status 0
+expect_out "+## 💻 Tech Stack"
+expect_out "+## 📊 GitHub Stats"
+
+name="README_VARIANT=projects renders the projects layout without stats"
+scenario variant-projects
+run_script PROFILE_REPO=me/me DRY_RUN=true README_VARIANT=projects DATA_DIR=cmd/cv/testdata/projects-pair
+expect_status 0
+expect_writes 0
+expect_out "the block in me/me changes"
+expect_out "+# 👋 Hi, I'm Simon Ostendorf"
+expect_out "+## 🚀 Projects"
+expect_out "+### Examples"
+expect_no_out "Tech Stack"
+expect_no_out "GitHub Stats"
+expect_no_out "github-readme-stats"
+
+name="README_VARIANT=projects writes the projects block to the branch"
+scenario variant-projects-write
+run_script PROFILE_REPO=me/me DRY_RUN=false README_VARIANT=projects DATA_DIR=cmd/cv/testdata/projects-pair
+expect_status 0
+expect_call "pr create"
+expect_no_out "Tech Stack"
+
+name="a README_VARIANT that is neither skills nor projects fails before any call"
+scenario variant-bad
+run_script PROFILE_REPO=me/me DRY_RUN=true README_VARIANT=both
+expect_status 1
+expect_out "README_VARIANT must be skills or projects"
+[[ ! -s "${fake}/calls.log" ]] || fail "$name: gh was called"
+scenario variant-bad-case
+run_script PROFILE_REPO=me/me DRY_RUN=true README_VARIANT=Projects
+expect_status 1
+expect_out "README_VARIANT must be skills or projects"
+[[ ! -s "${fake}/calls.log" ]] || fail "$name: gh was called"
+
 name="dry run is the default"
 scenario dry-default
 run_script PROFILE_REPO=me/me

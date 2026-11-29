@@ -24,6 +24,9 @@
 #   README_GITHUB_USER
 #                 the GitHub account the stats images read, default the owner
 #                 part of PROFILE_REPO. Set it empty to leave the stats out.
+#   README_VARIANT
+#                 the layout of the block, "skills" or "projects". Unset or
+#                 empty means skills. The projects variant has no stats images.
 #   BRANCH        the dedicated branch, default cv/readme-block
 #   DRY_RUN       "true" (the default) prints the diff and writes nothing,
 #                 "false" writes
@@ -40,6 +43,7 @@ repo="${PROFILE_REPO:-}"
 readme_path="${README_PATH:-README.md}"
 # An unset variable defaults to the owner, a set but empty one turns the stats off.
 github_user="${README_GITHUB_USER-${repo%%/*}}"
+variant="${README_VARIANT:-skills}"
 branch="${BRANCH:-cv/readme-block}"
 dry_run="${DRY_RUN:-true}"
 cv_bin="${CV_BIN:-./bin/cv}"
@@ -50,6 +54,10 @@ data_dir="${DATA_DIR:-data}"
 [[ -z "${github_user}" || "${github_user}" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$ ]] || die "README_GITHUB_USER is not a GitHub account name"
 [[ "${readme_path}" =~ ^[A-Za-z0-9._/-]+$ && "${readme_path}" != *..* ]] || die "README_PATH has characters outside [A-Za-z0-9._/-] or contains .."
 [[ "${branch}" =~ ^[A-Za-z0-9._/-]+$ && "${branch}" != *..* ]] || die "BRANCH has characters outside [A-Za-z0-9._/-] or contains .."
+case "${variant}" in
+  skills | projects) ;;
+  *) die "README_VARIANT must be skills or projects" ;;
+esac
 case "${dry_run}" in
   true | false) ;;
   *) die "DRY_RUN must be true or false" ;;
@@ -68,7 +76,7 @@ raw() {
 }
 
 raw "${default_branch}" >"${workdir}/current.md"
-"${cv_bin}" render readme --dir "${data_dir}" --github-user "${github_user}" --into "${workdir}/current.md" >"${workdir}/proposed.md"
+"${cv_bin}" render readme --dir "${data_dir}" --variant "${variant}" --github-user "${github_user}" --into "${workdir}/current.md" >"${workdir}/proposed.md"
 
 open_pr="$(gh pr list --repo "${repo}" --head "${branch}" --state open --json number,isCrossRepository \
   --jq '[.[] | select(.isCrossRepository == false)][0].number // empty')"
