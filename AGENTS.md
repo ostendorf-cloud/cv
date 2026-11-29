@@ -95,51 +95,50 @@ milestones:
 renders the block with `cv render readme` and proposes it to the profile repository as a
 pull request. The owner reads and merges it. Nothing merges it automatically.
 
-- The block copies the owner's own profile README: emoji headings (the owner asked for
-  them, this block only), shields.io badges and stats images.
-  A skill id missing from `skillBadges` gets a grey badge. It shows skills and projects
-  only, no experience, education, certificates, languages, email, address, references,
-  engagements or tools. The model has no visibility field (`docs/concepts/cv.md`), so the
-  section list is the only gate: `TestRenderReadmeKeepsPrivateSectionsOut` pins it.
-- `cv render readme` needs `--github-user` or `--no-stats`. The script passes
-  `README_GITHUB_USER`, set by the workflow from `PROFILE_README_OWNER`. Empty means no stats.
+- `--variant skills` (default) copies the owner's own profile README: emoji headings (the
+  owner asked for them, this block only), shields.io badges, projects and stats images.
+  A skill id missing from `skillBadges` gets a grey badge. `--variant projects` is a header
+  (name, city, current role, the `ostendorf-cloud` constant), the contact badges and the
+  projects under their `category`, in order of first appearance. Neither shows experience,
+  education, certificates, languages, email, address, references, engagements or tools. The
+  model has no visibility field, so the section list is the only gate:
+  `TestRenderReadmeKeepsPrivateSectionsOut` pins it.
+- The skills variant needs `--github-user` or `--no-stats`, the projects variant neither. The
+  script passes `README_GITHUB_USER` (from `PROFILE_README_OWNER`, empty means no stats) and
+  `README_VARIANT` (from `PROFILE_README_VARIANT`, empty means skills).
 - The profile repository must already carry both markers once, each on its own. Text outside
-  them is never touched. A missing, duplicated or misordered marker fails the run.
+  them is never touched. Any other marker state fails the run.
 - The script writes through the contents API to the dedicated branch `cv/readme-block` and
   refuses a branch equal to the default branch. A block that is unchanged opens no pull
   request. An open pull request is updated when the block changed and left alone when its
   branch already carries the block. A leftover branch without an open pull request is reset
   to the default branch before the next write, with a forced update of the ref.
-- `cv/readme-block` is owned by the workflow. A hand commit on it is discarded by that
-  reset or overwritten by the next update.
-- The script never closes a pull request. When the data changes back to what the default
-  branch carries, an open pull request with an older block only gets a warning in the log,
-  since merging it would undo the current block. The owner closes it by hand.
-- Closing an unmerged pull request by hand does not stick: the next push that touches the
-  data or the renderer opens a new one. To stop the proposals, disable the workflow or remove
-  a variable.
+- `cv/readme-block` is owned by the workflow. A hand commit on it is discarded.
+- The script never closes a pull request. A stale one, whose merge would undo the current
+  block, only gets a warning in the log. The owner closes it by hand. That does not stick:
+  the next push that touches the data or the renderer opens a new one. To stop the
+  proposals, disable the workflow.
 - The renderer refuses text with an HTML comment opener, which would hide the rest of the
   README, a project repository that is not `owner/name`, and a profile URL that is not a
   plain https URL. A README with CRLF line endings gets a CRLF block.
 - A manual run takes the input `dry-run`, default `true`: it prints the diff and writes
   nothing, and its token asks for read permissions only. A push to `main` that touches the
   data or the renderer runs with `dry-run` false.
-- It runs only when the variables below are set.
-
-The owner creates these in the infrastructure repository. None exists yet. Create the secret
-first: the job tests only the three variables `PROFILE_README_OWNER`,
-`PROFILE_README_REPOSITORY` and `GH_APP_PROFILE_README_APP_ID`, a secret cannot be tested there, so
-a missing key fails the run once they exist.
+- It runs only when the variables below are set. The owner creates them in the
+  infrastructure repository, none exists yet. Create the secret first: the job tests only
+  `PROFILE_README_OWNER`, `PROFILE_README_REPOSITORY` and `GH_APP_PROFILE_README_APP_ID`, a
+  secret cannot be tested there, so a missing key fails the run once they exist.
 
 | Name | Kind | Value |
 | --- | --- | --- |
 | `PROFILE_README_OWNER` | variable | account that owns the profile repository |
 | `PROFILE_README_REPOSITORY` | variable | its name, `<user>` for a user profile README |
 | `PROFILE_README_PATH` | variable, optional | README path, default `README.md` |
+| `PROFILE_README_VARIANT` | variable, optional | `skills` (default) or `projects` |
 | `GH_APP_PROFILE_README_APP_ID` | organisation variable | the GitHub App's id |
 | `GH_APP_PROFILE_README_PRIVATE_KEY` | organisation secret | the GitHub App's private key |
 
-The first three are repository variables. The two App values live at organisation level,
+The first four are repository variables. The two App values live at organisation level,
 scoped to this repository only, and follow the `GH_APP_<NAME>_APP_ID` and
 `GH_APP_<NAME>_PRIVATE_KEY` scheme.
 

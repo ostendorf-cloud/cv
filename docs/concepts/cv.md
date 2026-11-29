@@ -341,13 +341,24 @@ contact:
 - The README block is never committed directly to the profile repository. `cv render readme`
   writes the block; the release pipeline opens a pull request against the profile repository with
   it, so the owner reads it before it is public.
-- The block looks like the owner's own profile README: emoji headings, shields.io badges for
-  the public contact profiles and the skills, the projects and, for a GitHub user passed as
-  `--github-user`, stats images. Experience, education,
-  certificates and languages stay out by the owner's decision. The owner asked for the emojis, so they stand in this
-  block only. The model has no summary field, so the block has no intro sentence. The data
-  names only the organisation, so the user comes from the caller. The email and the postal
-  address never reach the block, only the public profile URLs do.
+- The block has two layouts, chosen by `--variant`. The workflow takes the choice from the
+  repository variable `PROFILE_README_VARIANT`, unset or empty means `skills`. Experience,
+  education, certificates and languages stay out of both by the owner's decision. The owner
+  asked for the emojis, so they stand in this block only. The email and the postal address
+  never reach the block, only the public profile URLs do.
+  - `skills` looks like the owner's own profile README: emoji headings, shields.io badges for
+    the public contact profiles and the skills, the projects and, for a GitHub user passed
+    as `--github-user`, stats images. The model has no summary field, so it has no intro
+    sentence. The data names only the organisation, so the user comes from the caller.
+  - `projects` is modelled on another profile README that shows work instead of skills: a
+    header with the name, the location, the current role and the `ostendorf-cloud`
+    organisation, one sentence saying the projects live there, the contact badges, then the
+    projects under one heading per `category`, in order of first appearance, each with its
+    optional `emoji`. It has no skills and no stats. The name is the constant the PDF
+    renderer uses, the role is the title of the current position, the location is the city
+    of the contact address. The organisation is a constant in the renderer, not derived from
+    the `github_repo` values: the header states where the owner's work lives, and a
+    constant is simpler than a rule for mixed owners.
 
 ### `cvd` serves the data to the sites
 

@@ -263,17 +263,30 @@ or more than three pages. With the real data both PDFs have three pages today.
 `cv render readme` writes a Markdown block from the English data on stdout, styled like the
 owner's own profile README: emoji headings, the public profiles and the skills as shields.io
 badges, then the projects. With `--github-user` it adds GitHub stats images for that
-account. It carries no email, address or other private data. A skill without a badge entry gets a grey badge.
+account. It carries no email, address or other private data. A skill without a badge entry
+gets a grey badge. A second layout, `--variant projects`, lists the projects by category.
 
 ```sh
 ./bin/cv render readme --github-user <user>
 ./bin/cv render readme --no-stats
 ./bin/cv render readme --github-user <user> --into README.md
+./bin/cv render readme --variant projects
 ```
 
-- `--github-user` or `--no-stats` is required. An empty `--github-user` leaves the stats out
-  too. The name is checked as a GitHub account name before it goes into an image URL.
-- The workflow passes the owner of the profile repository as the user.
+- `--variant` picks the layout, `skills` (the default) or `projects`. Anything else fails
+  with exit code 2.
+- `skills` is the layout above. `--github-user` or `--no-stats` is required. An empty
+  `--github-user` leaves the stats out too. The name is checked as a GitHub account name
+  before it goes into an image URL.
+- `projects` starts with `# 👋 Hi, I'm <name>`, a line with the location, the current role and
+  a link to the `ostendorf-cloud` organisation, one sentence saying the projects live there,
+  and the contact badges. Then `## 🚀 Projects` lists every project under `### <category>`,
+  categories in order of first appearance, as `- <emoji> **[<repo>](url)** - <description>`.
+  The emoji is left out when the project has none. There are no skills, no stats and no
+  private sections, so neither `--github-user` nor `--no-stats` is needed.
+- The workflow passes the owner of the profile repository as the user, and the repository
+  variable `PROFILE_README_VARIANT` (`skills` or `projects`, unset or empty means `skills`) as
+  the variant.
 - The block sits between `<!-- cv:begin -->` and `<!-- cv:end -->`. With `--into` the block
   between those markers in the given README is replaced, and the rest of the README stays
   byte for byte.
