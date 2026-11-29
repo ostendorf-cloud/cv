@@ -363,22 +363,52 @@ func TestBadgeTable(t *testing.T) {
 func TestRenderReadmeKeepsPrivateSectionsOut(t *testing.T) {
 	t.Parallel()
 
-	// The block with and without the stats: the stats add URLs, and none of
-	// them may carry anything but the user name.
-	for _, opts := range []ReadmeOptions{{}, {GithubUser: readmeUser}} {
-		got, err := RenderReadme(readmeDocument(), "en", opts)
-		if err != nil {
-			t.Fatalf("RenderReadme() error = %v", err)
-		}
-		for _, banned := range []string{
-			"SENTINEL", "sentinel", "example.com", "Example Street", "@",
-			// The sections the block leaves out since the owner's decision of 2026-11-29.
-			"Example Employer", "Old Employer", "Example University", "Example Certificate", "English",
-		} {
-			if strings.Contains(string(got), banned) {
-				t.Errorf("block %+v contains %q:\n%s", opts, banned, got)
+	// Each variant, and the skills variant with and without the stats: the
+	// stats add URLs, and none of them may carry anything but the user name.
+	// The projects variant shows the city and the current title on purpose,
+	// so those two are cut out before the search, with the organisation handle
+	// the header carries (an "@" that is no email). Every other sentinel of
+	// readmeDocument() must be gone.
+	tests := []struct {
+		name    string
+		opts    ReadmeOptions
+		allowed []string
+	}{
+		{name: "skills", opts: ReadmeOptions{}},
+		{name: "skills with stats", opts: ReadmeOptions{GithubUser: readmeUser}},
+		{
+			name:    "projects",
+			opts:    ReadmeOptions{Variant: ReadmeVariantProjects},
+			allowed: []string{"SENTINEL-CITY", "Platform Engineer", "@ostendorf-cloud"},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := RenderReadme(readmeDocument(), "en", tc.opts)
+			if err != nil {
+				t.Fatalf("RenderReadme() error = %v", err)
 			}
-		}
+			for _, want := range tc.allowed {
+				if !strings.Contains(string(got), want) {
+					t.Errorf("block lacks %q:\n%s", want, got)
+				}
+			}
+			rest := string(got)
+			for _, allowed := range tc.allowed {
+				rest = strings.ReplaceAll(rest, allowed, "")
+			}
+			for _, banned := range []string{
+				"SENTINEL", "sentinel", "example.com", "Example Street", "@",
+				// The sections the block leaves out since the owner's decision of 2026-11-29.
+				"Example Employer", "Old Employer", "Admin", "Example University", "Example Certificate", "English",
+			} {
+				if strings.Contains(rest, banned) {
+					t.Errorf("block contains %q:\n%s", banned, got)
+				}
+			}
+		})
 	}
 }
 
