@@ -25,7 +25,7 @@ func runRenderReadme(args []string, stdout, stderr io.Writer) int {
 	dir := fs.String("dir", "data", "directory holding cv.de.yaml and cv.en.yaml")
 	into := fs.String("into", "", "README to replace the block in, written on stdout")
 	user := fs.String("github-user", "", "GitHub account the stats images read, required unless --no-stats")
-	noStats := fs.Bool("no-stats", false, "leave out the stats images and the visit counter")
+	noStats := fs.Bool("no-stats", false, "leave out the stats images")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}

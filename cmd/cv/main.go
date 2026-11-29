@@ -76,9 +76,8 @@ the block between its markers replaced. It fails when the README has no
 marker, a duplicated or a misordered one.
 
 The block shows the skills and the public profiles as badges, the projects and,
-with --github-user, GitHub stats images, pin cards of up to four projects and a
-visit counter for that account. Pass --no-stats, or an empty --github-user, to
-leave the stats, the pin cards and the counter out.
+with --github-user, GitHub stats images for that account. Pass --no-stats, or an
+empty --github-user, to leave the stats out.
 The block is the owner's choice of style and carries emojis in its headings.
 `
 

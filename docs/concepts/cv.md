@@ -338,7 +338,7 @@ contact:
   it, so the owner reads it before it is public.
 - The block looks like the owner's own profile README: emoji headings, shields.io badges for
   the public contact profiles and the skills, the projects and, for a GitHub user passed as
-  `--github-user`, stats images, pin cards and a visit counter. Experience, education,
+  `--github-user`, stats images. Experience, education,
   certificates and languages stay out by the owner's decision. The owner asked for the emojis, so they stand in this
   block only. The model has no summary field, so the block has no intro sentence. The data
   names only the organisation, so the user comes from the caller. The email and the postal

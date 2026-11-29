@@ -137,8 +137,7 @@ func TestRenderReadme(t *testing.T) {
 
 		last := -1
 		for _, heading := range []string{
-			"# 💫 About Me", "## 🌐 Socials", "## 💻 Tech Stack", "## 🚀 Projects", "## 📊 GitHub Stats", "### Featured Repos",
-			"![Visitor count]",
+			"# 💫 About Me", "## 🌐 Socials", "## 💻 Tech Stack", "## 🚀 Projects", "## 📊 GitHub Stats",
 		} {
 			at := strings.Index(text, heading)
 			if at <= last {
@@ -212,80 +211,36 @@ func TestRenderReadme(t *testing.T) {
 		}
 	})
 
-	t.Run("the stats images and the visit counter name the user", func(t *testing.T) {
+	t.Run("the stats images name the user", func(t *testing.T) {
 		t.Parallel()
 
 		for _, want := range []string{
 			"![GitHub stats](https://github-readme-stats.vercel.app/api?username=example-user&theme=material-palenight&hide_border=false&include_all_commits=true&count_private=true)\n",
 			"![GitHub streak](https://github-readme-streak-stats.herokuapp.com/?user=example-user&theme=material-palenight&hide_border=false)\n",
 			"![Top languages](https://github-readme-stats.vercel.app/api/top-langs/?username=example-user&theme=material-palenight&hide_border=false&include_all_commits=true&count_private=true&layout=compact)\n",
-			"### Featured Repos\n\n![example/repo](https://github-readme-stats.vercel.app/api/pin/?username=example&repo=repo&theme=material-palenight&hide_border=false)\n",
-			"![Visitor count](https://komarev.com/ghpvc/?username=example-user&label=VISITS&color=blueviolet&style=for-the-badge)\n",
 		} {
 			if !strings.Contains(text, want) {
 				t.Errorf("block lacks %q:\n%s", want, text)
 			}
 		}
-		for _, banned := range []string{"github-contributor-stats", "visitcount.itsvg.in", "Top Contributed"} {
+		for _, banned := range []string{
+			"github-contributor-stats", "visitcount.itsvg.in", "Top Contributed",
+			"Featured Repos", "/api/pin/", "komarev", "Visitor count",
+		} {
 			if strings.Contains(text, banned) {
 				t.Errorf("block still carries %q:\n%s", banned, text)
 			}
 		}
 	})
 
-	t.Run("pin cards follow the project order, at most four", func(t *testing.T) {
-		t.Parallel()
-
-		doc := Document{}
-		for _, repo := range []string{"o1/a", "o2/b.c", "o3/d_e", "o4/f-g", "o5/h"} {
-			doc.Projects = append(doc.Projects, ProjectEntry{ID: strings.ReplaceAll(repo, "/", "-"), GithubRepo: repo, Description: "d"})
-		}
-		out, err := RenderReadme(doc, "en", ReadmeOptions{GithubUser: readmeUser})
-		if err != nil {
-			t.Fatal(err)
-		}
-		const pin = "https://github-readme-stats.vercel.app/api/pin/?username="
-		const tail = "&theme=material-palenight&hide_border=false)"
-		want := "### Featured Repos\n\n" +
-			"![o1/a](" + pin + "o1&repo=a" + tail + "\n" +
-			"![o2/b.c](" + pin + "o2&repo=b.c" + tail + "\n" +
-			"![o3/d_e](" + pin + "o3&repo=d_e" + tail + "\n" +
-			"![o4/f-g](" + pin + "o4&repo=f-g" + tail + "\n"
-		if !strings.Contains(string(out), want) {
-			t.Errorf("block lacks %q:\n%s", want, out)
-		}
-		if strings.Count(string(out), "/api/pin/") != 4 || strings.Contains(string(out), "o5") && strings.Contains(string(out), "username=o5") {
-			t.Errorf("block does not cap the pin cards at four:\n%s", out)
-		}
-	})
-
-	t.Run("without a project the stats carry no featured heading", func(t *testing.T) {
-		t.Parallel()
-
-		doc := readmeDocument()
-		doc.Projects = nil
-		out, err := RenderReadme(doc, "en", ReadmeOptions{GithubUser: readmeUser})
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, banned := range []string{"Featured Repos", "/api/pin/"} {
-			if strings.Contains(string(out), banned) {
-				t.Errorf("block without a project carries %q:\n%s", banned, out)
-			}
-		}
-		if !strings.Contains(string(out), "![Top languages]") || !strings.Contains(string(out), "![Visitor count]") {
-			t.Errorf("the other stats are gone:\n%s", out)
-		}
-	})
-
-	t.Run("without a user the stats and the visit counter are left out", func(t *testing.T) {
+	t.Run("without a user the stats are left out", func(t *testing.T) {
 		t.Parallel()
 
 		out, err := RenderReadme(readmeDocument(), "en", ReadmeOptions{})
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, banned := range []string{"GitHub Stats", "vercel.app", "herokuapp.com", "komarev", "Featured Repos"} {
+		for _, banned := range []string{"GitHub Stats", "vercel.app", "herokuapp.com"} {
 			if strings.Contains(string(out), banned) {
 				t.Errorf("block without a user carries %q:\n%s", banned, out)
 			}

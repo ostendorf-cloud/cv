@@ -185,10 +185,10 @@ func techStack(doc Document) string {
 	return b.String()
 }
 
-// statsSection returns the GitHub stats images of user and, below them, the
-// pin cards of repos. Without a repository it has no pin heading. The caller
-// has checked user with checkGithubUser and every repository with repoName.
-func statsSection(user string, repos []string) string {
+// statsSection returns the GitHub stats images of user: the stats card, the
+// streak and the top languages. The caller has checked user with
+// checkGithubUser.
+func statsSection(user string) string {
 	u := url.QueryEscape(user)
 	const readme = "https://github-readme-stats.vercel.app/api"
 	common := "&theme=" + statsTheme + "&hide_border=false"
@@ -199,41 +199,7 @@ func statsSection(user string, repos []string) string {
 		"![GitHub streak](https://github-readme-streak-stats.herokuapp.com/?user=" + u + common + ")",
 		"![Top languages](" + readme + "/top-langs/?username=" + u + common + all + "&layout=compact)",
 	}
-	if pins := pinCards(repos); len(pins) > 0 {
-		lines = append(lines, "\n### Featured Repos\n")
-		lines = append(lines, pins...)
-	}
 	return strings.Join(lines, "\n") + "\n"
-}
-
-// maxPinCards is the number of pin cards the block shows at most.
-const maxPinCards = 4
-
-// pinCards returns the github-readme-stats pin card image of each of the first
-// maxPinCards repositories, in the given order. Every repository is a name
-// checked against repoName, so it holds no character that ends the URL or the
-// Markdown image.
-func pinCards(repos []string) []string {
-	var cards []string
-	for _, repo := range repos {
-		if len(cards) == maxPinCards {
-			break
-		}
-		owner, name, ok := strings.Cut(repo, "/")
-		if !ok || !repoName.MatchString(repo) {
-			continue
-		}
-		cards = append(cards, "!["+repo+"](https://github-readme-stats.vercel.app/api/pin/?username="+
-			url.QueryEscape(owner)+"&repo="+url.QueryEscape(name)+"&theme="+statsTheme+"&hide_border=false)")
-	}
-	return cards
-}
-
-// visitCounter returns the footer image of user, the profile views counter of
-// komarev.com in the for-the-badge style.
-func visitCounter(user string) string {
-	return "![Visitor count](https://komarev.com/ghpvc/?username=" + url.QueryEscape(user) +
-		"&label=VISITS&color=blueviolet&style=for-the-badge)\n"
 }
 
 // checkGithubUser refuses a name that is not a GitHub account name.

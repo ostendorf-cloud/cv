@@ -44,7 +44,7 @@ var repoName = regexp.MustCompile(`^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$`)
 type ReadmeOptions struct {
 	// GithubUser is the GitHub account the stats images read. The data holds
 	// only an organisation, so the caller supplies it. Empty leaves out the
-	// stats and the visit counter.
+	// stats.
 	GithubUser string
 }
 
@@ -54,9 +54,8 @@ type ReadmeOptions struct {
 //
 // The block is a summary, not the whole CV, in the style of the owner's own
 // profile README: sections with emoji headings, the public profiles and the
-// skills as shields.io badges, and, with a GitHub user, the stats images, up to
-// four pin cards of the projects and a visit counter. It holds the skills by
-// category and the projects. docs/concepts/cv.md's "No visibility" settles that
+// skills as shields.io badges, and, with a GitHub user, the stats images. It
+// holds the skills by category and the projects. docs/concepts/cv.md's "No visibility" settles that
 // every committed entry is public, so nothing is filtered by entry. What the
 // block leaves out is a choice of the format: experience, education,
 // certificates and languages, the contact email and postal address,
@@ -95,13 +94,11 @@ func RenderReadme(doc Document, lang string, opts ReadmeOptions) ([]byte, error)
 	add("## 💻 Tech Stack", techStack(doc))
 
 	var lines strings.Builder
-	var repos []string
 	for _, e := range doc.Projects {
 		repo := oneLine(e.GithubRepo)
 		if !repoName.MatchString(repo) {
 			return nil, fmt.Errorf("cv: render readme: project %q: github_repo is not owner/name: %w", e.ID, ErrReadmeUnsafeContent)
 		}
-		repos = append(repos, repo)
 		fmt.Fprintf(&lines, "- [%s](https://github.com/%s): %s\n", repo, repo, mdText(e.Description))
 	}
 	add("## 🚀 Projects", lines.String())
@@ -110,7 +107,7 @@ func RenderReadme(doc Document, lang string, opts ReadmeOptions) ([]byte, error)
 		sections = slices.Insert(sections, 0, "# 💫 About Me\n")
 	}
 	if opts.GithubUser != "" {
-		sections = append(sections, statsSection(opts.GithubUser, repos), visitCounter(opts.GithubUser))
+		sections = append(sections, statsSection(opts.GithubUser))
 	}
 
 	var b strings.Builder

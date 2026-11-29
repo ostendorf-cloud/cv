@@ -96,7 +96,7 @@ renders the block with `cv render readme` and proposes it to the profile reposit
 pull request. The owner reads and merges it. Nothing merges it automatically.
 
 - The block copies the owner's own profile README: emoji headings (the owner asked for
-  them, this block only), shields.io badges, stats images, pin cards and a visit counter.
+  them, this block only), shields.io badges and stats images.
   A skill id missing from `skillBadges` gets a grey badge. It shows skills and projects
   only, no experience, education, certificates, languages, email, address, references,
   engagements or tools. The model has no visibility field (`docs/concepts/cv.md`), so the
