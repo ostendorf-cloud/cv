@@ -185,27 +185,55 @@ func techStack(doc Document) string {
 	return b.String()
 }
 
-// statsSection returns the GitHub stats images and the top contributed
-// repositories image of user. The caller has checked user with checkGithubUser.
-func statsSection(user string) string {
+// statsSection returns the GitHub stats images of user and, below them, the
+// pin cards of repos. Without a repository it has no pin heading. The caller
+// has checked user with checkGithubUser and every repository with repoName.
+func statsSection(user string, repos []string) string {
 	u := url.QueryEscape(user)
 	const readme = "https://github-readme-stats.vercel.app/api"
 	common := "&theme=" + statsTheme + "&hide_border=false"
 	all := "&include_all_commits=true&count_private=true"
-	return strings.Join([]string{
+	lines := []string{
 		"## 📊 GitHub Stats\n",
 		"![GitHub stats](" + readme + "?username=" + u + common + all + ")",
 		"![GitHub streak](https://github-readme-streak-stats.herokuapp.com/?user=" + u + common + ")",
 		"![Top languages](" + readme + "/top-langs/?username=" + u + common + all + "&layout=compact)",
-		"\n### 🔝 Top Contributed Repo\n",
-		"![Top contributed repositories](https://github-contributor-stats.vercel.app/api?username=" + u +
-			"&limit=5&theme=" + statsTheme + "&combine_all_yearly_contributions=true)\n",
-	}, "\n")
+	}
+	if pins := pinCards(repos); len(pins) > 0 {
+		lines = append(lines, "\n### Featured Repos\n")
+		lines = append(lines, pins...)
+	}
+	return strings.Join(lines, "\n") + "\n"
 }
 
-// visitCounter returns the footer image of user.
+// maxPinCards is the number of pin cards the block shows at most.
+const maxPinCards = 4
+
+// pinCards returns the github-readme-stats pin card image of each of the first
+// maxPinCards repositories, in the given order. Every repository is a name
+// checked against repoName, so it holds no character that ends the URL or the
+// Markdown image.
+func pinCards(repos []string) []string {
+	var cards []string
+	for _, repo := range repos {
+		if len(cards) == maxPinCards {
+			break
+		}
+		owner, name, ok := strings.Cut(repo, "/")
+		if !ok || !repoName.MatchString(repo) {
+			continue
+		}
+		cards = append(cards, "!["+repo+"](https://github-readme-stats.vercel.app/api/pin/?username="+
+			url.QueryEscape(owner)+"&repo="+url.QueryEscape(name)+"&theme="+statsTheme+"&hide_border=false)")
+	}
+	return cards
+}
+
+// visitCounter returns the footer image of user, the profile views counter of
+// komarev.com in the for-the-badge style.
 func visitCounter(user string) string {
-	return "![Visitor count](https://visitcount.itsvg.in/api?id=" + url.QueryEscape(user) + "&icon=0&color=0)\n"
+	return "![Visitor count](https://komarev.com/ghpvc/?username=" + url.QueryEscape(user) +
+		"&label=VISITS&color=blueviolet&style=for-the-badge)\n"
 }
 
 // checkGithubUser refuses a name that is not a GitHub account name.

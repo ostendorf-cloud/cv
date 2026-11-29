@@ -96,11 +96,11 @@ renders the block with `cv render readme` and proposes it to the profile reposit
 pull request. The owner reads and merges it. Nothing merges it automatically.
 
 - The block copies the owner's own profile README: emoji headings (the owner asked for
-  them, this block only), shields.io badges for profiles and skills, stats images and a visit
-  counter. A skill id missing from `skillBadges` gets a grey badge, never dropped. It leaves
-  out the email, address, references, engagements and tools. The model has no visibility
-  field (`docs/concepts/cv.md`), so the section list is the only gate:
-  `TestRenderReadmeKeepsPrivateSectionsOut` pins it.
+  them, this block only), shields.io badges, stats images, pin cards and a visit counter.
+  A skill id missing from `skillBadges` gets a grey badge. It shows skills and projects
+  only, no experience, education, certificates, languages, email, address, references,
+  engagements or tools. The model has no visibility field (`docs/concepts/cv.md`), so the
+  section list is the only gate: `TestRenderReadmeKeepsPrivateSectionsOut` pins it.
 - `cv render readme` needs `--github-user` or `--no-stats`. The script passes
   `README_GITHUB_USER`, set by the workflow from `PROFILE_README_OWNER`. Empty means no stats.
 - The profile repository must already carry both markers once, each on its own. Text outside

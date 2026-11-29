@@ -23,7 +23,7 @@ func TestRunRenderReadme(t *testing.T) {
 		if !strings.HasPrefix(got, "<!-- cv:begin -->\n") || !strings.HasSuffix(got, "<!-- cv:end -->\n") {
 			t.Errorf("block is not delimited:\n%s", got)
 		}
-		if !strings.Contains(got, "username=example-user&") || !strings.Contains(got, "visitcount.itsvg.in/api?id=example-user&") {
+		if !strings.Contains(got, "username=example-user&") || !strings.Contains(got, "komarev.com/ghpvc/?username=example-user&") {
 			t.Errorf("block lacks the stats of the user:\n%s", got)
 		}
 		if !strings.Contains(got, "Kubernetes English") || strings.Contains(got, "Kubernetes Deutsch") {
@@ -48,7 +48,7 @@ func TestRunRenderReadme(t *testing.T) {
 				t.Fatalf("%v: code = %d, stderr = %q", args, code, stderr.String())
 			}
 			got := stdout.String()
-			if strings.Contains(got, "GitHub Stats") || strings.Contains(got, "visitcount") || strings.Contains(got, "example-user") {
+			if strings.Contains(got, "GitHub Stats") || strings.Contains(got, "komarev") || strings.Contains(got, "example-user") {
 				t.Errorf("%v: block carries the stats:\n%s", args, got)
 			}
 			if !strings.Contains(got, "Kubernetes English") {

@@ -110,15 +110,24 @@ func TestRenderReadme(t *testing.T) {
 
 		for _, want := range []string{
 			"# 💫 About Me\n",
-			"## 💼 Experience\n\n- **Platform Engineer**, Example Employer (2022-03 to present)\n",
-			"- **Admin**, Old Employer (2018-01 to 2022-02)\n",
-			"## 🎓 Education\n\n- **BSc Computer Science**, Example University (2015-10 to 2018-09)\n",
-			"## 📜 Certificates\n\n- **Example Certificate**, Example Body (2023-01)\n",
 			"## 🚀 Projects\n\n- [example/repo](https://github.com/example/repo): A folded description.\n",
-			"## 🗣️ Languages\n\n- English (proficient)\n",
 		} {
 			if !strings.Contains(text, want) {
 				t.Errorf("block lacks %q:\n%s", want, text)
+			}
+		}
+	})
+
+	t.Run("experience, education, certificates and languages are left out", func(t *testing.T) {
+		t.Parallel()
+
+		for _, banned := range []string{
+			"Experience", "Education", "Certificates", "Languages",
+			"Platform Engineer", "Example Employer", "Old Employer", "BSc Computer Science",
+			"Example University", "Example Certificate", "Example Body", "English",
+		} {
+			if strings.Contains(text, banned) {
+				t.Errorf("block carries %q:\n%s", banned, text)
 			}
 		}
 	})
@@ -128,8 +137,7 @@ func TestRenderReadme(t *testing.T) {
 
 		last := -1
 		for _, heading := range []string{
-			"# 💫 About Me", "## 🌐 Socials", "## 💻 Tech Stack", "## 💼 Experience", "## 🎓 Education",
-			"## 📜 Certificates", "## 🚀 Projects", "## 🗣️ Languages", "## 📊 GitHub Stats", "### 🔝 Top Contributed Repo",
+			"# 💫 About Me", "## 🌐 Socials", "## 💻 Tech Stack", "## 🚀 Projects", "## 📊 GitHub Stats", "### Featured Repos",
 			"![Visitor count]",
 		} {
 			at := strings.Index(text, heading)
@@ -211,12 +219,62 @@ func TestRenderReadme(t *testing.T) {
 			"![GitHub stats](https://github-readme-stats.vercel.app/api?username=example-user&theme=material-palenight&hide_border=false&include_all_commits=true&count_private=true)\n",
 			"![GitHub streak](https://github-readme-streak-stats.herokuapp.com/?user=example-user&theme=material-palenight&hide_border=false)\n",
 			"![Top languages](https://github-readme-stats.vercel.app/api/top-langs/?username=example-user&theme=material-palenight&hide_border=false&include_all_commits=true&count_private=true&layout=compact)\n",
-			"![Top contributed repositories](https://github-contributor-stats.vercel.app/api?username=example-user&limit=5&theme=material-palenight&combine_all_yearly_contributions=true)\n",
-			"![Visitor count](https://visitcount.itsvg.in/api?id=example-user&icon=0&color=0)\n",
+			"### Featured Repos\n\n![example/repo](https://github-readme-stats.vercel.app/api/pin/?username=example&repo=repo&theme=material-palenight&hide_border=false)\n",
+			"![Visitor count](https://komarev.com/ghpvc/?username=example-user&label=VISITS&color=blueviolet&style=for-the-badge)\n",
 		} {
 			if !strings.Contains(text, want) {
 				t.Errorf("block lacks %q:\n%s", want, text)
 			}
+		}
+		for _, banned := range []string{"github-contributor-stats", "visitcount.itsvg.in", "Top Contributed"} {
+			if strings.Contains(text, banned) {
+				t.Errorf("block still carries %q:\n%s", banned, text)
+			}
+		}
+	})
+
+	t.Run("pin cards follow the project order, at most four", func(t *testing.T) {
+		t.Parallel()
+
+		doc := Document{}
+		for _, repo := range []string{"o1/a", "o2/b.c", "o3/d_e", "o4/f-g", "o5/h"} {
+			doc.Projects = append(doc.Projects, ProjectEntry{ID: strings.ReplaceAll(repo, "/", "-"), GithubRepo: repo, Description: "d"})
+		}
+		out, err := RenderReadme(doc, "en", ReadmeOptions{GithubUser: readmeUser})
+		if err != nil {
+			t.Fatal(err)
+		}
+		const pin = "https://github-readme-stats.vercel.app/api/pin/?username="
+		const tail = "&theme=material-palenight&hide_border=false)"
+		want := "### Featured Repos\n\n" +
+			"![o1/a](" + pin + "o1&repo=a" + tail + "\n" +
+			"![o2/b.c](" + pin + "o2&repo=b.c" + tail + "\n" +
+			"![o3/d_e](" + pin + "o3&repo=d_e" + tail + "\n" +
+			"![o4/f-g](" + pin + "o4&repo=f-g" + tail + "\n"
+		if !strings.Contains(string(out), want) {
+			t.Errorf("block lacks %q:\n%s", want, out)
+		}
+		if strings.Count(string(out), "/api/pin/") != 4 || strings.Contains(string(out), "o5") && strings.Contains(string(out), "username=o5") {
+			t.Errorf("block does not cap the pin cards at four:\n%s", out)
+		}
+	})
+
+	t.Run("without a project the stats carry no featured heading", func(t *testing.T) {
+		t.Parallel()
+
+		doc := readmeDocument()
+		doc.Projects = nil
+		out, err := RenderReadme(doc, "en", ReadmeOptions{GithubUser: readmeUser})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, banned := range []string{"Featured Repos", "/api/pin/"} {
+			if strings.Contains(string(out), banned) {
+				t.Errorf("block without a project carries %q:\n%s", banned, out)
+			}
+		}
+		if !strings.Contains(string(out), "![Top languages]") || !strings.Contains(string(out), "![Visitor count]") {
+			t.Errorf("the other stats are gone:\n%s", out)
 		}
 	})
 
@@ -227,7 +285,7 @@ func TestRenderReadme(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, banned := range []string{"GitHub Stats", "vercel.app", "herokuapp.com", "visitcount", "Top Contributed"} {
+		for _, banned := range []string{"GitHub Stats", "vercel.app", "herokuapp.com", "komarev", "Featured Repos"} {
 			if strings.Contains(string(out), banned) {
 				t.Errorf("block without a user carries %q:\n%s", banned, out)
 			}
@@ -359,6 +417,8 @@ func TestRenderReadmeKeepsPrivateSectionsOut(t *testing.T) {
 		}
 		for _, banned := range []string{
 			"SENTINEL", "sentinel", "example.com", "Example Street", "@",
+			// The sections the block leaves out since the owner's decision of 2026-11-29.
+			"Example Employer", "Old Employer", "Example University", "Example Certificate", "English",
 		} {
 			if strings.Contains(string(got), banned) {
 				t.Errorf("block %+v contains %q:\n%s", opts, banned, got)
@@ -424,7 +484,7 @@ func TestRenderReadmeRefusals(t *testing.T) {
 		{name: "unknown language", doc: Document{}, lang: "fr"},
 		{
 			name:    "text carrying the end marker",
-			doc:     Document{Experience: []ExperienceEntry{{ID: "x", Employer: "A " + ReadmeEndMarker, Title: "T", Start: "2020-01"}}},
+			doc:     Document{Projects: []ProjectEntry{{ID: "p", GithubRepo: "example/repo", Description: "A " + ReadmeEndMarker}}},
 			lang:    "en",
 			wantErr: ErrReadmeMarkerInContent,
 		},
@@ -443,12 +503,6 @@ func TestRenderReadmeRefusals(t *testing.T) {
 		{
 			name:    "a comment opener in a skill name",
 			doc:     Document{Skills: []SkillEntry{{ID: "x", Name: "<!--", Category: "c"}}, SkillCategories: []SkillCategoryEntry{{ID: "c", Name: "C"}}},
-			lang:    "en",
-			wantErr: ErrReadmeUnsafeContent,
-		},
-		{
-			name:    "a comment opener in a date",
-			doc:     Document{Experience: []ExperienceEntry{{ID: "x", Employer: "E", Title: "T", Start: "<!--"}}},
 			lang:    "en",
 			wantErr: ErrReadmeUnsafeContent,
 		},

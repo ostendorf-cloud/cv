@@ -134,7 +134,7 @@ scenario user-default
 run_script PROFILE_REPO=me/me DRY_RUN=true
 expect_status 0
 expect_out "+![GitHub streak](https://github-readme-streak-stats.herokuapp.com/?user=me&"
-expect_out "visitcount.itsvg.in/api?id=me&"
+expect_out "komarev.com/ghpvc/?username=me&"
 
 name="README_GITHUB_USER overrides the user of the stats images"
 scenario user-override
@@ -149,7 +149,7 @@ run_script PROFILE_REPO=me/me DRY_RUN=true README_GITHUB_USER=
 expect_status 0
 expect_out "the block in me/me changes"
 expect_no_out "GitHub Stats"
-expect_no_out "visitcount"
+expect_no_out "komarev"
 
 name="a README_GITHUB_USER that is not an account name fails before any call"
 scenario user-bad

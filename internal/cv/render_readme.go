@@ -54,15 +54,15 @@ type ReadmeOptions struct {
 //
 // The block is a summary, not the whole CV, in the style of the owner's own
 // profile README: sections with emoji headings, the public profiles and the
-// skills as shields.io badges, and, with a GitHub user, the stats images and a
-// visit counter. It holds the experience, education, certificates, skills by
-// category, projects and languages. docs/concepts/cv.md's "No visibility"
-// settles that every committed entry is public, so nothing is filtered by
-// entry. What the block leaves out is a choice of the format: the contact
-// email and postal address, references, engagements and tools never appear,
-// since a profile README is read by everyone and these sections add risk and
-// no value there. The public profile URLs of the contact section are the one
-// part of it the block shows.
+// skills as shields.io badges, and, with a GitHub user, the stats images, up to
+// four pin cards of the projects and a visit counter. It holds the skills by
+// category and the projects. docs/concepts/cv.md's "No visibility" settles that
+// every committed entry is public, so nothing is filtered by entry. What the
+// block leaves out is a choice of the format: experience, education,
+// certificates and languages, the contact email and postal address,
+// references, engagements and tools never appear, since a profile README is
+// read by everyone and these sections add risk or no value there. The public
+// profile URLs of the contact section are the one part of it the block shows.
 //
 // The model has no summary or headline field, so the block carries no intro
 // sentence.
@@ -95,44 +95,22 @@ func RenderReadme(doc Document, lang string, opts ReadmeOptions) ([]byte, error)
 	add("## 💻 Tech Stack", techStack(doc))
 
 	var lines strings.Builder
-	for _, e := range doc.Experience {
-		fmt.Fprintf(&lines, "- **%s**, %s (%s)\n", mdText(e.Title), mdText(e.Employer), period(e.Start, e.End))
-	}
-	add("## 💼 Experience", lines.String())
-
-	lines.Reset()
-	for _, e := range doc.Education {
-		fmt.Fprintf(&lines, "- **%s**, %s (%s)\n", mdText(e.Degree), mdText(e.Institution), period(e.Start, e.End))
-	}
-	add("## 🎓 Education", lines.String())
-
-	lines.Reset()
-	for _, e := range doc.Certificates {
-		fmt.Fprintf(&lines, "- **%s**, %s (%s)\n", mdText(e.Name), mdText(e.Issuer), e.Issued)
-	}
-	add("## 📜 Certificates", lines.String())
-
-	lines.Reset()
+	var repos []string
 	for _, e := range doc.Projects {
 		repo := oneLine(e.GithubRepo)
 		if !repoName.MatchString(repo) {
 			return nil, fmt.Errorf("cv: render readme: project %q: github_repo is not owner/name: %w", e.ID, ErrReadmeUnsafeContent)
 		}
+		repos = append(repos, repo)
 		fmt.Fprintf(&lines, "- [%s](https://github.com/%s): %s\n", repo, repo, mdText(e.Description))
 	}
 	add("## 🚀 Projects", lines.String())
-
-	lines.Reset()
-	for _, e := range doc.Languages {
-		fmt.Fprintf(&lines, "- %s (%s)\n", mdText(e.Name), e.Level)
-	}
-	add("## 🗣️ Languages", lines.String())
 
 	if len(sections) > 0 {
 		sections = slices.Insert(sections, 0, "# 💫 About Me\n")
 	}
 	if opts.GithubUser != "" {
-		sections = append(sections, statsSection(opts.GithubUser), visitCounter(opts.GithubUser))
+		sections = append(sections, statsSection(opts.GithubUser, repos), visitCounter(opts.GithubUser))
 	}
 
 	var b strings.Builder
@@ -155,14 +133,6 @@ func RenderReadme(doc Document, lang string, opts ReadmeOptions) ([]byte, error)
 		return nil, fmt.Errorf("cv: render readme: text contains an HTML comment opener: %w", ErrReadmeUnsafeContent)
 	}
 	return []byte(out), nil
-}
-
-// period formats a start and an optional end. An empty end reads as "present".
-func period(start, end string) string {
-	if strings.TrimSpace(end) == "" {
-		return start + " to present"
-	}
-	return start + " to " + end
 }
 
 // oneLine collapses every run of whitespace, newlines included, to one space,

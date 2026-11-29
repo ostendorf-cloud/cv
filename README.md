@@ -260,8 +260,8 @@ or more than three pages. With the real data both PDFs have three pages today.
 
 `cv render readme` writes a Markdown block from the English data on stdout, styled like the
 owner's own profile README: emoji headings, the public profiles and the skills as shields.io
-badges, then experience, education, certificates, projects and languages. With
-`--github-user` it adds GitHub stats images and a visit counter for that account. It carries
+badges, then the projects. With `--github-user` it adds GitHub stats images, pin cards of up
+to four projects and a visit counter for that account. It carries
 no email, address or other private data. A skill without a badge entry gets a grey badge.
 
 ```sh
