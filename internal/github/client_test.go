@@ -59,12 +59,26 @@ func okRoutes() map[string]http.HandlerFunc {
 	}
 }
 
+// ownHTTPClient returns a client with a transport of its own. A client built
+// without one shares http.DefaultTransport, and every httptest.Server.Close
+// calls CloseIdleConnections on that, which fails a request another parallel
+// test has in flight.
+func ownHTTPClient(t *testing.T) *http.Client {
+	t.Helper()
+	tr := &http.Transport{}
+	t.Cleanup(tr.CloseIdleConnections)
+	return &http.Client{Transport: tr}
+}
+
 func newClient(t *testing.T, routes map[string]http.HandlerFunc, cfg Config) (*Client, *fake) {
 	t.Helper()
 	f := &fake{route: routes}
 	srv := httptest.NewServer(f)
 	t.Cleanup(srv.Close)
 	cfg.BaseURL = srv.URL
+	if cfg.HTTPClient == nil {
+		cfg.HTTPClient = ownHTTPClient(t)
+	}
 	return New(cfg), f
 }
 
@@ -243,7 +257,7 @@ func TestClient_Repo(t *testing.T) {
 		srv := httptest.NewServer(http.NotFoundHandler())
 		url := srv.URL
 		srv.Close()
-		c := New(Config{BaseURL: url})
+		c := New(Config{BaseURL: url, HTTPClient: ownHTTPClient(t)})
 		for _, repo := range []string{"example/alpha", "example/beta"} {
 			if _, err := c.Repo(context.Background(), repo); err == nil {
 				t.Fatalf("%s: want an error", repo)
