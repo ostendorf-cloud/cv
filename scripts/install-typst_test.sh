@@ -106,7 +106,9 @@ expect_installed() {
     fail "${name}" "sha256sum ran without --check: $(cat "${case_dir}/sha256sum.args")"
     return
   fi
-  if ! "${case_dir}/bin/typst" --version | grep -qF "fake ${triple}"; then
+  local installed_version
+  if ! installed_version="$("${case_dir}/bin/typst" --version)" ||
+    ! grep -qF "fake ${triple}" <<<"${installed_version}"; then
     fail "${name}" "bin/typst is not the archive's typst"
     return
   fi
