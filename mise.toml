@@ -13,7 +13,7 @@ gitleaks = "8"
 hadolint = "2"
 # scripts/ holds the image smoke test, so the shell gets the same treatment as
 # every other language here: a linter and a formatter, both pinned.
-shellcheck = "0.11"
+shellcheck = "0.12.0"
 shfmt = "3"
 goreleaser = "2"
 # Two tools are deliberately not here. typst is pinned with a sha256 per archive in
