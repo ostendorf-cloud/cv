@@ -24,6 +24,9 @@ inside the cluster.
 | `httpRoute.enabled` | Expose through a Gateway API HTTPRoute. Mutually exclusive with `ingress.enabled`. | `false` |
 | `httpRoute.parentRefs.name` | Name of the Gateway to attach to. Required when `httpRoute.enabled` is `true`. | `""` |
 | `httpRoute.parentRefs.namespace` | Namespace the Gateway lives in. Required when `httpRoute.enabled` is `true`. | `""` |
+| `metrics.serviceMonitor.enabled` | Render a ServiceMonitor for the Prometheus Operator, scraping the Service port `admin` at `/metrics`. | `false` |
+| `metrics.serviceMonitor.interval` | Scrape interval, for example `30s`. Empty leaves the field out, so the interval of the Prometheus applies. | `""` |
+| `metrics.serviceMonitor.labels` | Extra labels on the ServiceMonitor, for example the label its Prometheus selects monitors by. They win over a label of the chart with the same key. | `{}` |
 | `config.addr` | The public listener's address, passed as `ADDR`. | `:8080` |
 | `config.adminAddr` | govue's admin listener's address, passed as `ADMIN_ADDR`. | `:8081` |
 | `config.logLevel` | `LOG_LEVEL`. | `info` |
@@ -33,6 +36,20 @@ inside the cluster.
 `cvd` reads the data once at start, and the chart does not create the ConfigMap, so it adds
 no checksum annotation. After a change to the ConfigMap, restart the deployment, for example
 with `kubectl rollout restart` on the release's deployment.
+
+## Metrics
+
+`templates/servicemonitor.yaml` is copied from the reference ServiceMonitor of the
+`ostendorf-netpol` library chart (charts repository, version 0.2.0). It renders nothing
+until `metrics.serviceMonitor.enabled` is `true`.
+
+- The ServiceMonitor CRD of the Prometheus Operator must exist in the cluster, but only
+  while the switch is on. The chart never ships the CRD.
+- It selects this release's Service by its selector labels and scrapes the port named
+  `admin` at `/metrics`.
+- The chart has no NetworkPolicy, so nothing restricts ingress to the admin port. A future
+  NetworkPolicy must admit the scraper with the `ostendorf-netpol.scraperRule` helper of the
+  library chart, or the scrape fails.
 
 ## Upgrade notes
 

@@ -86,6 +86,21 @@ httpRoute:
     namespace: ""
     sectionName: ""
 
+# A ServiceMonitor for the Prometheus Operator, scraping the Service port named
+# admin at /metrics. Copied from the metrics contract of ostendorf-netpol. Off by
+# default, because the ServiceMonitor CRD must exist in the cluster.
+metrics:
+  serviceMonitor:
+    enabled: false
+
+    # How often Prometheus scrapes, for example 30s. Empty leaves the field out,
+    # so the scrape interval of the Prometheus applies.
+    interval: ""
+
+    # Extra labels on the ServiceMonitor, for example the label its Prometheus
+    # selects monitors by. They come on top of the labels of the chart.
+    labels: {}
+
 resources:
   requests:
     cpu: 10m
