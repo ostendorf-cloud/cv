@@ -417,8 +417,9 @@ contact:
     that is not supported.
   - A request for an unsupported language counts under `lang="other"`. The value it sent
     never reaches a label.
-  - A request the route refuses before it knows the document, a wrong method, a malformed
-    query or a repeated `lang`, is not counted. The HTTP metrics of govue count it.
+  - A wrong method is not counted. Once the document is loaded, a malformed query or a
+    repeated `lang` is not counted either. Before that, such a query counts as
+    `lang="other"`, `result="unavailable"`. The HTTP metrics of govue count every request.
 - `cv_github_lookups_total` counts one lookup of `internal/github`'s client for a repository.
   - `ok` is a lookup that returned the facts, a repository without a release included.
   - `error` is any other outcome: a missing repository, a rate limit, a transport failure,
