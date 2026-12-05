@@ -389,6 +389,44 @@ contact:
   that goreleaser writes, the JSON documents, the PDFs and `SHA256SUMS` over the four
   documents.
 
+### Metrics of `cvd`
+
+- Decided by the owner on 2026-12-04: every app exports Prometheus metrics for Grafana.
+  `cvd` serves them on `/metrics` of the admin port, next to the Go runtime metrics and the
+  HTTP metrics of govue's `NewHTTP`. The scrape itself is `ostendorf-cloud/cv#78`.
+- Names follow `<app>_<noun>_<verb>_total`, snake case, prefix `cv`. A label is a fixed enum
+  declared in `internal/cvd/metrics.go` through govue's `metrics.NewCounterVec`. A value
+  outside its enum is counted as `other`, so no request adds a series. A label is never a
+  repository name, an IP address, a path or an error text.
+- Domain code never imports Prometheus. The handlers call `appMetrics.document`, and the
+  GitHub client takes a `github.Recorder` with one method, `Lookup(result)`. `cmd/cvd` passes
+  the recorder of the `App` to each client through `cvd.WithGitHub`. The `cv` command line
+  tool counts nothing.
+
+| Metric | Label | Values |
+| --- | --- | --- |
+| `cv_documents_served_total` | `format` | `json`, `pdf` |
+| | `lang` | `de`, `en`, `other` |
+| | `result` | `served`, `not_modified`, `unavailable` |
+| `cv_github_lookups_total` | `result` | `ok`, `error` |
+
+- `cv_documents_served_total` counts one answer of `GET /api/v1/cv` or `GET /api/v1/cv.pdf`.
+  - `served` is a `200`, a `HEAD` request included.
+  - `not_modified` is a `304` for a matching `If-None-Match`.
+  - `unavailable` is a `503` for a document that is not loaded, and a request for a language
+    that is not supported.
+  - A request for an unsupported language counts under `lang="other"`. The value it sent
+    never reaches a label.
+  - A request the route refuses before it knows the document, a wrong method, a malformed
+    query or a repeated `lang`, is not counted. The HTTP metrics of govue count it.
+- `cv_github_lookups_total` counts one lookup of `internal/github`'s client for a repository.
+  - `ok` is a lookup that returned the facts, a repository without a release included.
+  - `error` is any other outcome: a missing repository, a rate limit, a transport failure,
+    a malformed answer, an exhausted call budget or a repository name that is not valid.
+  - An answer from the client's cache is not a lookup. Each refresh builds a new client, so
+    each refresh looks up every repository once.
+- A test asserts that the exported label names and values stay inside this table.
+
 ### How the sites read the data
 
 None of this exists yet. Both sites' concept docs still describe build time reading until
