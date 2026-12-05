@@ -80,6 +80,7 @@ type App struct {
 	ttl    time.Duration
 
 	httpMetrics    *metrics.HTTP
+	counters       *appMetrics
 	metricsHandler http.Handler
 }
 
@@ -90,6 +91,7 @@ func New(logger *slog.Logger, opts ...Option) *App {
 		logger:         logger,
 		health:         health.New(),
 		httpMetrics:    metrics.NewHTTP(registry),
+		counters:       newAppMetrics(registry),
 		metricsHandler: metrics.Handler(registry),
 	}
 	for _, opt := range opts {
@@ -256,13 +258,15 @@ func parseLanguage(rawQuery string) (string, error) {
 	return "", errUnknownLanguage
 }
 
-// language is parseLanguage for the JSON route: an unknown language is a 400.
-func language(rawQuery string) (string, error) {
+// languageLabel is the lang label of a request: the requested language when
+// it is supported, metrics.Other for anything else. The raw value never
+// reaches a label.
+func languageLabel(rawQuery string) string {
 	lang, err := parseLanguage(rawQuery)
-	if errors.Is(err, errUnknownLanguage) {
-		return "", api.Invalid("unknown language").WithDetails(map[string]any{"supported": cv.Languages})
+	if err != nil {
+		return metrics.Other
 	}
-	return lang, err
+	return lang
 }
 
 // matches reports whether an If-None-Match header value names etag. The
@@ -294,17 +298,22 @@ func (a *App) getCV(w http.ResponseWriter, r *http.Request) error {
 
 	docs := a.docs.Load()
 	if docs == nil {
+		a.counters.document(formatJSON, languageLabel(r.URL.RawQuery), resultUnavailable)
 		return api.Unavailable("the cv document is not loaded").Exposed()
 	}
 
-	lang, err := language(r.URL.RawQuery)
+	lang, err := parseLanguage(r.URL.RawQuery)
+	if errors.Is(err, errUnknownLanguage) {
+		a.counters.document(formatJSON, metrics.Other, resultUnavailable)
+		return api.Invalid("unknown language").WithDetails(map[string]any{"supported": cv.Languages})
+	}
 	if err != nil {
 		return err
 	}
 
 	h.Set("Content-Type", "application/json; charset=utf-8")
 	h.Set("Cache-Control", "no-cache")
-	return write(w, r, lang, (*docs)[lang])
+	return a.write(w, r, formatJSON, lang, (*docs)[lang])
 }
 
 // getPDF answers the PDF in the requested language: the bytes cv render pdf
@@ -322,6 +331,7 @@ func (a *App) getPDF(w http.ResponseWriter, r *http.Request) error {
 
 	lang, err := parseLanguage(r.URL.RawQuery)
 	if errors.Is(err, errUnknownLanguage) {
+		a.counters.document(formatPDF, metrics.Other, resultUnavailable)
 		return api.NotFound("no PDF in this language").WithDetails(map[string]any{"supported": cv.Languages})
 	}
 	if err != nil {
@@ -334,29 +344,32 @@ func (a *App) getPDF(w http.ResponseWriter, r *http.Request) error {
 		doc, ok = (*pdfs)[lang]
 	}
 	if !ok {
+		a.counters.document(formatPDF, lang, resultUnavailable)
 		return api.New(http.StatusServiceUnavailable, CodePDFUnavailable, "the cv PDF is not available").Exposed()
 	}
 
 	h.Set("Content-Type", "application/pdf")
 	h.Set("Content-Disposition", `inline; filename="`+cv.PDFFileName(lang)+`"`)
 	h.Set("Cache-Control", pdfCacheControl)
-	return write(w, r, lang, doc)
+	return a.write(w, r, formatPDF, lang, doc)
 }
 
 // write answers doc with its language and strong ETag, or a 304 when the
-// request's If-None-Match names the tag. The caller sets Content-Type and
-// Cache-Control.
-func write(w http.ResponseWriter, r *http.Request, lang string, doc rendered) error {
+// request's If-None-Match names the tag, and counts the answer as served or
+// not modified. The caller sets Content-Type and Cache-Control.
+func (a *App) write(w http.ResponseWriter, r *http.Request, format, lang string, doc rendered) error {
 	h := w.Header()
 	h.Set("Content-Language", lang)
 	h.Set("ETag", doc.etag)
 
 	// Repeated header lines are one comma separated list (RFC 9110).
 	if match := strings.Join(r.Header.Values("If-None-Match"), ","); match != "" && matches(match, doc.etag) {
+		a.counters.document(format, lang, resultNotModified)
 		w.WriteHeader(http.StatusNotModified)
 		return nil
 	}
 
+	a.counters.document(format, lang, resultServed)
 	h.Set("Content-Length", fmt.Sprint(len(doc.body)))
 	w.WriteHeader(http.StatusOK)
 	if r.Method == http.MethodHead {

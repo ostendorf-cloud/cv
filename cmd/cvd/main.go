@@ -39,8 +39,8 @@ func run() error {
 
 	// The token goes to api.github.com only: the client's base URL is its
 	// default and nothing here changes it.
-	app := cvd.New(logger, cvd.WithGitHub(func() cv.RepoSource {
-		return github.New(github.Config{Token: cfg.GitHubToken})
+	app := cvd.New(logger, cvd.WithGitHub(func(rec github.Recorder) cv.RepoSource {
+		return github.New(github.Config{Token: cfg.GitHubToken, Recorder: rec})
 	}, cfg.GitHubCacheTTL))
 
 	// Read once, before anything listens: invalid data stops the start, so

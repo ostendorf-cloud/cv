@@ -55,6 +55,22 @@ var (
 	ErrUnexpectedStatus = errors.New("unexpected status")
 )
 
+// The results a Recorder is told about, one per lookup.
+const (
+	// ResultOK is a lookup that returned the facts of a repository.
+	ResultOK = "ok"
+	// ResultError is a lookup that failed, whatever the reason.
+	ResultError = "error"
+)
+
+// Recorder counts the lookups of a client. The client tells it the outcome
+// of each lookup that was not answered from its cache, as ResultOK or
+// ResultError and nothing else, so an implementation never sees a repository
+// name or an error text.
+type Recorder interface {
+	Lookup(result string)
+}
+
 var repoName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]*/([A-Za-z0-9._-]+)$`)
 
 // ValidRepo reports whether repo is spelled owner/name, the one pattern the
@@ -95,6 +111,8 @@ type Config struct {
 	HTTPClient  *http.Client
 	CallTimeout time.Duration
 	MaxCalls    int
+	// Recorder counts the lookups. Nil counts nothing.
+	Recorder Recorder
 }
 
 // Client fetches repository facts. It is safe for concurrent use and
@@ -105,6 +123,7 @@ type Client struct {
 	http    *http.Client
 	timeout time.Duration
 	max     int
+	rec     Recorder
 
 	mu    sync.Mutex
 	calls int
@@ -130,6 +149,7 @@ func New(cfg Config) *Client {
 		http:    cfg.HTTPClient,
 		timeout: cmp.Or(cfg.CallTimeout, DefaultCallTimeout),
 		max:     cmp.Or(cfg.MaxCalls, DefaultMaxCalls),
+		rec:     cfg.Recorder,
 		cache:   map[string]result{},
 	}
 	if c.http == nil {
@@ -141,7 +161,8 @@ func New(cfg Config) *Client {
 // Repo returns the languages and latest release of repo, spelled owner/name.
 // The first outcome for a repo, success or failure, is kept: a second call
 // for it makes no request and returns the same outcome, so a missing
-// repository is reported by one call only.
+// repository is reported by one call only. A Recorder counts a lookup that
+// ran, not an answer from the cache.
 func (c *Client) Repo(ctx context.Context, repo string) (Info, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -150,10 +171,23 @@ func (c *Client) Repo(ctx context.Context, repo string) (Info, error) {
 		return r.info, r.err
 	}
 	info, err := c.fetch(ctx, repo)
+	c.record(err)
 	if ctx.Err() == nil {
 		c.cache[repo] = result{info: info, err: err}
 	}
 	return info, err
+}
+
+// record tells the Recorder the outcome of one lookup.
+func (c *Client) record(err error) {
+	if c.rec == nil {
+		return
+	}
+	if err != nil {
+		c.rec.Lookup(ResultError)
+		return
+	}
+	c.rec.Lookup(ResultOK)
 }
 
 func (c *Client) fetch(ctx context.Context, repo string) (Info, error) {

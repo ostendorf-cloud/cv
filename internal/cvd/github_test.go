@@ -108,8 +108,8 @@ func newFakeGitHub(t *testing.T) (*fakeGitHub, *httptest.Server) {
 // githubApp is an App with the projects pair loaded and GitHub wired to srv.
 func githubApp(t *testing.T, srv *httptest.Server, token string, logger *slog.Logger) *App {
 	t.Helper()
-	source := func() cv.RepoSource {
-		return github.New(github.Config{BaseURL: srv.URL, Token: token, HTTPClient: srv.Client()})
+	source := func(rec github.Recorder) cv.RepoSource {
+		return github.New(github.Config{BaseURL: srv.URL, Token: token, HTTPClient: srv.Client(), Recorder: rec})
 	}
 	app := New(logger, WithGitHub(source, time.Hour))
 	if err := app.Load(projectsDir); err != nil {
@@ -405,7 +405,7 @@ func TestRefreshBeforeLoadDoesNothing(t *testing.T) {
 	t.Parallel()
 
 	calls := 0
-	app := New(discardLogger(), WithGitHub(func() cv.RepoSource {
+	app := New(discardLogger(), WithGitHub(func(github.Recorder) cv.RepoSource {
 		calls++
 		return nil
 	}, time.Hour))
@@ -425,7 +425,7 @@ func TestRefreshEveryRefreshesUntilTheContextEnds(t *testing.T) {
 
 	_, srv := newFakeGitHub(t)
 	built := make(chan struct{}, 16)
-	source := func() cv.RepoSource {
+	source := func(github.Recorder) cv.RepoSource {
 		select {
 		case built <- struct{}{}:
 		default:
@@ -523,7 +523,7 @@ func TestRouteAnswersWhileASlowRefreshRuns(t *testing.T) {
 	// A call timeout of a minute keeps the client from ending the held call
 	// before the route's deadline below, so only a route that waits on the
 	// refresh can miss that deadline.
-	source := func() cv.RepoSource {
+	source := func(github.Recorder) cv.RepoSource {
 		return github.New(github.Config{BaseURL: srv.URL, HTTPClient: srv.Client(), CallTimeout: time.Minute})
 	}
 	app := New(discardLogger(), WithGitHub(source, time.Hour))
@@ -637,7 +637,7 @@ func TestRefreshEveryReturnsAtOnceWithoutASourceOrATTL(t *testing.T) {
 		opts []Option
 	}{
 		{"no source", nil},
-		{"a ttl that is not positive", []Option{WithGitHub(func() cv.RepoSource { return nil }, 0)}},
+		{"a ttl that is not positive", []Option{WithGitHub(func(github.Recorder) cv.RepoSource { return nil }, 0)}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

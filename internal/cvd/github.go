@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/ostendorf-cloud/cv/internal/cv"
+	"github.com/ostendorf-cloud/cv/internal/github"
 )
 
 // refreshTimeout bounds all GitHub calls of one refresh, the same budget one
@@ -14,8 +15,10 @@ const refreshTimeout = time.Minute
 
 // SourceFunc returns the source one refresh asks GitHub through. Refresh calls
 // it once per cycle, so a source's own cache and call budget never outlive
-// the cycle: *github.Client keeps a result for its whole life.
-type SourceFunc func() cv.RepoSource
+// the cycle: *github.Client keeps a result for its whole life. The recorder
+// counts the lookups in the App's metrics, a source passes it on as
+// github.Config.Recorder.
+type SourceFunc func(rec github.Recorder) cv.RepoSource
 
 // Option configures an App.
 type Option func(*App)
@@ -48,7 +51,7 @@ func (a *App) Refresh(ctx context.Context) {
 
 	ctx, cancel := context.WithTimeout(ctx, refreshTimeout)
 	defer cancel()
-	fresh := cv.Enrich(ctx, a.source(), a.logger, a.pair["de"], a.pair["en"])
+	fresh := cv.Enrich(ctx, a.source(a.counters), a.logger, a.pair["de"], a.pair["en"])
 
 	merged := make(cv.Enrichment, len(a.enr)+len(fresh))
 	maps.Copy(merged, a.enr)
