@@ -50,7 +50,7 @@ service that serves it. The baseline rules apply and are not repeated here.
 - `internal/cvdconfig/`: loads and validates `cvd`'s own environment once, aggregated
   into one error.
 - `internal/cvd/`: builds the two HTTP handlers `cmd/cvd` serves: the public one with the
-  API routes, and the one govue's admin listener serves, health, readiness and metrics.
+  API routes, and the one govue's metrics port serves, health, readiness and metrics.
   `App.Load` reads the data pair, renders each language through `cv.RenderJSON` and keeps
   the bytes; the handler serves them. `App.LoadPDFs` reads the PDFs rendered at image build
   time from `PDF_DIR`; a missing one answers 503 on the PDF route only. `App.Refresh`

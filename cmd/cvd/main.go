@@ -1,7 +1,7 @@
 // Command cvd serves the data cmd/cv renders from, over HTTP, reached only
 // from inside the cluster. It answers GET /api/v1/cv and GET /api/v1/cv.pdf on
-// its public listener and health, readiness and metrics on govue's admin
-// listener. See
+// its public listener and health, readiness and metrics on govue's metrics
+// port. See
 // AGENTS.md's "Scope of this milestone" for what it does not do yet.
 package main
 
@@ -79,7 +79,7 @@ func run() error {
 	logger.Info("loading the github data in the background", "cache_ttl", cfg.GitHubCacheTTL.String())
 	go app.RefreshEvery(ctx)
 
-	return httpserver.RunAdmin(ctx, httpserver.Config{
+	return httpserver.RunMetrics(ctx, httpserver.Config{
 		Addr:    cfg.Addr,
 		Handler: app.Handler(),
 		Logger:  logger,
@@ -87,8 +87,8 @@ func run() error {
 		// lets a load balancer stop sending new requests before the server
 		// stops accepting connections at all.
 		BeforeShutdown: app.Health().Drain,
-	}, httpserver.AdminConfig{
-		Addr:    cfg.AdminAddr,
-		Handler: app.AdminHandler(),
+	}, httpserver.MetricsConfig{
+		Addr:    cfg.MetricsAddr,
+		Handler: app.MetricsHandler(),
 	})
 }

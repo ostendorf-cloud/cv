@@ -19,23 +19,23 @@ func TestLoad(t *testing.T) {
 	}
 
 	tests := []struct {
-		name      string
-		env       map[string]string
-		wantAddr  string
-		wantAdmin string
-		wantErrs  []string
+		name        string
+		env         map[string]string
+		wantAddr    string
+		wantMetrics string
+		wantErrs    []string
 	}{
 		{
-			name:      "defaults apply when only the data directory is set",
-			env:       map[string]string{"DATA_DIR": dir},
-			wantAddr:  ":8080",
-			wantAdmin: ":8081",
+			name:        "defaults apply when only the data directory is set",
+			env:         map[string]string{"DATA_DIR": dir},
+			wantAddr:    ":8080",
+			wantMetrics: ":8081",
 		},
 		{
-			name:      "an explicit value overrides the default",
-			env:       map[string]string{"ADDR": ":9090", "ADMIN_ADDR": ":9091", "DATA_DIR": dir},
-			wantAddr:  ":9090",
-			wantAdmin: ":9091",
+			name:        "an explicit value overrides the default",
+			env:         map[string]string{"ADDR": ":9090", "METRICS_ADDR": ":9091", "DATA_DIR": dir},
+			wantAddr:    ":9090",
+			wantMetrics: ":9091",
 		},
 		{
 			name:     "an invalid log level is reported",
@@ -58,10 +58,10 @@ func TestLoad(t *testing.T) {
 			wantErrs: []string{"is not a directory"},
 		},
 		{
-			name:      "a pdf directory is optional and accepted when it exists",
-			env:       map[string]string{"DATA_DIR": dir, "PDF_DIR": dir},
-			wantAddr:  ":8080",
-			wantAdmin: ":8081",
+			name:        "a pdf directory is optional and accepted when it exists",
+			env:         map[string]string{"DATA_DIR": dir, "PDF_DIR": dir},
+			wantAddr:    ":8080",
+			wantMetrics: ":8081",
 		},
 		{
 			name:     "a pdf directory that does not exist is reported",
@@ -102,8 +102,8 @@ func TestLoad(t *testing.T) {
 			if cfg.Addr != tt.wantAddr {
 				t.Errorf("Addr = %q, want %q", cfg.Addr, tt.wantAddr)
 			}
-			if cfg.AdminAddr != tt.wantAdmin {
-				t.Errorf("AdminAddr = %q, want %q", cfg.AdminAddr, tt.wantAdmin)
+			if cfg.MetricsAddr != tt.wantMetrics {
+				t.Errorf("MetricsAddr = %q, want %q", cfg.MetricsAddr, tt.wantMetrics)
 			}
 			if cfg.DataDir != tt.env["DATA_DIR"] {
 				t.Errorf("DataDir = %q, want %q", cfg.DataDir, tt.env["DATA_DIR"])

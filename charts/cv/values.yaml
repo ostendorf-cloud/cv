@@ -46,13 +46,13 @@ service:
   # encoded in config.addr (default ":8080" for both). This is the only port
   # the chart's own Ingress or HTTPRoute ever routes to.
   port: 8080
-  # govue's admin listener: health, readiness and metrics, never routed by
+  # govue's metrics port: health, readiness and metrics, never routed by
   # this chart's own Ingress or HTTPRoute (templates/ingress.yaml and
   # templates/httproute.yaml only ever reference service.port above).
   # Reached only from inside the cluster, by a kubelet's probe or a
   # Prometheus ServiceMonitor/PodMonitor (not part of this chart). Must
-  # match the port encoded in config.adminAddr (default ":8081" for both).
-  adminPort: 8081
+  # match the port encoded in config.metricsAddr (default ":8081" for both).
+  metricsPort: 8081
 
 # Ingress and httpRoute below are two ways to reach this chart's own Service
 # externally, chosen by their own enabled flag. Mutually exclusive (see
@@ -87,7 +87,7 @@ httpRoute:
     sectionName: ""
 
 # A ServiceMonitor for the Prometheus Operator, scraping the Service port named
-# admin at /metrics. Copied from the metrics contract of ostendorf-netpol. Off by
+# metrics at /metrics. Copied from the metrics contract of ostendorf-netpol. Off by
 # default, because the ServiceMonitor CRD must exist in the cluster.
 metrics:
   serviceMonitor:
@@ -102,7 +102,7 @@ metrics:
     labels: {}
 
 # A default deny NetworkPolicy for the pods of this release. Ingress to the
-# http port comes from one namespace, ingress to the admin port from another.
+# http port comes from one namespace, ingress to the metrics port from another.
 # Egress allows DNS and TCP 443 only. Turn it off only when the cluster
 # enforces its own policy.
 networkPolicy:
@@ -112,7 +112,7 @@ networkPolicy:
     # port. Matched through the label kubernetes.io/metadata.name.
     namespace: gateway-system
   monitoring:
-    # Namespace of the Prometheus that scrapes the admin port. Matched through
+    # Namespace of the Prometheus that scrapes the metrics port. Matched through
     # the label kubernetes.io/metadata.name.
     namespace: monitoring
 
@@ -149,7 +149,7 @@ affinity: {}
 # Plain, non-secret configuration; the chart wires no token setting yet.
 config:
   addr: ":8080"
-  adminAddr: ":8081"
+  metricsAddr: ":8081"
   logLevel: "info"
   # Absolute path of the directory holding cv.de.yaml and cv.en.yaml. The
   # image embeds the repository's data/ at /data. Not a secret.

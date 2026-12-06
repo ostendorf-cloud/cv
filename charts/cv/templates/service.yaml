@@ -11,9 +11,9 @@ spec:
       targetPort: http
       protocol: TCP
       name: http
-    - port: {{ .Values.service.adminPort }}
-      targetPort: admin
+    - port: {{ .Values.service.metricsPort }}
+      targetPort: metrics
       protocol: TCP
-      name: admin
+      name: metrics
   selector:
     {{- include "cv.selectorLabels" . | nindent 4 }}

@@ -15,9 +15,9 @@ import (
 
 // Config is every setting cvd reads from the environment.
 type Config struct {
-	Addr      string
-	AdminAddr string
-	LogLevel  slog.Level
+	Addr        string
+	MetricsAddr string
+	LogLevel    slog.Level
 	// DataDir holds cv.de.yaml and cv.en.yaml, the data cvd serves. It is a
 	// path, not a secret, so it has no _FILE twin.
 	DataDir string
@@ -50,12 +50,12 @@ func Load(getenv func(string) string) (Config, error) {
 
 	cfg := Config{
 		Addr: l.String("ADDR", ":8080"),
-		// Separate from Addr: govue's admin listener serves health,
+		// Separate from Addr: govue's metrics port serves health,
 		// readiness and metrics here, never through a caller of the public
 		// handler. An empty value falls back to the default.
-		AdminAddr: l.String("ADMIN_ADDR", ":8081"),
-		DataDir:   l.Required("DATA_DIR"),
-		PDFDir:    l.String("PDF_DIR", ""),
+		MetricsAddr: l.String("METRICS_ADDR", ":8081"),
+		DataDir:     l.Required("DATA_DIR"),
+		PDFDir:      l.String("PDF_DIR", ""),
 		// A set but unreadable or empty token file is a problem, because the
 		// operator asked for a token. Neither variable set is valid.
 		GitHubToken:    l.SecretOrFile("GITHUB_TOKEN"),

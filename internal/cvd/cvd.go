@@ -216,10 +216,10 @@ func (a *App) Handler() http.Handler {
 	)
 }
 
-// AdminHandler is what httpserver.RunAdmin serves on the second,
-// administrative listener: liveness, readiness and the Prometheus scrape,
+// MetricsHandler is what httpserver.RunMetrics serves on the second
+// listener, the metrics port: liveness, readiness and the Prometheus scrape,
 // none of which a caller of the public handler ever reaches.
-func (a *App) AdminHandler() http.Handler {
+func (a *App) MetricsHandler() http.Handler {
 	mux := http.NewServeMux()
 	a.health.Handle(mux)
 	mux.Handle("GET /metrics", a.metricsHandler)

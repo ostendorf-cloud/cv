@@ -393,7 +393,7 @@ contact:
 ### Metrics of `cvd`
 
 - Decided by the owner on 2026-12-04: every app exports Prometheus metrics for Grafana.
-  `cvd` serves them on `/metrics` of the admin port, next to the Go runtime metrics and the
+  `cvd` serves them on `/metrics` of the metrics port, next to the Go runtime metrics and the
   HTTP metrics of govue's `NewHTTP`. The scrape itself is `ostendorf-cloud/cv#78`.
 - Names follow `<app>_<noun>_<verb>_total`, snake case, prefix `cv`. A label is a fixed enum
   declared in `internal/cvd/metrics.go` through govue's `metrics.NewCounterVec`. A value

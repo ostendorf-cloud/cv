@@ -53,8 +53,8 @@ ENV DATA_DIR=/data
 COPY --from=build /out/pdf/ /pdf/
 ENV PDF_DIR=/pdf
 
-# Matches ADDR's and ADMIN_ADDR's defaults, the public listener and
-# govue's own admin listener (health, readiness, metrics).
+# Matches ADDR's and METRICS_ADDR's defaults, the public listener and
+# govue's own metrics port (health, readiness, metrics).
 EXPOSE 8080
 EXPOSE 8081
 

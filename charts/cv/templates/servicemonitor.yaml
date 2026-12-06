@@ -1,7 +1,7 @@
 {{/*
 An optional ServiceMonitor for the Prometheus Operator, copied from the reference of the
 metrics contract in the charts repository (ostendorf-netpol 0.2.0). It scrapes the Service
-port named admin, path /metrics. It renders nothing while metrics.serviceMonitor.enabled is
+port named metrics, path /metrics. It renders nothing while metrics.serviceMonitor.enabled is
 false. The chart needs the ServiceMonitor CRD only while the switch is on.
 */}}
 {{- if .Values.metrics.serviceMonitor.enabled }}
@@ -19,7 +19,7 @@ spec:
     matchLabels:
       {{- include "cv.selectorLabels" . | nindent 6 }}
   endpoints:
-    - port: admin
+    - port: metrics
       path: /metrics
       {{- with $sm.interval }}
       interval: {{ . | quote }}

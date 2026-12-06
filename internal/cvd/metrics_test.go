@@ -25,13 +25,13 @@ var (
 	labelPair  = regexp.MustCompile(`([a-z_]+)="([^"]*)"`)
 )
 
-// scrape reads /metrics of the admin handler and returns every cv_ sample,
+// scrape reads /metrics of the metrics handler and returns every cv_ sample,
 // keyed by its name and labels as the exposition writes them.
 func scrape(t *testing.T, app *App) map[string]float64 {
 	t.Helper()
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/metrics", nil)
 	rec := httptest.NewRecorder()
-	app.AdminHandler().ServeHTTP(rec, req)
+	app.MetricsHandler().ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("GET /metrics status = %d, want 200", rec.Code)
 	}

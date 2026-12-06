@@ -24,7 +24,7 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
-            name: ADMIN_ADDR
+            name: METRICS_ADDR
             value: ":8081"
       - contains:
           path: spec.template.spec.containers[0].env
@@ -63,7 +63,7 @@ tests:
           path: spec.template.spec.containers[0].securityContext.capabilities.drop[0]
           value: ALL
 
-  - it: probes healthz for liveness and readyz for readiness, both on the admin port, never the public one
+  - it: probes healthz for liveness and readyz for readiness, both on the metrics port, never the public one
     template: templates/deployment.yaml
     asserts:
       - equal:
@@ -71,17 +71,17 @@ tests:
           value: /healthz
       - equal:
           path: spec.template.spec.containers[0].livenessProbe.httpGet.port
-          value: admin
+          value: metrics
       - equal:
           path: spec.template.spec.containers[0].readinessProbe.httpGet.path
           value: /readyz
       - equal:
           path: spec.template.spec.containers[0].readinessProbe.httpGet.port
-          value: admin
+          value: metrics
       - isNull:
           path: spec.template.spec.containers[0].startupProbe
 
-  - it: probes healthz for startup on the admin port when enabled
+  - it: probes healthz for startup on the metrics port when enabled
     template: templates/deployment.yaml
     set:
       startupProbe:
@@ -92,9 +92,9 @@ tests:
           value: /healthz
       - equal:
           path: spec.template.spec.containers[0].startupProbe.httpGet.port
-          value: admin
+          value: metrics
 
-  - it: exposes both the public and the admin container port
+  - it: exposes both the public and the metrics container port
     template: templates/deployment.yaml
     asserts:
       - equal:
@@ -105,7 +105,7 @@ tests:
           value: 8080
       - equal:
           path: spec.template.spec.containers[0].ports[1].name
-          value: admin
+          value: metrics
       - equal:
           path: spec.template.spec.containers[0].ports[1].containerPort
           value: 8081
@@ -141,7 +141,7 @@ tests:
           path: spec.type
           value: ClusterIP
 
-  - it: exposes the admin port as a second named port on the Service, alongside the public one
+  - it: exposes the metrics port as a second named port on the Service, alongside the public one
     template: templates/service.yaml
     asserts:
       - equal:
@@ -155,13 +155,13 @@ tests:
           value: http
       - equal:
           path: spec.ports[1].name
-          value: admin
+          value: metrics
       - equal:
           path: spec.ports[1].port
           value: 8081
       - equal:
           path: spec.ports[1].targetPort
-          value: admin
+          value: metrics
 
   - it: creates a ServiceAccount with no RBAC by default
     template: templates/serviceaccount.yaml
