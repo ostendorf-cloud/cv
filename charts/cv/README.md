@@ -29,6 +29,10 @@ The table lists the main keys only. `values.yaml` and `values.schema.json` hold 
 | `metrics.serviceMonitor.enabled` | Render a ServiceMonitor for the Prometheus Operator, scraping the Service port `admin` at `/metrics`. | `false` |
 | `metrics.serviceMonitor.interval` | Scrape interval, for example `30s`. Empty leaves the field out, so the interval of the Prometheus applies. | `""` |
 | `metrics.serviceMonitor.labels` | Extra labels on the ServiceMonitor, for example the label its Prometheus selects monitors by. They win over a label of the chart with the same key. | `{}` |
+| `networkPolicy.enabled` | Render a default deny NetworkPolicy for the pods of this release. | `true` |
+| `networkPolicy.ingress.namespace` | Namespace of the ingress controller or Gateway allowed to reach the `http` port. | `gateway-system` |
+| `networkPolicy.monitoring.namespace` | Namespace of the Prometheus allowed to reach the `admin` port. | `monitoring` |
+| `networkPolicy.probeCidrs` | Extra source CIDRs allowed to reach the `admin` port, for example the node range. | `[]` |
 | `config.addr` | The public listener's address, passed as `ADDR`. | `:8080` |
 | `config.adminAddr` | govue's admin listener's address, passed as `ADMIN_ADDR`. | `:8081` |
 | `config.logLevel` | `LOG_LEVEL`. | `info` |
@@ -49,9 +53,21 @@ until `metrics.serviceMonitor.enabled` is `true`.
   while the switch is on. The chart never ships the CRD.
 - It selects this release's Service by its selector labels and scrapes the port named
   `admin` at `/metrics`.
-- The chart has no NetworkPolicy, so nothing restricts ingress to the admin port. A future
-  NetworkPolicy must admit the scraper with the `ostendorf-netpol.scraperRule` helper of the
-  library chart, or the scrape fails.
+- The chart's NetworkPolicy admits the scraper to the `admin` port from
+  `networkPolicy.monitoring.namespace`. Set it to the namespace of your Prometheus.
+
+## Network policy
+
+`templates/networkpolicy.yaml` renders by default and denies all other traffic to and from
+the pods.
+
+- Ingress to the `http` port comes from `networkPolicy.ingress.namespace` only.
+- Ingress to the `admin` port comes from `networkPolicy.monitoring.namespace` only.
+- Egress allows DNS (port 53, UDP and TCP) and TCP 443.
+- Kubelet probes use the `admin` port. Most CNIs do not filter them. On one that does, add
+  the node range to `networkPolicy.probeCidrs`.
+- Set `networkPolicy.enabled` to `false` only when the cluster enforces its own policy.
+- The two namespace defaults are placeholders. Set them to match the cluster.
 
 ## Upgrade notes
 
