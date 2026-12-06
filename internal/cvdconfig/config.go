@@ -52,8 +52,7 @@ func Load(getenv func(string) string) (Config, error) {
 		Addr: l.String("ADDR", ":8080"),
 		// Separate from Addr: govue's admin listener serves health,
 		// readiness and metrics here, never through a caller of the public
-		// handler. Set to "" to disable it and fall back to the single
-		// listener httpserver.Run would serve instead.
+		// handler. An empty value falls back to the default.
 		AdminAddr: l.String("ADMIN_ADDR", ":8081"),
 		DataDir:   l.Required("DATA_DIR"),
 		PDFDir:    l.String("PDF_DIR", ""),
