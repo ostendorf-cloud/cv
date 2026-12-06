@@ -11,6 +11,8 @@ inside the cluster.
 
 ## Values
 
+The table lists the main keys only. `values.yaml` and `values.schema.json` hold every key.
+
 | Key | Description | Default |
 | --- | --- | --- |
 | `replicaCount` | Number of pod replicas. | `1` |
