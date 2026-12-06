@@ -69,8 +69,9 @@ service that serves it. The baseline rules apply and are not repeated here.
   written fields alone. `RenderJSONEnriched` is the JSON renderer's use of it, adding
   `languages` and `latest_release` to a project. `cvd` uses it through `App.Refresh`, see
   "The GitHub token". `cmd/cv/enrich.go` holds the
-  shared `--no-github` and `--github-url` flags and the token wiring every render
-  subcommand reuses.
+  `--no-github`, `--github-url` and `--github-timeout` flags and the token wiring. Only
+  `render json` and `suggest-skills` call GitHub. `render pdf` registers the flags through
+  `addGithubFlags` but never uses them, and `render readme` has none.
 - `charts/cv/`: the Helm chart, for `cvd` only. `cv` ships as a release artefact, not a
   container image.
 
@@ -80,11 +81,10 @@ The CLI compiles and answers `version`, `help`, `validate`, `render json`, `rend
 `render readme` and `suggest-skills`.
 The service answers `GET /api/v1/cv` with the JSON document, loaded once at start from
 `DATA_DIR`, `GET /api/v1/cv.pdf` with the PDF from `PDF_DIR`, and its own health,
-readiness and metrics. It refuses to start on invalid data. Left out, tracked as later
-milestones:
+readiness and metrics. It refuses to start on invalid data. Every renderer calls
+`internal/cv`'s validation before it writes anything, the same way `validate` does.
+A LinkedIn export is a non goal of the concept. Left out, tracked as later milestones:
 
-- A LinkedIn export is a non goal of the concept. Every renderer calls
-  `internal/cv`'s validation before it writes anything, the same way `validate` already does.
 - Applying a suggestion. `suggest-skills` only prints, see "Skill suggestions" below.
 - The consumers: `simon-ostendorf.de` rendering the CV page and `ostendorf.dev` rendering
   projects, skills and tools.
@@ -125,7 +125,7 @@ pull request. The owner reads and merges it. Nothing merges it automatically.
   nothing, and its token asks for read permissions only. A push to `main` that touches the
   data or the renderer runs with `dry-run` false.
 - It runs only when the variables below are set. The owner creates them in the
-  infrastructure repository, none exists yet. Create the secret first: the job tests only
+  infrastructure repository. Create the secret first: the job tests only
   `PROFILE_README_OWNER`, `PROFILE_README_REPOSITORY` and `GH_APP_PROFILE_README_APP_ID`, a
   secret cannot be tested there, so a missing key fails the run once they exist.
 
