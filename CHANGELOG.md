@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.2.0](https://github.com/ostendorf-cloud/cv/compare/v0.1.0...v0.2.0) (2026-12-06)
+
+### Features
+
+- **chart:** add a default deny NetworkPolicy ([#88](https://github.com/ostendorf-cloud/cv/pull/88))
+
+### Bug Fixes
+
+- **deps:** update module github.com/ostendorf-cloud/govue to v0.18.0 (#94)
+
 ## v0.1.0 (2026-12-05)
 
 ### Features
