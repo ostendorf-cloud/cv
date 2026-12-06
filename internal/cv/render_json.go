@@ -267,7 +267,8 @@ func RenderJSON(doc Document, lang string) ([]byte, error) {
 // RenderJSONEnriched is RenderJSON with the GitHub facts of enr merged into
 // each project that has some: the keys languages and latest_release. A
 // project without an entry in enr renders exactly as RenderJSON renders it.
-// cvd calls RenderJSON, never this, so the service makes no GitHub call.
+// cvd calls this through renderAll, with a nil enr at load and the lookups
+// of App.Refresh afterwards.
 func RenderJSONEnriched(doc Document, lang string, enr Enrichment) ([]byte, error) {
 	known := false
 	for _, l := range Languages {
