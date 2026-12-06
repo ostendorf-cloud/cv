@@ -42,7 +42,7 @@ securityContext:
 
 service:
   type: ClusterIP
-  # Also used as the container port and for the probes: must match the port
+  # Also used as the container port: must match the port
   # encoded in config.addr (default ":8080" for both). This is the only port
   # the chart's own Ingress or HTTPRoute ever routes to.
   port: 8080
@@ -131,7 +131,7 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 
-# Plain, non-secret configuration; cvd has no secret-shaped setting yet.
+# Plain, non-secret configuration; the chart wires no token setting yet.
 config:
   addr: ":8080"
   adminAddr: ":8081"

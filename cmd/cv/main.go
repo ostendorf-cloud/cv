@@ -52,6 +52,7 @@ It validates both files first and writes nothing when they are invalid.
 
 Usage:
   cv render json [--dir data] [--out rendered] [--no-github] [--github-url URL]
+                [--github-timeout 1m]
   cv render pdf [--dir data] [--out rendered] [--typst typst] [--photo assets/portrait.jpg]
                 [--typst-timeout 1m]
   cv render readme [--dir data] [--into README.md] [--variant skills|projects]

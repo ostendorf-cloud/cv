@@ -318,7 +318,7 @@ shows the city of the address and the current role.
 | Variable | Purpose | Default | Required |
 | --- | --- | --- | --- |
 | `ADDR` | The public listener's address. | `:8080` | No |
-| `ADMIN_ADDR` | govue's admin listener: health, readiness and metrics. Empty disables it. | `:8081` | No |
+| `ADMIN_ADDR` | govue's admin listener: health, readiness and metrics. | `:8081` | No |
 | `LOG_LEVEL` | `debug`, `info`, `warn` or `error`. | `info` | No |
 | `DATA_DIR` | Directory holding `cv.de.yaml` and `cv.en.yaml`. The image sets it to `/data`, where it embeds `data/`. | none | Yes |
 | `PDF_DIR` | Directory holding `cv.de.pdf` and `cv.en.pdf`. The image sets it to `/pdf`, where it copies `rendered/cv.*.pdf`. Unset, the PDF route answers `503`. | none | No |

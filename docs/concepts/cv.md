@@ -5,7 +5,7 @@
 - The repository holds the data model with its validation, `cv render json`, and `cvd`, which
   serves the JSON document. `cv render json` merges each project's languages and latest release
   from GitHub. `cv render pdf` writes the PDFs and `cvd` serves them too. `cv suggest-skills`
-  prints skill suggestions. No README renderer exists yet.
+  prints skill suggestions. `cv render readme` writes the profile README block.
 - Career, education, skill and project facts exist only as hand written text scattered across an
   old résumé, a GitHub bio and memory, not as one structured source.
 - `ostendorf.dev` and `simon-ostendorf.de` have both already committed, in their own concept
@@ -335,8 +335,9 @@ contact:
 
 - `cv render pdf`, `cv render json` and `cv render readme` each read both data files and write
   one artefact. `render json`, `render pdf` and `render readme` exist today. Only
-  `render json` merges in GitHub project data. The other renderers take the same
-  `cv.Enrichment`. No `cv render linkedin`: dropped per the non goals above.
+  `render json` merges in GitHub project data: only `RenderJSONEnriched` takes a
+  `cv.Enrichment`. `RenderTypst` and `RenderReadme` take none, and `render pdf` makes no
+  GitHub call. No `cv render linkedin`: dropped per the non goals above.
 - `cvd` is not a fourth renderer. It serves the JSON document `cv render json` also writes and
   the PDFs `cv render pdf` wrote before the image build, see the next section.
 - The README block is never committed directly to the profile repository. `cv render readme`
@@ -430,8 +431,8 @@ contact:
 
 ### How the sites read the data
 
-None of this exists yet. Both sites' concept docs still describe build time reading until
-they are changed.
+The two sites' own code for this does not exist yet. Both sites' concept docs still describe
+build time reading until they are changed.
 
 - Decided: each site's Go server will read the CV data and the PDFs from `cvd`, server to
   server, with a short lived cache and the last good copy as the fallback when `cvd` is
@@ -442,7 +443,8 @@ they are changed.
   the interval, and how the PDF bytes are held.
 - Undecided, per site: what a site does before its first successful sync, whether it reports
   not ready or serves a placeholder.
-- Undecided: where a public Go client package for this lives, in this repository or elsewhere.
+- Decided: the public Go client package lives in this repository under `client/`, see
+  `README.md`.
 - Privacy consequence: the calls are server to server and carry no visitor data. This is a
   statement about the design only. What the sites' legal texts say about it is the owner's
   call.
@@ -462,10 +464,11 @@ they are changed.
 ### Where the rendered artefacts live
 
 - The PDF and the JSON document attach to `cv`'s GitHub release as release assets, next to the
-  binary archives `.goreleaser.yaml` already builds. goreleaser runs with `--skip=publish` and
-  never touches the release. `scripts/publish-release-assets.sh` renders both, writes a
-  `SHA256SUMS` asset over `cv.de.json`, `cv.en.json`, `cv.de.pdf` and `cv.en.pdf`, and attaches
-  them to the draft release with `gh release upload`.
+  binary archives `.goreleaser.yaml` already builds. goreleaser runs with
+  `--skip=announce,validate,publish` and never touches the release.
+  `scripts/publish-release-assets.sh` renders both, writes a `SHA256SUMS` asset over
+  `cv.de.json`, `cv.en.json`, `cv.de.pdf` and `cv.en.pdf`, and attaches them to the draft
+  release with `gh release upload`.
 - The README block is not an artefact of this repository at all: `cv render readme`'s pull
   request against the profile repository is the delivery.
 - `cvd` ships as a container image only, as it does today; it is a service, not a rendered
