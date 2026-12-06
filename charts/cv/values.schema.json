@@ -77,6 +77,24 @@
         }
       }
     },
+    "networkPolicy": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "ingress": {
+          "type": "object",
+          "properties": {
+            "namespace": { "type": "string", "minLength": 1 }
+          }
+        },
+        "monitoring": {
+          "type": "object",
+          "properties": {
+            "namespace": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
     "resources": { "type": "object" },
     "startupProbe": { "type": "object" },
     "livenessProbe": { "type": "object" },

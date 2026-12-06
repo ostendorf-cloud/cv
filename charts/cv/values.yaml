@@ -101,6 +101,21 @@ metrics:
     # selects monitors by. They come on top of the labels of the chart.
     labels: {}
 
+# A default deny NetworkPolicy for the pods of this release. Ingress to the
+# http port comes from one namespace, ingress to the admin port from another.
+# Egress allows DNS and TCP 443 only. Turn it off only when the cluster
+# enforces its own policy.
+networkPolicy:
+  enabled: true
+  ingress:
+    # Namespace of the ingress controller or the Gateway that reaches the http
+    # port. Matched through the label kubernetes.io/metadata.name.
+    namespace: gateway-system
+  monitoring:
+    # Namespace of the Prometheus that scrapes the admin port. Matched through
+    # the label kubernetes.io/metadata.name.
+    namespace: monitoring
+
 resources:
   requests:
     cpu: 10m
