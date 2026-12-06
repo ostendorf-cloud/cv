@@ -3,7 +3,7 @@ module github.com/ostendorf-cloud/cv
 go 1.27
 
 require (
-	github.com/ostendorf-cloud/govue v0.17.0
+	github.com/ostendorf-cloud/govue v0.18.0
 	github.com/prometheus/client_golang v1.25.0
 	gopkg.in/yaml.v3 v3.0.1
 )
