@@ -84,21 +84,6 @@ tests:
           path: spec.ingress[1].from[0].namespaceSelector.matchLabels["kubernetes.io/metadata.name"]
           pattern: monitoring
 
-  - it: adds probe CIDRs to the admin rule only
-    set:
-      networkPolicy:
-        probeCidrs:
-          - 10.0.0.0/24
-    asserts:
-      - equal:
-          path: spec.ingress[1].from[1]
-          value:
-            ipBlock:
-              cidr: 10.0.0.0/24
-      - lengthEqual:
-          path: spec.ingress[0].from
-          count: 1
-
   - it: allows DNS and TCP 443 egress only
     asserts:
       - equal:

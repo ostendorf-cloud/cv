@@ -4,8 +4,7 @@ networkPolicy.enabled is false.
 
 Ingress to the http port comes from one namespace, networkPolicy.ingress.namespace (the
 ingress controller or the Gateway). Ingress to the admin port comes from one namespace,
-networkPolicy.monitoring.namespace, and from the optional networkPolicy.probeCidrs, for a
-CNI that filters kubelet probes. Both ports are named in the Deployment, so a change of
+networkPolicy.monitoring.namespace. Both ports are named in the Deployment, so a change of
 service.port or service.adminPort needs no change here.
 
 Egress allows DNS (port 53, UDP and TCP) and TCP 443, which cvd uses for api.github.com.
@@ -38,10 +37,6 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: {{ $np.monitoring.namespace | quote }}
-        {{- range $np.probeCidrs }}
-        - ipBlock:
-            cidr: {{ . | quote }}
-        {{- end }}
       ports:
         - port: admin
           protocol: TCP

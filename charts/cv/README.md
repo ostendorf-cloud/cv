@@ -32,7 +32,6 @@ The table lists the main keys only. `values.yaml` and `values.schema.json` hold 
 | `networkPolicy.enabled` | Render a default deny NetworkPolicy for the pods of this release. | `true` |
 | `networkPolicy.ingress.namespace` | Namespace of the ingress controller or Gateway allowed to reach the `http` port. | `gateway-system` |
 | `networkPolicy.monitoring.namespace` | Namespace of the Prometheus allowed to reach the `admin` port. | `monitoring` |
-| `networkPolicy.probeCidrs` | Extra source CIDRs allowed to reach the `admin` port, for example the node range. | `[]` |
 | `config.addr` | The public listener's address, passed as `ADDR`. | `:8080` |
 | `config.adminAddr` | govue's admin listener's address, passed as `ADMIN_ADDR`. | `:8081` |
 | `config.logLevel` | `LOG_LEVEL`. | `info` |
@@ -64,14 +63,18 @@ the pods.
 - Ingress to the `http` port comes from `networkPolicy.ingress.namespace` only.
 - Ingress to the `admin` port comes from `networkPolicy.monitoring.namespace` only.
 - Egress allows DNS (port 53, UDP and TCP) and TCP 443.
-- Kubelet probes use the `admin` port. Most CNIs do not filter them. On one that does, add
-  the node range to `networkPolicy.probeCidrs`.
 - Set `networkPolicy.enabled` to `false` only when the cluster enforces its own policy.
 - The two namespace defaults are placeholders. Set them to match the cluster.
 
 ## Upgrade notes
 
-No breaking change yet; this is the chart's first version.
+Next release:
+
+- The NetworkPolicy is on by default. It denies all traffic the chart does not allow.
+- `networkPolicy.ingress.namespace` (default `gateway-system`) and
+  `networkPolicy.monitoring.namespace` (default `monitoring`) are placeholders. Set them to
+  the real namespaces of the cluster, or traffic to the pods is cut.
+- `networkPolicy.enabled=false` restores the old behaviour.
 
 ## Uninstall
 

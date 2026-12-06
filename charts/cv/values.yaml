@@ -115,9 +115,6 @@ networkPolicy:
     # Namespace of the Prometheus that scrapes the admin port. Matched through
     # the label kubernetes.io/metadata.name.
     namespace: monitoring
-  # Source CIDRs allowed to reach the admin port besides the monitoring
-  # namespace, for example the node range on a CNI that filters kubelet probes.
-  probeCidrs: []
 
 resources:
   requests:
