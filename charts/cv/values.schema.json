@@ -31,11 +31,11 @@
     "securityContext": { "type": "object" },
     "service": {
       "type": "object",
-      "required": ["type", "port", "adminPort"],
+      "required": ["type", "port", "metricsPort"],
       "properties": {
         "type": { "type": "string" },
         "port": { "type": "integer" },
-        "adminPort": { "type": "integer" }
+        "metricsPort": { "type": "integer" }
       }
     },
     "ingress": {
@@ -106,7 +106,7 @@
       "type": "object",
       "properties": {
         "addr": { "type": "string" },
-        "adminAddr": { "type": "string" },
+        "metricsAddr": { "type": "string" },
         "logLevel": { "type": "string" },
         "dataDir": { "type": "string", "pattern": "^/.+" }
       }

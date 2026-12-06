@@ -3,9 +3,9 @@ A default deny NetworkPolicy for the pods of this release. It renders nothing wh
 networkPolicy.enabled is false.
 
 Ingress to the http port comes from one namespace, networkPolicy.ingress.namespace (the
-ingress controller or the Gateway). Ingress to the admin port comes from one namespace,
+ingress controller or the Gateway). Ingress to the metrics port comes from one namespace,
 networkPolicy.monitoring.namespace. Both ports are named in the Deployment, so a change of
-service.port or service.adminPort needs no change here.
+service.port or service.metricsPort needs no change here.
 
 Egress allows DNS (port 53, UDP and TCP) and TCP 443, which cvd uses for api.github.com.
 Nothing else leaves the pod.
@@ -38,7 +38,7 @@ spec:
             matchLabels:
               kubernetes.io/metadata.name: {{ $np.monitoring.namespace | quote }}
       ports:
-        - port: admin
+        - port: metrics
           protocol: TCP
   egress:
     - ports:

@@ -504,13 +504,13 @@ func TestReadiness(t *testing.T) {
 	ready := func() int {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/readyz", nil)
 		rec := httptest.NewRecorder()
-		app.AdminHandler().ServeHTTP(rec, req)
+		app.MetricsHandler().ServeHTTP(rec, req)
 		return rec.Code
 	}
 	live := func() int {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/healthz", nil)
 		rec := httptest.NewRecorder()
-		app.AdminHandler().ServeHTTP(rec, req)
+		app.MetricsHandler().ServeHTTP(rec, req)
 		return rec.Code
 	}
 
@@ -548,12 +548,12 @@ func TestHandlerAnswersAnUnknownRouteInTheErrorShape(t *testing.T) {
 	}
 }
 
-func TestAdminHandlerAnswersMetrics(t *testing.T) {
+func TestMetricsHandlerAnswersMetrics(t *testing.T) {
 	t.Parallel()
 
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/metrics", nil)
 	rec := httptest.NewRecorder()
-	loaded(t).AdminHandler().ServeHTTP(rec, req)
+	loaded(t).MetricsHandler().ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK {
 		t.Errorf("/metrics status = %d, want 200", rec.Code)
 	}

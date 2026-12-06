@@ -42,8 +42,8 @@ func TestConfigBuildsAWorkingApp(t *testing.T) {
 	if app.Handler() == nil {
 		t.Error("app.Handler() = nil, want a working handler")
 	}
-	if app.AdminHandler() == nil {
-		t.Error("app.AdminHandler() = nil, want a working handler")
+	if app.MetricsHandler() == nil {
+		t.Error("app.MetricsHandler() = nil, want a working handler")
 	}
 	if app.Health() == nil {
 		t.Error("app.Health() = nil, want a working health registry")

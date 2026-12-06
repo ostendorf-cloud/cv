@@ -8,7 +8,7 @@ The one source for Simon Ostendorf's curriculum vitae.
   language and the block for the GitHub profile README.
 - `cvd`, a small service that serves the same JSON document at `GET /api/v1/cv` and the
   PDF at `GET /api/v1/cv.pdf` inside the cluster, and health, readiness and metrics on
-  govue's admin listener.
+  govue's metrics port.
 
 See `AGENTS.md` for what each later milestone adds.
 
@@ -318,7 +318,7 @@ shows the city of the address and the current role.
 | Variable | Purpose | Default | Required |
 | --- | --- | --- | --- |
 | `ADDR` | The public listener's address. | `:8080` | No |
-| `ADMIN_ADDR` | govue's admin listener: health, readiness and metrics. | `:8081` | No |
+| `METRICS_ADDR` | govue's metrics port: health, readiness and metrics. | `:8081` | No |
 | `LOG_LEVEL` | `debug`, `info`, `warn` or `error`. | `info` | No |
 | `DATA_DIR` | Directory holding `cv.de.yaml` and `cv.en.yaml`. The image sets it to `/data`, where it embeds `data/`. | none | Yes |
 | `PDF_DIR` | Directory holding `cv.de.pdf` and `cv.en.pdf`. The image sets it to `/pdf`, where it copies `rendered/cv.*.pdf`. Unset, the PDF route answers `503`. | none | No |

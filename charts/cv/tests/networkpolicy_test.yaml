@@ -45,7 +45,7 @@ tests:
               - port: http
                 protocol: TCP
 
-  - it: limits the admin port to the default monitoring namespace
+  - it: limits the metrics port to the default monitoring namespace
     asserts:
       - equal:
           path: spec.ingress[1]
@@ -55,7 +55,7 @@ tests:
                   matchLabels:
                     kubernetes.io/metadata.name: monitoring
             ports:
-              - port: admin
+              - port: metrics
                 protocol: TCP
       - lengthEqual:
           path: spec.ingress

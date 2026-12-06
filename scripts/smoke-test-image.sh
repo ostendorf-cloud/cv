@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Starts the container image given as $1 and asserts it actually serves
-# a request: health, readiness and metrics on the admin listener, and
+# a request: health, readiness and metrics on the metrics port, and
 # the JSON and PDF API routes on the public one. Run by the docker-build job
 # in .github/workflows/checks.yaml right after it builds and loads the
 # image, so this never needs a registry.
@@ -15,7 +15,7 @@ fi
 image="$1"
 container="cv-smoke-$$"
 base_url="http://127.0.0.1:8080"
-admin_url="http://127.0.0.1:8081"
+metrics_url="http://127.0.0.1:8081"
 ready_timeout=30
 fail=0
 
@@ -38,7 +38,7 @@ docker run \
   --publish "127.0.0.1:8081:8081" \
   "$image" >/dev/null
 
-# wait_for_health polls /healthz on the admin listener for up to
+# wait_for_health polls /healthz on the metrics port for up to
 # ready_timeout seconds, failing immediately once the container itself
 # has exited rather than waiting out the full timeout for a process that
 # is already gone.
@@ -51,7 +51,7 @@ wait_for_health() {
       echo "${container} exited early with code ${exit_code}" >&2
       return 1
     fi
-    if curl --fail --silent --show-error --max-time 2 "${admin_url}/healthz" >/dev/null 2>&1; then
+    if curl --fail --silent --show-error --max-time 2 "${metrics_url}/healthz" >/dev/null 2>&1; then
       return 0
     fi
     sleep 1
@@ -67,7 +67,7 @@ fi
 
 # assert_status records a failure and keeps going, checking every route
 # rather than stopping at the first failure. It defaults to base_url, the
-# public listener; a third argument points at the admin listener instead.
+# public listener; a third argument points at the metrics port instead.
 assert_status() {
   local path="$1" want="$2" url="${3:-$base_url}" got
   got="$(curl --silent --output /dev/null --write-out '%{http_code}' "${url}${path}")" || got=""
@@ -77,12 +77,12 @@ assert_status() {
   fi
 }
 
-assert_status "/healthz" "200" "$admin_url"
-assert_status "/readyz" "200" "$admin_url"
-assert_status "/metrics" "200" "$admin_url"
+assert_status "/healthz" "200" "$metrics_url"
+assert_status "/readyz" "200" "$metrics_url"
+assert_status "/metrics" "200" "$metrics_url"
 
 # The public listener never answers /metrics: health and metrics only
-# live on the admin listener above.
+# live on the metrics port above.
 assert_status "/metrics" "404"
 
 # cv's JSON route; see internal/cvd/cvd.go. The image embeds data/, so
