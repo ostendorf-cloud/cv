@@ -25,4 +25,5 @@ permissions:
 jobs:
   renovate:
     uses: ostendorf-cloud/workflows/.github/workflows/reusable-renovate.yaml@v0
-    secrets: inherit
+    secrets:
+      GH_APP_DEPENDENCIES_PRIVATE_KEY: ${{ secrets.GH_APP_DEPENDENCIES_PRIVATE_KEY }}
