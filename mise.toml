@@ -7,7 +7,7 @@ task = "3"
 # cannot read the stdlib export data of a newer one, so the two versions move together.
 golangci-lint = "2.16.0"
 actionlint = "1"
-markdownlint-cli2 = "0.24.2"
+markdownlint-cli2 = "0.25.0"
 yamllint = "1"
 gitleaks = "8"
 hadolint = "2"
