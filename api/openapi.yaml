@@ -354,6 +354,21 @@ components:
         description: { type: string }
         category: { type: string, description: "The heading the project is listed under." }
         emoji: { type: string, nullable: true }
+        name: { type: string, description: "The display name of the project. The same in every language." }
+        summary: { type: string, description: "A short text in the language of the document." }
+        links:
+          type: array
+          description: "Typed links of the project. The same in every language."
+          items:
+            type: object
+            required: [type, url]
+            properties:
+              type: { type: string, enum: [repository, demo, docs] }
+              url: { type: string, format: uri }
+        state:
+          type: string
+          description: "How far the project is. The same in every language."
+          enum: [active, maintained, archived]
 
     Reference:
       type: object

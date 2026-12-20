@@ -5,8 +5,10 @@ package cv
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
+	"strings"
 )
 
 // Drift compares de (data/cv.de.yaml) and en (data/cv.en.yaml)'s id sets,
@@ -69,7 +71,71 @@ func projectGroupingDrift(de, en Document) []error {
 				p.ID, p.Emoji, other.Emoji))
 		}
 	}
+	problems = append(problems, projectFieldDrift(de, en)...)
 	return problems
+}
+
+// projectFieldDrift reports a project whose name, state or links differ
+// between the two files, and one that has a summary in one file only. Name,
+// state and links are the same in both languages. The summary is prose, so
+// only its presence is compared. Ids present on one side only are reported
+// by Drift itself.
+func projectFieldDrift(de, en Document) []error {
+	enProjects := make(map[string]ProjectEntry, len(en.Projects))
+	for _, p := range en.Projects {
+		enProjects[p.ID] = p
+	}
+	var problems []error
+	for _, p := range de.Projects {
+		other, ok := enProjects[p.ID]
+		if !ok {
+			continue
+		}
+		if p.Name != other.Name {
+			problems = append(problems, fmt.Errorf(
+				"cv: drift: projects %q has name %s in the German file but %s in the English one",
+				p.ID, setText(p.Name), setText(other.Name)))
+		}
+		if p.State != other.State {
+			problems = append(problems, fmt.Errorf(
+				"cv: drift: projects %q has state %s in the German file but %s in the English one",
+				p.ID, setText(string(p.State)), setText(string(other.State))))
+		}
+		if !slices.Equal(p.Links, other.Links) {
+			problems = append(problems, fmt.Errorf(
+				"cv: drift: projects %q has links %s in the German file but %s in the English one",
+				p.ID, linksText(p.Links), linksText(other.Links)))
+		}
+		switch {
+		case p.Summary != "" && other.Summary == "":
+			problems = append(problems, fmt.Errorf(
+				"cv: drift: projects %q has a summary in the German file but not the English one", p.ID))
+		case p.Summary == "" && other.Summary != "":
+			problems = append(problems, fmt.Errorf(
+				"cv: drift: projects %q has a summary in the English file but not the German one", p.ID))
+		}
+	}
+	return problems
+}
+
+// setText quotes a value for a message, or says it is unset.
+func setText(v string) string {
+	if v == "" {
+		return "unset"
+	}
+	return strconv.Quote(v)
+}
+
+// linksText names a list of links for a message.
+func linksText(links []ProjectLink) string {
+	if len(links) == 0 {
+		return "unset"
+	}
+	parts := make([]string, len(links))
+	for i, l := range links {
+		parts[i] = string(l.Type) + " " + l.URL
+	}
+	return strconv.Quote(strings.Join(parts, ", "))
 }
 
 // groupingDrift reports a skill whose category differs, and a category whose
