@@ -5,6 +5,10 @@ imagePullSecrets:
 imageDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
 replicaCount: 2
 logLevel: "debug"
+githubEnabled: true
+githubRefreshInterval: "30m"
+githubTokenSecretName: "cv-github"
+githubTokenSecretKey: "pat"
 extraEnv:
   - name: EXAMPLE
     value: "value"

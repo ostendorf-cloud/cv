@@ -34,3 +34,23 @@ tests:
     set: { replicaCount: 0 }
     asserts:
       - failedTemplate: {}
+  - it: refuses a refresh interval that is not a duration
+    set: { githubRefreshInterval: "hourly" }
+    asserts:
+      - failedTemplate: {}
+  - it: refuses an empty refresh interval
+    set: { githubRefreshInterval: "" }
+    asserts:
+      - failedTemplate: {}
+  - it: refuses GitHub on or off as text
+    set: { githubEnabled: "yes" }
+    asserts:
+      - failedTemplate: {}
+  - it: refuses a Secret name that is not a name
+    set: { githubTokenSecretName: "My Secret" }
+    asserts:
+      - failedTemplate: {}
+  - it: refuses an empty key of the token
+    set: { githubTokenSecretKey: "" }
+    asserts:
+      - failedTemplate: {}
