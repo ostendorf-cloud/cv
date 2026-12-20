@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync/atomic"
 
 	"github.com/ostendorf-cloud/cv/internal/cv"
 )
@@ -23,37 +24,55 @@ type Document struct {
 	ETag string
 }
 
-// Store holds one document per language. It is read only after Load returns.
+// Store holds one document per language. It keeps the validated data of both languages and the
+// rendered documents. Get takes no lock: Enrich swaps the documents in as a whole, so a reader
+// sees either the old pair or the new one.
 type Store struct {
-	docs map[string]Document
+	pair map[string]cv.Document
+	docs atomic.Pointer[map[string]Document]
+	// render renders one language. It is cv.RenderJSONEnriched, and a test replaces it.
+	render func(doc cv.Document, lang string, enr cv.Enrichment) ([]byte, error)
 }
 
-// Load reads and validates the two data files in dir and renders both languages. The
-// documents stay as they are until the process ends: a new release brings new data.
+// Load reads and validates the two data files in dir and renders both languages without GitHub
+// data. Enrich adds that data later.
 func Load(dir string) (*Store, error) {
 	de, en, err := cv.LoadPair(filepath.Join(dir, "cv.de.yaml"), filepath.Join(dir, "cv.en.yaml"))
 	if err != nil {
 		return nil, err
 	}
-	return render(map[string]cv.Document{"de": de, "en": en})
-}
-
-func render(docs map[string]cv.Document) (*Store, error) {
-	store := &Store{docs: make(map[string]Document, len(cv.Languages))}
-	for _, lang := range cv.Languages {
-		body, err := cv.RenderJSON(docs[lang], lang)
-		if err != nil {
-			return nil, err
-		}
-		sum := sha256.Sum256(body)
-		store.docs[lang] = Document{Body: body, ETag: `"` + hex.EncodeToString(sum[:16]) + `"`}
+	store := &Store{pair: map[string]cv.Document{"de": de, "en": en}, render: cv.RenderJSONEnriched}
+	if err := store.Enrich(nil); err != nil {
+		return nil, err
 	}
 	return store, nil
 }
 
+// Enrich renders both languages with the GitHub data in enr, which may be nil, and swaps the
+// documents in. It swaps only when both languages rendered. When rendering fails it returns the
+// error and the previous documents stay. The entity tag is the hash of the body, so it stays
+// the same when the content does not change.
+func (s *Store) Enrich(enr cv.Enrichment) error {
+	docs := make(map[string]Document, len(cv.Languages))
+	for _, lang := range cv.Languages {
+		body, err := s.render(s.pair[lang], lang, enr)
+		if err != nil {
+			return err
+		}
+		sum := sha256.Sum256(body)
+		docs[lang] = Document{Body: body, ETag: `"` + hex.EncodeToString(sum[:16]) + `"`}
+	}
+	s.docs.Store(&docs)
+	return nil
+}
+
+// Pair returns the validated data of both languages, keyed by language. The caller must not
+// change it.
+func (s *Store) Pair() map[string]cv.Document { return s.pair }
+
 // Get returns the document of lang and whether there is one.
 func (s *Store) Get(lang string) (Document, bool) {
-	d, ok := s.docs[lang]
+	d, ok := (*s.docs.Load())[lang]
 	return d, ok
 }
 
