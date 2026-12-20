@@ -64,7 +64,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          install_args: go task
+          install_args: go python task gh
 
       - name: Build cv
         run: task build:cv
@@ -78,4 +78,4 @@ jobs:
           README_GITHUB_USER: ${{ vars.PROFILE_README_OWNER }}
           # skills or projects, an unset or empty variable means skills.
           README_VARIANT: ${{ vars.PROFILE_README_VARIANT }}
-        run: python3 scripts/update_profile_readme.py
+        run: python scripts/update_profile_readme.py
