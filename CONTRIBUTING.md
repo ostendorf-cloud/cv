@@ -51,6 +51,33 @@ Each check is its own task named `check:<name>`. CI runs one job per check, name
 
 `check:image-run` and `check:chart-install` need a container engine. The second starts k3s in a privileged container, so it runs where that is allowed.
 
+## Profile README
+
+The workflow `.github/workflows/profile-readme.yaml` renders the block with `cv render readme` and proposes it to the profile repository as a pull request. The owner reads and merges it. Nothing merges it automatically. How the command and the workflow behave is in README.md, "Profile README".
+
+The owner sets this up once. The workflow runs only when the variables below exist. Create the secret first: the job tests the three variables, and a secret cannot be tested there, so a missing key fails the run once they exist.
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `PROFILE_README_OWNER` | repository variable | The account that owns the profile repository. It is also the account the stats images read. |
+| `PROFILE_README_REPOSITORY` | repository variable | The name of the profile repository, `<user>` for a user profile. |
+| `PROFILE_README_PATH` | repository variable, optional | The path of the README, default `README.md`. |
+| `PROFILE_README_VARIANT` | repository variable, optional | `skills` (the default) or `projects`. |
+| `GH_APP_PROFILE_README_APP_ID` | organization variable | The id of the GitHub App. |
+| `GH_APP_PROFILE_README_PRIVATE_KEY` | organization secret | The private key of the GitHub App. |
+
+The App is installed on the profile repository only. Its repository permissions:
+
+- Contents: read and write. It writes the dedicated branch through the contents and refs API.
+- Pull requests: read and write. It lists, opens and updates the pull request.
+- Metadata: read, which every App has.
+
+The token is minted per run for that one repository. A dry run asks for read permissions only. A ruleset on the profile repository that protects its default branch and requires a pull request stays in force: the App has no bypass.
+
+The profile README must carry `<!-- cv:begin -->` and `<!-- cv:end -->` once each, in this order. Text outside them is never changed. Any other marker state fails the run.
+
+The script writes only to the branch `cv/readme-block` and refuses a branch equal to the default branch. An open pull request is updated when the block changed, and left alone when its branch already carries the block. A leftover branch without an open pull request is reset to the default branch with a forced update of the ref before the next write. To stop the workflow, disable it in the Actions tab or remove `PROFILE_README_REPOSITORY`.
+
 ## Commits and pull requests
 
 - Conventional Commit: `type(scope): subject`, at most 72 characters.
