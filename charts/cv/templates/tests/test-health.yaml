@@ -1,0 +1,38 @@
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
+{{- /*
+The health check subcommand of the image calls /healthz at the address it listens on. Pointed at the Service it checks the Service.
+*/}}
+{{- $ctx := dict "root" . "component" "test" }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "cv.componentName" $ctx }}
+  labels:
+    {{- include "cv.labels" $ctx | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  # A Service takes a moment to route to a new pod, so a failed check runs again. A real failure ends at the timeout of `helm test`.
+  restartPolicy: OnFailure
+  automountServiceAccountToken: false
+  {{- with .Values.imagePullSecrets }}
+  imagePullSecrets:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with include "cv.podSecurityContext" . }}
+  securityContext:
+    {{- . | nindent 4 }}
+  {{- end }}
+  containers:
+    - name: api
+      image: {{ include "cv.image" . | quote }}
+      imagePullPolicy: {{ .Values.imagePullPolicy }}
+      args: ["healthcheck"]
+      {{- with include "cv.securityContext" . }}
+      securityContext:
+        {{- . | nindent 8 }}
+      {{- end }}
+      env:
+        - name: CVD_LISTEN_ADDR
+          value: {{ printf "%s:8080" (include "cv.componentName" (dict "root" . "component" "api")) | quote }}

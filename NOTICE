@@ -1,0 +1,35 @@
+# Notice
+
+LICENSE, the Apache License 2.0, covers the software in this repository. The
+file data/LICENSE covers the curriculum vitae in the directory data. This file
+covers everything in and around the repository that neither of them does.
+
+## Third party components
+
+The software depends on components that are not covered by LICENSE and that
+carry their own terms. Nothing in LICENSE restricts them, and nothing here
+grants anything beyond what their own licences grant.
+
+The direct dependencies, and the licence each one carries:
+
+- `github.com/getkin/kin-openapi`: MIT
+- `github.com/google/go-cmp`: BSD 3-Clause
+- `github.com/google/uuid`: BSD 3-Clause
+- `github.com/oapi-codegen/runtime`: Apache License 2.0
+- `github.com/prometheus/client_golang`: Apache License 2.0
+- `github.com/spf13/cobra`: Apache License 2.0
+- `gopkg.in/yaml.v3`: MIT and Apache License 2.0
+
+Each dependency's full licence text ships with the dependency itself, in the
+Go module cache, and is not reproduced here. The complete set, including
+transitive dependencies, is whatever `go.mod` and `go.sum` resolve to at a
+given commit; those two files are the authoritative list, not this one.
+
+## Career data
+
+The directory data holds one person's own curriculum vitae: employment
+history, education, skills and projects belonging to Simon Ostendorf. It
+identifies a specific person and is not licensed to anyone else: see
+data/LICENSE. The image of the service carries a copy of it and the service
+serves it, and that does not change its terms. Reusing it for another
+person's CV would misidentify whose career it describes.

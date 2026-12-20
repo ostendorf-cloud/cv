@@ -1,0 +1,80 @@
+# cv
+
+The service cvd, which serves the curriculum vitae of Simon Ostendorf as JSON.
+
+**Homepage:** <https://github.com/ostendorf-cloud/cv>
+
+The image holds the data of the curriculum vitae, so a new release of the chart and the image brings new data. The service has no database and no secret.
+
+## Calling the service
+
+The websites read the data from their server, inside the cluster, so the chart creates no Ingress and no HTTPRoute by default. A website calls the Service:
+
+```
+GET http://<release>-cv-api.<namespace>.svc:8080/v1/cv?lang=en
+```
+
+`lang` is `de` or `en`, and `de` is the default. The answer carries an `ETag`, and a request with a matching `If-None-Match` is answered with 304.
+
+## Hosts and paths
+
+With `ingressHost` set, `ingressEnabled` creates an Ingress and `httpRouteEnabled` creates a Gateway API HTTPRoute. The service answers only `/v1`. With `ingressPath: /api` the public path is `/api/v1/cv`, and the route removes its prefix:
+
+- The HTTPRoute of the chart has a `URLRewrite` filter with `ReplacePrefixMatch: /`.
+- An Ingress needs the rewrite of its controller, set in `ingressAnnotations`. For ingress-nginx set `ingressRulePath: /api(/|$)(.*)` and the annotations `nginx.ingress.kubernetes.io/use-regex: "true"` and `nginx.ingress.kubernetes.io/rewrite-target: /$2`. For Traefik create a `StripPrefix` middleware and name it in `traefik.ingress.kubernetes.io/router.middlewares`.
+
+## Source Code
+
+* <https://github.com/ostendorf-cloud/cv>
+
+## Requirements
+
+Kubernetes: `>=1.30.0-0`
+
+## Values
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| affinity | object | `{}` | Affinity of the pods. |
+| extraEnv | list | `[]` | More environment variables of the service, in the form of a container `env` list. An entry may use `valueFrom`. |
+| extraVolumeMounts | list | `[]` | More volume mounts of the container. |
+| extraVolumes | list | `[]` | More volumes of the pod. |
+| fullnameOverride | string | `""` | Replaces the whole resource name prefix. |
+| hardeningEnabled | bool | `true` | Harden the pod and the container: non-root user 65532, read-only root file system, no privilege escalation, all capabilities dropped, seccomp `RuntimeDefault`. With `false` the chart sets only `podSecurityContext` and `securityContext`. The test pod follows it. |
+| httpRouteEnabled | bool | `false` | Create a Gateway API HTTPRoute for the host. The chart does not create the Gateway. |
+| httpRouteParentRefs | list | `[]` | Parent references of the HTTPRoute, for example `[{name: gateway, namespace: infra}]`. |
+| imageDigest | string | `""` | Digest of the image, for example `sha256:...`. It replaces the tag. |
+| imagePullPolicy | string | `"IfNotPresent"` | Pull policy of the image. |
+| imagePullSecrets | list | `[]` | Names of existing image pull Secrets, for example `[{name: registry-pull}]`. |
+| imageRepository | string | `"ghcr.io/ostendorf-cloud/cv-api"` | Repository of the image of the service `cvd`. |
+| imageTag | string | `""` | Tag of the image. Empty means the `appVersion` of the chart. |
+| ingressAnnotations | object | `{}` | Annotations of the Ingress, for example the path rewrite of the controller. |
+| ingressClassName | string | `""` | Ingress class, for example `nginx` or `traefik`. Empty uses the default class. |
+| ingressEnabled | bool | `false` | Create an Ingress for the host. |
+| ingressHost | string | `""` | Host of the Ingress and the HTTPRoute. Empty creates none. The websites call the service inside the cluster, so the default is no host. |
+| ingressPath | string | `""` | Path prefix of the service on its host, for example `/api`. Empty means the root. The service always speaks `/v1`: the HTTPRoute removes the prefix with a `URLRewrite` filter, and an Ingress needs the rewrite annotation of its controller in `ingressAnnotations`. |
+| ingressRulePath | string | `""` | The path of the Ingress rule when it differs from the prefix. ingress-nginx removes a prefix with a regular expression, for example `/api(/|$)(.*)`. The rule then has the path type `ImplementationSpecific`. Empty uses `ingressPath` with the path type `Prefix`. |
+| ingressTlsSecret | string | `""` | Name of the TLS Secret of the host. Empty adds no TLS block. |
+| logLevel | string | `"info"` | Log level: `debug`, `info`, `warn` or `error` (`CVD_LOG_LEVEL`). |
+| nameOverride | string | `""` | Replaces the chart name in resource names. |
+| networkPolicyEnabled | bool | `false` | Create a NetworkPolicy. It limits ingress only. |
+| networkPolicyIngressFrom | list | `[]` | Peers that may reach the HTTP port, in the form of `NetworkPolicy` `from` entries. Empty allows every source. |
+| networkPolicyMetricsFrom | list | `[]` | Peers that may reach the metrics port, in the form of `NetworkPolicy` `from` entries. Empty creates no rule for the port, so no source may reach it. |
+| nodeSelector | object | `{}` | Node selector of the pods. |
+| podAnnotations | object | `{}` | Annotations of the pods. |
+| podDisruptionBudgetEnabled | bool | `false` | Create a PodDisruptionBudget. |
+| podDisruptionBudgetMaxUnavailable | int | `1` | Pods that may be unavailable during a voluntary disruption. |
+| podLabels | object | `{}` | Labels of the pods. |
+| podSecurityContext | object | `{}` | Security context of the pod. Used only with `hardeningEnabled: false`. |
+| preStopSleepSeconds | int | `5` | Seconds the pod waits in `preStop` before the service gets `SIGTERM`. The service stops accepting at once, so this gives the Service time to drop the pod from its endpoints and a rolling update does not produce failed requests. The pod gets this plus 30 seconds to stop. Needs Kubernetes 1.30. |
+| replicaCount | int | `1` | Number of pods. The service is stateless: every pod renders the same documents from the data in its image. |
+| resources | object | `{}` | Resources of the container. Empty by default. Example: `{requests: {cpu: 20m, memory: 32Mi}, limits: {memory: 64Mi}}`. |
+| securityContext | object | `{}` | Security context of the container. Used only with `hardeningEnabled: false`. |
+| serviceAccountAnnotations | object | `{}` | Annotations of the ServiceAccount. |
+| serviceAccountCreate | bool | `true` | Create a ServiceAccount. |
+| serviceAccountName | string | `""` | Name of the ServiceAccount. Empty means the name of the component. |
+| serviceMonitorEnabled | bool | `false` | Create a ServiceMonitor. It needs the CRD of the Prometheus Operator. |
+| serviceMonitorInterval | string | `"30s"` | Scrape interval. |
+| serviceMonitorLabels | object | `{}` | Extra labels of the ServiceMonitor, for example the release label the operator selects on. |
+| serviceType | string | `"ClusterIP"` | Service type of the Service that carries the HTTP port. The metrics port has a Service of its own, always of type ClusterIP. |
+| tolerations | list | `[]` | Tolerations of the pods. |

@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+suite: resource names
+templates:
+  - templates/service-metrics.yaml
+  - templates/deployment.yaml
+  - templates/tests/test-health.yaml
+values:
+  - ../ci/minimal-values.yaml
+chart:
+  version: 9.9.9
+  appVersion: 9.9.9
+tests:
+  - it: keeps every name within 63 characters for a long release name
+    release:
+      name: wk
+    set:
+      fullnameOverride: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    asserts:
+      - matchRegex: { path: metadata.name, pattern: "^.{1,63}$" }
+        template: templates/service-metrics.yaml
+      - matchRegex: { path: metadata.name, pattern: "^.{1,63}$" }
+        template: templates/deployment.yaml
+      - matchRegex: { path: metadata.name, pattern: "^.{1,63}$" }
+        template: templates/tests/test-health.yaml
+
+  - it: names the release once when the release name holds the chart name
+    release:
+      name: cv
+    asserts:
+      - equal: { path: metadata.name, value: cv-api }
+        template: templates/deployment.yaml
+
+  - it: names the resources after the release
+    release:
+      name: site
+    asserts:
+      - equal: { path: metadata.name, value: site-cv-api }
+        template: templates/deployment.yaml

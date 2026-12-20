@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+suite: values schema
+templates:
+  - templates/deployment.yaml
+values:
+  - ../ci/minimal-values.yaml
+release:
+  name: wk
+chart:
+  version: 9.9.9
+  appVersion: 9.9.9
+tests:
+  - it: refuses a value the chart does not know
+    set: { replicas: 2 }
+    asserts:
+      - failedTemplate: {}
+  - it: refuses an unknown log level
+    set: { logLevel: loud }
+    asserts:
+      - failedTemplate: {}
+  - it: refuses a digest that is not a sha256 digest
+    set: { imageDigest: "latest" }
+    asserts:
+      - failedTemplate: {}
+  - it: refuses an image repository in capitals
+    set: { imageRepository: "ghcr.io/Owner/cv-api" }
+    asserts:
+      - failedTemplate: {}
+  - it: refuses a path prefix without the slash
+    set: { ingressPath: "api" }
+    asserts:
+      - failedTemplate: {}
+  - it: refuses no pods
+    set: { replicaCount: 0 }
+    asserts:
+      - failedTemplate: {}

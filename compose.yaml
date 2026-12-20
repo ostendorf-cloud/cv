@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# The local environment. Ports are bound to 127.0.0.1: API 8080, metrics 9090.
+# The service has no backing service. `task up` builds the image and runs it, `task dev`
+# runs the service on the host with reload.
+
+services:
+  cv-api:
+    profiles: [app]
+    image: cv-api:local
+    build:
+      context: .
+      dockerfile: build/api/Containerfile
+      args:
+        VERSION: ${VERSION:-dev}
+        REVISION: ${REVISION:-unknown}
+    environment:
+      CVD_LISTEN_ADDR: ":8080"
+      CVD_METRICS_ADDR: ":9090"
+      CVD_DATA_DIR: /data
+      CVD_LOG_LEVEL: info
+    read_only: true
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+      - "127.0.0.1:${METRICS_PORT:-9090}:9090"
+    healthcheck:
+      test: ["CMD", "/cvd", "healthcheck"]
+      interval: 5s
+      timeout: 5s
+      retries: 10

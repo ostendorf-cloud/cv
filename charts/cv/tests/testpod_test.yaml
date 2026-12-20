@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+suite: helm test pod
+templates:
+  - templates/tests/test-health.yaml
+values:
+  - ../ci/minimal-values.yaml
+release:
+  name: wk
+chart:
+  version: 9.9.9
+  appVersion: 9.9.9
+tests:
+  - it: is a test hook that is part of the chart
+    asserts:
+      - isKind: { of: Pod }
+      - equal: { path: 'metadata.annotations["helm.sh/hook"]', value: test }
+      - equal: { path: 'metadata.labels["app.kubernetes.io/component"]', value: test }
+
+  - it: checks the Service with the health check of the image
+    asserts:
+      - equal: { path: 'spec.containers[0].args', value: ["healthcheck"] }
+      - equal: { path: 'spec.containers[0].image', value: "ghcr.io/ostendorf-cloud/cv-api:9.9.9" }
+      - contains: { path: 'spec.containers[0].env', content: { name: CVD_LISTEN_ADDR, value: "wk-cv-api:8080" } }
+
+  - it: tries again while the Service starts to route
+    asserts:
+      - equal: { path: spec.restartPolicy, value: OnFailure }

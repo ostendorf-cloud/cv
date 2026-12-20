@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+initial-version: 0.1.0
+bump-minor-pre-major: true
+# Pull requests are squash merged: one commit on the default branch is one entry.
+changelog-source: squash
+# The release commit carries the sign-off that the commit check requires.
+signoff: Simon Ostendorf <github@simon-ostendorf.de>
+# A release stays a draft until the workflow has attached every asset and published every package.
+github-release-draft-until-assets-attach: true
+# The only file that holds the version. The image takes it from the tag, so the chart is the one
+# place a release rewrites.
+files:
+  - path: charts/cv/Chart.yaml
+    updater: helm
+  - path: charts/cv/Chart.yaml
+    updater: yaml
+    key: appVersion

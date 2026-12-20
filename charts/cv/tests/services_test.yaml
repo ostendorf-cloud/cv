@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0
+suite: services
+templates:
+  - templates/service.yaml
+  - templates/service-metrics.yaml
+  - templates/serviceaccount.yaml
+values:
+  - ../ci/minimal-values.yaml
+release:
+  name: wk
+chart:
+  version: 9.9.9
+  appVersion: 9.9.9
+tests:
+  - it: carries only the HTTP port on the Service an operator may publish
+    set: { serviceType: LoadBalancer }
+    asserts:
+      - equal: { path: metadata.name, value: wk-cv-api }
+        template: templates/service.yaml
+      - equal: { path: spec.type, value: LoadBalancer }
+        template: templates/service.yaml
+      - lengthEqual: { path: spec.ports, count: 1 }
+        template: templates/service.yaml
+      - equal: { path: 'spec.ports[0].port', value: 8080 }
+        template: templates/service.yaml
+
+  - it: puts the metrics port on a Service of its own, always ClusterIP
+    set: { serviceType: LoadBalancer }
+    asserts:
+      - equal: { path: metadata.name, value: wk-cv-api-metrics }
+        template: templates/service-metrics.yaml
+      - equal: { path: spec.type, value: ClusterIP }
+        template: templates/service-metrics.yaml
+      - equal: { path: 'spec.ports[0].port', value: 9090 }
+        template: templates/service-metrics.yaml
+      - equal: { path: 'spec.ports[0].name', value: metrics }
+        template: templates/service-metrics.yaml
+
+  - it: creates a ServiceAccount that mounts no token
+    asserts:
+      - equal: { path: metadata.name, value: wk-cv-api }
+        template: templates/serviceaccount.yaml
+      - equal: { path: automountServiceAccountToken, value: false }
+        template: templates/serviceaccount.yaml
+
+  - it: creates no ServiceAccount when told so
+    set: { serviceAccountCreate: false }
+    asserts:
+      - hasDocuments: { count: 0 }
+        template: templates/serviceaccount.yaml

@@ -1,0 +1,121 @@
+# SPDX-License-Identifier: Apache-2.0
+suite: deployment
+templates:
+  - templates/deployment.yaml
+values:
+  - ../ci/minimal-values.yaml
+release:
+  name: wk
+chart:
+  version: 9.9.9
+  appVersion: 9.9.9
+tests:
+  - it: names and labels the deployment
+    asserts:
+      - equal: { path: metadata.name, value: wk-cv-api }
+      - equal: { path: 'metadata.labels["app.kubernetes.io/component"]', value: api }
+      - equal: { path: 'metadata.labels["app.kubernetes.io/instance"]', value: wk }
+      - equal: { path: 'metadata.labels["app.kubernetes.io/managed-by"]', value: Helm }
+      - isNotNull: { path: 'metadata.labels["helm.sh/chart"]' }
+      - isNotNull: { path: 'metadata.labels["app.kubernetes.io/version"]' }
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: cv
+            app.kubernetes.io/instance: wk
+            app.kubernetes.io/component: api
+
+  - it: runs one pod by default and as many as asked
+    asserts:
+      - equal: { path: spec.replicas, value: 1 }
+  - it: takes the replica count from the values
+    set: { replicaCount: 3 }
+    asserts:
+      - equal: { path: spec.replicas, value: 3 }
+
+  - it: takes the image tag from appVersion
+    asserts:
+      - equal: { path: 'spec.template.spec.containers[0].image', value: "ghcr.io/ostendorf-cloud/cv-api:9.9.9" }
+
+  - it: lets a tag replace the app version
+    set: { imageTag: "1.2.3" }
+    asserts:
+      - equal: { path: 'spec.template.spec.containers[0].image', value: "ghcr.io/ostendorf-cloud/cv-api:1.2.3" }
+
+  - it: lets a digest replace the tag
+    set:
+      imageTag: "1.2.3"
+      imageDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: "ghcr.io/ostendorf-cloud/cv-api@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+
+  - it: probes the health endpoints
+    asserts:
+      - equal: { path: 'spec.template.spec.containers[0].livenessProbe.httpGet.path', value: /healthz }
+      - equal: { path: 'spec.template.spec.containers[0].readinessProbe.httpGet.path', value: /readyz }
+      - equal: { path: 'spec.template.spec.containers[0].livenessProbe.httpGet.port', value: http }
+      - equal: { path: 'spec.template.spec.containers[0].readinessProbe.httpGet.port', value: http }
+
+  - it: leaves resources empty
+    asserts:
+      - notExists: { path: 'spec.template.spec.containers[0].resources' }
+
+  - it: sets the resources it is given
+    set: { resources: { requests: { cpu: 20m } } }
+    asserts:
+      - equal: { path: 'spec.template.spec.containers[0].resources.requests.cpu', value: 20m }
+
+  - it: maps the settings to environment variables
+    set:
+      logLevel: debug
+    asserts:
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_LISTEN_ADDR, value: ":8080" } }
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_METRICS_ADDR, value: ":9090" } }
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_DATA_DIR, value: "/data" } }
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_LOG_LEVEL, value: debug } }
+
+  - it: carries no secret
+    asserts:
+      - notContains: { path: 'spec.template.spec.containers[0].env', any: true, content: { valueFrom: {} } }
+      - notExists: { path: 'spec.template.spec.containers[0].envFrom' }
+
+  - it: appends extra environment variables
+    set:
+      extraEnv:
+        - { name: EXAMPLE, value: "1" }
+    asserts:
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: EXAMPLE, value: "1" } }
+
+  - it: sleeps before the stop and leaves time for the shutdown
+    set: { preStopSleepSeconds: 12 }
+    asserts:
+      - equal: { path: 'spec.template.spec.containers[0].lifecycle.preStop.sleep.seconds', value: 12 }
+      - equal: { path: spec.template.spec.terminationGracePeriodSeconds, value: 42 }
+
+  - it: opens the HTTP and the metrics port
+    asserts:
+      - contains: { path: 'spec.template.spec.containers[0].ports', content: { name: http, containerPort: 8080, protocol: TCP } }
+      - contains: { path: 'spec.template.spec.containers[0].ports', content: { name: metrics, containerPort: 9090, protocol: TCP } }
+
+  - it: mounts nothing by default, the data is in the image
+    asserts:
+      - notExists: { path: 'spec.template.spec.containers[0].volumeMounts' }
+      - notExists: { path: spec.template.spec.volumes }
+
+  - it: passes the scheduling values on
+    set:
+      nodeSelector: { disk: ssd }
+      tolerations: [{ key: dedicated, operator: Exists }]
+      affinity: { podAntiAffinity: {} }
+      podAnnotations: { example.com/note: x }
+      podLabels: { example: y }
+      imagePullSecrets: [{ name: registry-pull }]
+    asserts:
+      - equal: { path: spec.template.spec.nodeSelector, value: { disk: ssd } }
+      - equal: { path: 'spec.template.spec.tolerations[0].key', value: dedicated }
+      - isNotNull: { path: spec.template.spec.affinity }
+      - equal: { path: 'spec.template.metadata.annotations["example.com/note"]', value: x }
+      - equal: { path: 'spec.template.metadata.labels.example', value: y }
+      - equal: { path: 'spec.template.spec.imagePullSecrets[0].name', value: registry-pull }

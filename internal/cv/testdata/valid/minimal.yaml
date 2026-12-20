@@ -1,0 +1,71 @@
+experience:
+  - id: 2022-nebulon-platform-engineer
+    employer: Nebulon GmbH
+    title: Platform Engineer
+    start: "2022-03"
+    summary: >
+      Builds and runs the Kubernetes platform the company's product ships on.
+
+education:
+  - id: 2016-university-of-example-cs
+    institution: University of Example
+    degree: BSc Computer Science
+    start: "2016-10"
+    end: "2020-06"
+
+certificates:
+  - id: ckad-2024
+    name: Certified Kubernetes Application Developer
+    issuer: Linux Foundation
+    issued: "2024-05"
+    valid_until: "2027-05"
+
+skill_categories:
+  - id: devops-cloud
+    name: DevOps and Cloud
+
+skills:
+  - id: kubernetes
+    category: devops-cloud
+    name: Kubernetes
+    level: expert
+    evidence:
+      - type: certificate
+        ref: ckad-2024
+      - type: project
+        ref: cv
+      - type: experience
+        ref: 2022-nebulon-platform-engineer
+
+projects:
+  - id: cv
+    github_repo: ostendorf-cloud/cv
+    category: Tools
+    description: >
+      The one source for this CV: a CLI that renders it, a service that serves it.
+
+references:
+  - id: jane-doe
+    name: Jane Doe
+    role: Former manager at Nebulon GmbH
+
+languages:
+  - id: german
+    name: German
+    level: expert
+
+tools:
+  - id: editor
+    name: Neovim
+    group: editor-shell
+    description: Editor for code and notes.
+
+contact:
+  email: contact@example.com
+  address:
+    street: Example Street 1
+    city: Berlin
+  profiles:
+    - id: github
+      platform: GitHub
+      url: https://github.com/example

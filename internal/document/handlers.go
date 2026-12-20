@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package document
+
+import (
+	"context"
+	"net/http"
+	"strconv"
+	"strings"
+
+	"github.com/ostendorf-cloud/cv/internal/api/gen"
+	"github.com/ostendorf-cloud/cv/internal/metrics"
+	"github.com/ostendorf-cloud/cv/internal/problem"
+)
+
+// DefaultLanguage is the language of a request without lang.
+const DefaultLanguage = "de"
+
+// Handlers implements the strict server interface of the contract.
+type Handlers struct {
+	store   *Store
+	metrics *metrics.Metrics
+}
+
+var _ gen.StrictServerInterface = (*Handlers)(nil)
+
+// NewHandlers builds the handlers over the documents in store. metrics may be nil.
+func NewHandlers(store *Store, m *metrics.Metrics) *Handlers {
+	return &Handlers{store: store, metrics: m}
+}
+
+// bytesResponse is the answer 200: the bytes rendered at start, not an encoded value.
+type bytesResponse struct {
+	doc Document
+}
+
+func (r bytesResponse) VisitGetCvResponse(w http.ResponseWriter) error {
+	h := w.Header()
+	h.Set("Content-Type", "application/json")
+	h.Set("Content-Length", strconv.Itoa(len(r.doc.Body)))
+	h.Set("ETag", r.doc.ETag)
+	w.WriteHeader(http.StatusOK)
+	_, err := w.Write(r.doc.Body)
+	return err
+}
+
+// GetCv serves the document of one language, or 304 when the client holds it.
+func (h *Handlers) GetCv(_ context.Context, request gen.GetCvRequestObject) (gen.GetCvResponseObject, error) {
+	lang := DefaultLanguage
+	if request.Params.Lang != nil {
+		lang = string(*request.Params.Lang)
+	}
+	doc, ok := h.store.Get(lang)
+	if !ok {
+		return nil, problem.ErrInvalidLanguage
+	}
+	if request.Params.IfNoneMatch != nil && matches(*request.Params.IfNoneMatch, doc.ETag) {
+		h.observe(lang, metrics.ResultNotModified)
+		return gen.GetCv304Response{Headers: gen.GetCv304ResponseHeaders{ETag: doc.ETag}}, nil
+	}
+	h.observe(lang, metrics.ResultOK)
+	return bytesResponse{doc: doc}, nil
+}
+
+func (h *Handlers) observe(lang, result string) {
+	if h.metrics != nil {
+		h.metrics.ObserveDocument(lang, result)
+	}
+}
+
+// matches implements If-None-Match: a list of entity tags or *, compared weakly.
+func matches(header, etag string) bool {
+	for part := range strings.SplitSeq(header, ",") {
+		part = strings.TrimSpace(part)
+		if part == "*" || strings.TrimPrefix(part, "W/") == etag {
+			return true
+		}
+	}
+	return false
+}
