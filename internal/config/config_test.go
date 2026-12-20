@@ -30,7 +30,7 @@ func TestLoad(t *testing.T) {
 	}{
 		{
 			name: "defaults",
-			want: config.Config{ListenAddr: ":8080", MetricsAddr: ":9090", DataDir: "/data", LogLevel: slog.LevelInfo},
+			want: config.Config{ListenAddr: ":8080", MetricsAddr: ":9090", DataDir: "/data", PDFDir: "/pdf", LogLevel: slog.LevelInfo},
 		},
 		{
 			name: "every setting",
@@ -38,14 +38,15 @@ func TestLoad(t *testing.T) {
 				"CVD_LISTEN_ADDR":  "127.0.0.1:8081",
 				"CVD_METRICS_ADDR": "127.0.0.1:9091",
 				"CVD_DATA_DIR":     "data",
+				"CVD_PDF_DIR":      "pdf",
 				"CVD_LOG_LEVEL":    "debug",
 			},
-			want: config.Config{ListenAddr: "127.0.0.1:8081", MetricsAddr: "127.0.0.1:9091", DataDir: "data", LogLevel: slog.LevelDebug},
+			want: config.Config{ListenAddr: "127.0.0.1:8081", MetricsAddr: "127.0.0.1:9091", DataDir: "data", PDFDir: "pdf", LogLevel: slog.LevelDebug},
 		},
 		{
 			name: "blank values fall back",
 			env:  map[string]string{"CVD_LISTEN_ADDR": "  ", "CVD_DATA_DIR": ""},
-			want: config.Config{ListenAddr: ":8080", MetricsAddr: ":9090", DataDir: "/data", LogLevel: slog.LevelInfo},
+			want: config.Config{ListenAddr: ":8080", MetricsAddr: ":9090", DataDir: "/data", PDFDir: "/pdf", LogLevel: slog.LevelInfo},
 		},
 		{
 			name:    "every problem comes at once",
@@ -60,7 +61,7 @@ func TestLoad(t *testing.T) {
 		{
 			name: "the variables of another program are not read",
 			env:  map[string]string{"LISTEN_ADDR": "bad", "WINDKRAFT_LISTEN_ADDR": "bad"},
-			want: config.Config{ListenAddr: ":8080", MetricsAddr: ":9090", DataDir: "/data", LogLevel: slog.LevelInfo},
+			want: config.Config{ListenAddr: ":8080", MetricsAddr: ":9090", DataDir: "/data", PDFDir: "/pdf", LogLevel: slog.LevelInfo},
 		},
 	}
 	for _, tc := range tests {

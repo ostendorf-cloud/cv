@@ -7,7 +7,7 @@ info:
     name: Apache-2.0
     url: https://github.com/ostendorf-cloud/cv/blob/main/LICENSE
   description: |
-    The API of `cvd`. It serves the curriculum vitae of Simon Ostendorf as JSON, one
+    The API of `cvd`. It serves the curriculum vitae of Simon Ostendorf as JSON and as PDF, one
     document per language. The websites read it from their server, inside the cluster.
 
     ## Conventions
@@ -112,6 +112,88 @@ paths:
                 detail: Use de or en.
         default: { $ref: "#/components/responses/Problem" }
 
+  /v1/cv.pdf:
+    get:
+      tags: [cv]
+      operationId: getCvPdf
+      summary: Get the curriculum vitae as a PDF
+      description: |
+        Returns the PDF of one language. `lang` is `de` or `en` and defaults to `de`.
+        The PDF is rendered when the image is built, never at request time. The answer
+        carries a strong `ETag`. A request with a matching `If-None-Match` is answered
+        with 304 and no body. `lang` may be given once. A second `lang` and a parameter
+        the contract does not name are answered with `invalid_query`. When the service
+        holds no PDF of the language, for example because it started without the files,
+        the answer is 503 with the code `pdf_unavailable`. The other routes still work.
+      parameters:
+        - name: lang
+          in: query
+          required: false
+          description: The language of the PDF.
+          schema:
+            type: string
+            enum: [de, en]
+            default: de
+          example: en
+        - name: If-None-Match
+          in: header
+          required: false
+          description: The `ETag` of a copy the client holds.
+          schema: { type: string }
+          example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+      responses:
+        "200":
+          description: The PDF.
+          headers:
+            ETag:
+              description: A strong entity tag of the PDF. It differs per language.
+              required: true
+              schema: { type: string }
+              example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+            Cache-Control:
+              description: A client or a proxy may reuse the PDF for a minute.
+              required: true
+              schema: { type: string }
+              example: public, max-age=60
+            Content-Disposition:
+              description: Shows the PDF inline and names the file `cv.<lang>.pdf`.
+              required: true
+              schema: { type: string }
+              example: inline; filename="cv.en.pdf"
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        "304":
+          description: The copy of the client is current. No body.
+          headers:
+            ETag:
+              description: The entity tag of the PDF.
+              required: true
+              schema: { type: string }
+              example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+        "400":
+          description: The language or the query is not valid.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+              example:
+                type: about:blank
+                title: The language is not valid
+                status: 400
+                code: invalid_language
+                detail: Use de or en.
+        "503":
+          description: The service holds no PDF of this language.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+              example:
+                type: about:blank
+                title: The PDF is not available
+                status: 503
+                code: pdf_unavailable
+        default: { $ref: "#/components/responses/Problem" }
+
 components:
   responses:
     Problem:
@@ -143,6 +225,7 @@ components:
         - invalid_query
         - not_found
         - method_not_allowed
+        - pdf_unavailable
         - internal
       example: invalid_language
 

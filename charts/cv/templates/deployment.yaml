@@ -57,6 +57,8 @@ spec:
               value: ":9090"
             - name: CVD_DATA_DIR
               value: "/data"
+            - name: CVD_PDF_DIR
+              value: "/pdf"
             - name: CVD_LOG_LEVEL
               value: {{ .Values.logLevel | quote }}
             {{- with .Values.extraEnv }}

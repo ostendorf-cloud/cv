@@ -22,6 +22,8 @@ type Config struct {
 	MetricsAddr string
 	// DataDir is the directory that holds cv.de.yaml and cv.en.yaml.
 	DataDir string
+	// PDFDir is the directory that holds cv.de.pdf and cv.en.pdf, rendered when the image was built.
+	PDFDir string
 	// LogLevel is the minimum level of the log.
 	LogLevel slog.Level
 }
@@ -37,6 +39,7 @@ func Load(lookup Lookup) (Config, error) {
 		ListenAddr:  r.value("LISTEN_ADDR", ":8080"),
 		MetricsAddr: r.value("METRICS_ADDR", ":9090"),
 		DataDir:     r.value("DATA_DIR", "/data"),
+		PDFDir:      r.value("PDF_DIR", "/pdf"),
 	}
 	r.checkAddr("LISTEN_ADDR", cfg.ListenAddr)
 	r.checkAddr("METRICS_ADDR", cfg.MetricsAddr)

@@ -19,6 +19,8 @@ import (
 const (
 	ResultOK          = "ok"
 	ResultNotModified = "not_modified"
+	// ResultUnavailable is a request for a PDF the service does not hold.
+	ResultUnavailable = "unavailable"
 )
 
 // Metrics holds the registry and the metrics of the process.
@@ -27,6 +29,7 @@ type Metrics struct {
 	requests  *prometheus.CounterVec
 	duration  *prometheus.HistogramVec
 	documents *prometheus.CounterVec
+	pdfs      *prometheus.CounterVec
 }
 
 // New creates the registry with the metrics and the Go and process collectors.
@@ -46,6 +49,10 @@ func New() *Metrics {
 			Name: "cvd_document_requests_total",
 			Help: "Requests for the document by language and result.",
 		}, []string{"lang", "result"}),
+		pdfs: prometheus.NewCounterVec(prometheus.CounterOpts{
+			Name: "cvd_pdf_requests_total",
+			Help: "Requests for the PDF by language and result.",
+		}, []string{"lang", "result"}),
 	}
 	m.registry.MustRegister(
 		collectors.NewGoCollector(),
@@ -53,11 +60,15 @@ func New() *Metrics {
 		m.requests,
 		m.duration,
 		m.documents,
+		m.pdfs,
 	)
 	// Every combination exists from the start, so a rate has a first sample.
 	for _, lang := range []string{"de", "en"} {
 		for _, result := range []string{ResultOK, ResultNotModified} {
 			m.documents.WithLabelValues(lang, result)
+		}
+		for _, result := range []string{ResultOK, ResultNotModified, ResultUnavailable} {
+			m.pdfs.WithLabelValues(lang, result)
 		}
 	}
 	return m
@@ -82,4 +93,10 @@ func (m *Metrics) ObserveRequest(method, route string, status int, d time.Durati
 // is ResultOK or ResultNotModified, as the handler checked before.
 func (m *Metrics) ObserveDocument(lang, result string) {
 	m.documents.WithLabelValues(lang, result).Inc()
+}
+
+// ObservePDF counts one request for the PDF of lang. lang is "de" or "en" and result is
+// ResultOK, ResultNotModified or ResultUnavailable, as the handler checked before.
+func (m *Metrics) ObservePDF(lang, result string) {
+	m.pdfs.WithLabelValues(lang, result).Inc()
 }

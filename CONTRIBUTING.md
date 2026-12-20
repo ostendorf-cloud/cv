@@ -21,7 +21,7 @@ task down    # stop
 task dev     # run cvd on the host with reload
 ```
 
-The service has no backing service and no secret. The settings are the environment variables `CVD_LISTEN_ADDR` (default `:8080`), `CVD_METRICS_ADDR` (`:9090`), `CVD_DATA_DIR` (`/data`) and `CVD_LOG_LEVEL` (`info`). `task dev` sets them for the data in `data/`.
+The service has no backing service and no secret. The settings are the environment variables `CVD_LISTEN_ADDR` (default `:8080`), `CVD_METRICS_ADDR` (`:9090`), `CVD_DATA_DIR` (`/data`), `CVD_PDF_DIR` (`/pdf`) and `CVD_LOG_LEVEL` (`info`). `CVD_PDF_DIR` holds `cv.de.pdf` and `cv.en.pdf`, which the image build renders. A missing file is logged as a warning and `GET /v1/cv.pdf` answers 503 with the code `pdf_unavailable` for its language. A file that is not a PDF stops the start. `task dev` sets the variables for the data in `data/` and the PDFs in `rendered/`, which `task render:pdf` writes.
 
 The command `cv` works on the data without a server:
 
@@ -29,6 +29,7 @@ The command `cv` works on the data without a server:
 task build:cv
 bin/cv validate --dir data           # exit 1 and the problems on stderr when the data is invalid
 bin/cv render json --dir data --out rendered
+bin/cv render pdf --dir data --out rendered   # cv.de.pdf and cv.en.pdf, needs typst from mise
 ```
 
 ## The data

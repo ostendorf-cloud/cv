@@ -319,3 +319,80 @@ func (b *syncBuffer) String() string {
 	defer b.mu.Unlock()
 	return b.buf.String()
 }
+
+// writePDFDir writes the files into a new directory and returns it.
+func writePDFDir(t *testing.T, files map[string]string) string {
+	t.Helper()
+	dir := t.TempDir()
+	for name, body := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600); err != nil { //nolint:gosec // A temporary directory.
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+func TestServesThePDFs(t *testing.T) {
+	t.Parallel()
+	dir := writePDFDir(t, map[string]string{"cv.de.pdf": "%PDF-1.7 de", "cv.en.pdf": "%PDF-1.7 en"})
+	p := start(t, "CVD_PDF_DIR="+dir)
+
+	resp := p.get(t, p.api, "/v1/cv.pdf?lang=en")
+	body, _ := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || string(body) != "%PDF-1.7 en" || resp.Header.Get("Content-Type") != "application/pdf" {
+		t.Errorf("GET /v1/cv.pdf?lang=en = %d %q %q", resp.StatusCode, resp.Header.Get("Content-Type"), body)
+	}
+	if lines := logLines(t, p.stdout.String()); hasMessage(lines, "pdf missing, its route answers 503") {
+		t.Errorf("the log warns about a missing PDF although both exist: %s", p.stdout)
+	}
+}
+
+func TestStartsWithoutPDFs(t *testing.T) {
+	t.Parallel()
+	p := start(t, "CVD_PDF_DIR="+t.TempDir())
+
+	resp := p.get(t, p.api, "/v1/cv.pdf")
+	body, _ := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusServiceUnavailable || !bytes.Contains(body, []byte(`"code":"pdf_unavailable"`)) {
+		t.Errorf("GET /v1/cv.pdf = %d %s, want 503 and pdf_unavailable", resp.StatusCode, body)
+	}
+	resp = p.get(t, p.api, "/v1/cv?lang=de")
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("GET /v1/cv = %d, want 200", resp.StatusCode)
+	}
+	resp = p.get(t, p.api, "/readyz")
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("GET /readyz = %d, want 200", resp.StatusCode)
+	}
+	warnings := 0
+	for _, l := range logLines(t, p.stdout.String()) {
+		if l["msg"] == "pdf missing, its route answers 503" && l["level"] == "WARN" {
+			warnings++
+		}
+	}
+	if warnings != 2 {
+		t.Errorf("%d warnings about missing PDFs, want 2\n%s", warnings, p.stdout)
+	}
+}
+
+func TestAFileThatIsNotAPDFStopsTheStart(t *testing.T) {
+	t.Parallel()
+	dir := writePDFDir(t, map[string]string{"cv.de.pdf": "<html>not a pdf</html>"})
+	cmd := exec.CommandContext(context.Background(), binary, "serve")
+	cmd.Env = []string{
+		"CVD_DATA_DIR=" + filepath.Join("..", "..", "data"), "CVD_PDF_DIR=" + dir,
+		"CVD_LISTEN_ADDR=" + freeAddr(t), "CVD_METRICS_ADDR=" + freeAddr(t),
+	}
+	out, err := cmd.CombinedOutput()
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) || exit.ExitCode() != 1 {
+		t.Fatalf("serve with a bad PDF: %v, want exit code 1\n%s", err, out)
+	}
+	if !bytes.Contains(out, []byte("cv.de.pdf is not a PDF")) {
+		t.Errorf("the log does not name the file:\n%s", out)
+	}
+}
