@@ -44,6 +44,32 @@ task down
 
 `task build:cv` builds `bin/cv`. `bin/cv validate --dir data` checks the data without a server.
 
+## 🪪 Profile README
+
+`cv render readme` writes a Markdown block from the English data on stdout, for the README of a GitHub profile. It shows the public profiles and the skills as shields.io badges, then the projects. With `--github-user` it adds GitHub stats images for that account. It has no experience, education, certificates, languages, email, street, references, engagements or tools. A skill without a badge entry gets a gray badge.
+
+```sh
+bin/cv render readme --github-user <user>
+bin/cv render readme --no-stats
+bin/cv render readme --github-user <user> --into README.md
+bin/cv render readme --variant projects
+```
+
+- `--variant` is `skills` (the default) or `projects`. Anything else fails with exit code 2.
+- `skills` needs `--github-user` or `--no-stats`. An empty `--github-user` leaves the stats out too. The name must be a GitHub account name, because it goes into an image URL.
+- `projects` starts with a header: the name, the city, the current role and a link to the `ostendorf-cloud` organization, then the contact badges. `## 🚀 Projects` lists the projects under `### <category>`, in the order the categories first appear. It has no skills and no stats, so it needs neither `--github-user` nor `--no-stats`.
+- The block sits between `<!-- cv:begin -->` and `<!-- cv:end -->`. With `--into` the command writes the given README on stdout with the block between the markers replaced. Every other byte stays. It never writes a file. A README with CRLF line endings gets a CRLF block.
+- A README with a missing marker, a duplicated marker or the end marker first is refused. So is CV text with an HTML comment opener, a project repository that is not `owner/name` and a profile URL that is not a plain https URL.
+
+The workflow `profile-readme` proposes the block to the profile repository as a pull request from the branch `cv/readme-block`. It runs `scripts/update_profile_readme.py`.
+
+- It never pushes to the default branch of the profile repository, never merges and never closes a pull request. A pull request that carries an older block gets a warning in the log and stays open.
+- A block that did not change opens no pull request.
+- A manual run starts as a dry run. It prints the diff and opens nothing. Set the input `dry-run` to `false` to write. A push to `main` that touches the data, `cmd/cv`, `internal/cv` or the script writes.
+- The workflow is skipped until the repository variables `PROFILE_README_OWNER`, `PROFILE_README_REPOSITORY` and `GH_APP_PROFILE_README_APP_ID` exist. CONTRIBUTING.md, "Profile README", lists what the owner sets up.
+- The branch `cv/readme-block` belongs to the workflow. A commit on it by hand is discarded.
+- Closing a pull request does not stop the proposals: the next push that touches the data opens a new one. To stop them, disable the workflow `profile-readme` in the Actions tab or remove the variable `PROFILE_README_REPOSITORY`.
+
 ## 📄 License
 
 The code is under the [Apache License 2.0](LICENSE). The curriculum vitae in `data/` is the data of one person and is proprietary: [data/LICENSE](data/LICENSE) grants no right to reuse it. See also [NOTICE](NOTICE).
