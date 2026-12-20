@@ -20,13 +20,27 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
     -ldflags="-s -w -X main.version=${VERSION} -X main.revision=${REVISION}" \
     -o /out/cvd ./cmd/cvd
 
+# The mise binary, pinned by version and digest. It installs the typst of mise.toml.
+FROM jdxcode/mise:2026.12.14@sha256:68ceb7211167d149314203a33d18f004085412d61b0187b2923b564b43586ea7 AS mise
+
+# The PDFs are rendered here, once, when the image is built. typst stays in this stage. A failed
+# render fails the build.
+FROM build AS pdf
+COPY --from=mise /usr/local/bin/mise /usr/local/bin/mise
+COPY mise.toml ./
+RUN mise trust && mise install typst
+COPY assets ./assets
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 go build -trimpath -o /out/cv ./cmd/cv \
+    && mise exec typst -- /out/cv render pdf --dir data --out /out/pdf --photo assets/portrait.jpg
+
 FROM scratch
 
 ARG VERSION=dev
 ARG REVISION=unknown
 
 LABEL org.opencontainers.image.title="cv api" \
-      org.opencontainers.image.description="The service cvd, which serves the curriculum vitae as JSON" \
+      org.opencontainers.image.description="The service cvd, which serves the curriculum vitae as JSON and PDF" \
       org.opencontainers.image.source="https://github.com/ostendorf-cloud/cv" \
       org.opencontainers.image.licenses="Apache-2.0 AND LicenseRef-Proprietary" \
       org.opencontainers.image.version="${VERSION}" \
@@ -37,6 +51,9 @@ COPY --from=build /usr/share/zoneinfo /usr/share/zoneinfo
 COPY --from=build /out/cvd /cvd
 # The data is part of the image: a new release brings new data. The files are read only.
 COPY --from=build /src/data /data
+# The PDFs of the stage pdf. The image holds no typst.
+COPY --from=pdf /out/pdf /pdf
+ENV CVD_PDF_DIR=/pdf
 
 USER 65532:65532
 EXPOSE 8080 9090
