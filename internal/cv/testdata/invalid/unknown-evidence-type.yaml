@@ -1,0 +1,13 @@
+skill_categories:
+  - id: devops-cloud
+    name: DevOps and Cloud
+skills:
+  - id: kubernetes
+    category: devops-cloud
+    name: Kubernetes
+    level: expert
+    evidence:
+      - type: blog-post
+        ref: no-such-thing
+contact:
+  email: contact@example.com

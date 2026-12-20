@@ -1,0 +1,15 @@
+skill_categories:
+  - id: devops-cloud
+    name: DevOps and Cloud
+skills:
+  - id: kubernetes
+    category: devops-cloud
+    name: Kubernetes
+    level: expert
+tools:
+  - id: editor
+    name: Neovim
+    group: editor-shell
+    description: Editor for code and notes.
+contact:
+  email: contact@example.com
