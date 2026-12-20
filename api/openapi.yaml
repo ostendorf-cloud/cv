@@ -1,0 +1,409 @@
+# SPDX-License-Identifier: LicenseRef-Proprietary
+openapi: 3.0.3
+info:
+  title: cv API
+  version: 1.0.0
+  license:
+    name: Proprietary
+    url: https://github.com/ostendorf-cloud/cv/blob/main/LICENSE
+  description: |
+    The API of `cvd`. It serves the curriculum vitae of Simon Ostendorf as JSON, one
+    document per language. The websites read it from their server, inside the cluster.
+
+    ## Conventions
+
+    - The service serves `/v1/...`. The `servers` entry names the prefix `/api` that the
+      shared origin proxies to it, so the public path is `/api/v1/cv`.
+    - The document is rendered once, when the service starts. It changes with a new
+      release of the service.
+    - An error is `application/problem+json` with a stable `code`.
+    - A client tolerates unknown fields and unknown enum values.
+    - The API needs no sign-in. The data is public.
+servers:
+  - url: /api
+    description: The path prefix of the shared origin.
+tags:
+  - name: cv
+    description: The curriculum vitae.
+
+paths:
+  /v1/cv:
+    get:
+      tags: [cv]
+      operationId: getCv
+      summary: Get the curriculum vitae
+      description: |
+        Returns the document of one language. `lang` is `de` or `en` and defaults to `de`.
+        The answer carries a strong `ETag`. A request with a matching `If-None-Match`
+        is answered with 304 and no body. `lang` may be given once. A second `lang` and
+        a parameter the contract does not name are answered with `invalid_query`.
+      parameters:
+        - name: lang
+          in: query
+          required: false
+          description: The language of the document.
+          schema:
+            type: string
+            enum: [de, en]
+            default: de
+          example: en
+        - name: If-None-Match
+          in: header
+          required: false
+          description: The `ETag` of a copy the client holds.
+          schema: { type: string }
+          example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+      responses:
+        "200":
+          description: The document.
+          headers:
+            ETag:
+              description: A strong entity tag of the document. It differs per language.
+              required: true
+              schema: { type: string }
+              example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Cv" }
+              example:
+                schema_version: 1
+                language: en
+                experience: []
+                education: []
+                certificates: []
+                skills: []
+                projects:
+                  - id: cv
+                    github_repo: ostendorf-cloud/cv
+                    description: The data of this curriculum vitae and the service that serves it.
+                    category: Tools
+                    emoji: 📄
+                references: []
+                languages: []
+                contact: { email: mail@example.test, address: null, profiles: [] }
+                volunteering: []
+                awards: []
+                exam_results: []
+                courses: []
+                publications: []
+                patents: []
+                organisations: []
+                engagements: []
+                skill_categories: []
+                tools: []
+        "304":
+          description: The copy of the client is current. No body.
+          headers:
+            ETag:
+              description: The entity tag of the document.
+              required: true
+              schema: { type: string }
+              example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+        "400":
+          description: The language or the query is not valid.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+              example:
+                type: about:blank
+                title: The language is not valid
+                status: 400
+                code: invalid_language
+                detail: Use de or en.
+        default: { $ref: "#/components/responses/Problem" }
+
+components:
+  responses:
+    Problem:
+      description: An error.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          example:
+            type: about:blank
+            title: The resource does not exist
+            status: 404
+            code: not_found
+
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, example: about:blank }
+        title: { type: string, example: The language is not valid }
+        status: { type: integer, example: 400 }
+        detail: { type: string, example: Use de or en. }
+        code: { $ref: "#/components/schemas/ErrorCode" }
+    ErrorCode:
+      type: string
+      description: Stable and machine readable.
+      enum:
+        - invalid_language
+        - invalid_query
+        - not_found
+        - method_not_allowed
+        - internal
+      example: invalid_language
+
+    Cv:
+      type: object
+      description: |
+        One language of the curriculum vitae. Every list is present, empty when there is
+        no entry. Every optional value is present and `null` when it is not set. A
+        consumer refuses a `schema_version` it does not know. The key order is fixed.
+      required:
+        - schema_version
+        - language
+        - experience
+        - education
+        - certificates
+        - skills
+        - projects
+        - references
+        - languages
+        - contact
+        - volunteering
+        - awards
+        - exam_results
+        - courses
+        - publications
+        - patents
+        - organisations
+        - engagements
+        - skill_categories
+        - tools
+      properties:
+        schema_version: { type: integer, example: 1 }
+        language: { type: string, enum: [de, en] }
+        experience: { type: array, items: { $ref: "#/components/schemas/Experience" } }
+        education: { type: array, items: { $ref: "#/components/schemas/Education" } }
+        certificates: { type: array, items: { $ref: "#/components/schemas/Certificate" } }
+        skills: { type: array, items: { $ref: "#/components/schemas/Skill" } }
+        projects: { type: array, items: { $ref: "#/components/schemas/Project" } }
+        references: { type: array, items: { $ref: "#/components/schemas/Reference" } }
+        languages: { type: array, items: { $ref: "#/components/schemas/Language" } }
+        contact: { $ref: "#/components/schemas/Contact" }
+        volunteering: { type: array, items: { $ref: "#/components/schemas/Volunteering" } }
+        awards: { type: array, items: { $ref: "#/components/schemas/Award" } }
+        exam_results: { type: array, items: { $ref: "#/components/schemas/ExamResult" } }
+        courses: { type: array, items: { $ref: "#/components/schemas/Course" } }
+        publications: { type: array, items: { $ref: "#/components/schemas/Publication" } }
+        patents: { type: array, items: { $ref: "#/components/schemas/Patent" } }
+        organisations: { type: array, items: { $ref: "#/components/schemas/Organisation" } }
+        engagements: { type: array, items: { $ref: "#/components/schemas/Engagement" } }
+        skill_categories: { type: array, items: { $ref: "#/components/schemas/SkillCategory" } }
+        tools: { type: array, items: { $ref: "#/components/schemas/Tool" } }
+
+    Level:
+      type: string
+      description: The four step scale of skills and languages.
+      enum: [familiar, working, proficient, expert]
+      example: proficient
+
+    Experience:
+      type: object
+      required: [id, employer, title, start, end, summary, location, employment_type]
+      properties:
+        id: { type: string, example: example-employer-engineer }
+        employer: { type: string, example: Example Employer }
+        title: { type: string, example: Engineer }
+        start: { type: string, description: "YYYY-MM", example: "2024-01" }
+        end: { type: string, nullable: true, description: "YYYY-MM. Null while the role goes on.", example: "2025-06" }
+        summary: { type: string, nullable: true }
+        location: { type: string, nullable: true, example: Remote }
+        employment_type: { type: string, nullable: true, example: Full-time }
+
+    Education:
+      type: object
+      required: [id, institution, degree, start, end, summary, grade]
+      properties:
+        id: { type: string }
+        institution: { type: string }
+        degree: { type: string }
+        start: { type: string, description: "YYYY-MM" }
+        end: { type: string, nullable: true }
+        summary: { type: string, nullable: true }
+        grade: { type: string, nullable: true }
+
+    Certificate:
+      type: object
+      required: [id, name, issuer, issued, valid_until]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        issuer: { type: string }
+        issued: { type: string, description: "YYYY-MM" }
+        valid_until: { type: string, nullable: true, description: "YYYY-MM. Null when the certificate does not expire." }
+
+    Evidence:
+      type: object
+      required: [type, ref]
+      properties:
+        type: { type: string, enum: [project, experience, certificate] }
+        ref: { type: string, description: "The id of the entry in the section the type names." }
+
+    Skill:
+      type: object
+      required: [id, name, level, evidence, category]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        level: { $ref: "#/components/schemas/Level" }
+        evidence: { type: array, items: { $ref: "#/components/schemas/Evidence" } }
+        category: { type: string, description: The id of a skill category. }
+
+    SkillCategory:
+      type: object
+      description: A group of skills. The list is in display order.
+      required: [id, name, order]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        order: { type: integer, nullable: true }
+
+    Project:
+      type: object
+      required: [id, github_repo, description, category, emoji]
+      properties:
+        id: { type: string }
+        github_repo: { type: string, description: "The repository, spelled owner/name.", example: ostendorf-cloud/cv }
+        description: { type: string }
+        category: { type: string, description: "The heading the project is listed under." }
+        emoji: { type: string, nullable: true }
+
+    Reference:
+      type: object
+      required: [id, name, role]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        role: { type: string }
+
+    Language:
+      type: object
+      required: [id, name, level]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        level: { $ref: "#/components/schemas/Level" }
+
+    Address:
+      type: object
+      required: [street, city]
+      properties:
+        street: { type: string, nullable: true }
+        city: { type: string, nullable: true }
+
+    Profile:
+      type: object
+      required: [id, platform, url]
+      properties:
+        id: { type: string }
+        platform: { type: string }
+        url: { type: string }
+
+    Contact:
+      type: object
+      required: [email, address, profiles]
+      properties:
+        email: { type: string }
+        address: { allOf: [{ $ref: "#/components/schemas/Address" }], nullable: true }
+        profiles: { type: array, items: { $ref: "#/components/schemas/Profile" } }
+
+    Volunteering:
+      type: object
+      required: [id, organisation, role, cause, start, end, summary]
+      properties:
+        id: { type: string }
+        organisation: { type: string }
+        role: { type: string }
+        cause: { type: string, nullable: true }
+        start: { type: string, description: "YYYY-MM" }
+        end: { type: string, nullable: true }
+        summary: { type: string, nullable: true }
+
+    Award:
+      type: object
+      required: [id, title, issuer, date, summary]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        issuer: { type: string }
+        date: { type: string, description: "YYYY-MM" }
+        summary: { type: string, nullable: true }
+
+    ExamResult:
+      type: object
+      required: [id, name, score, date, summary]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        score: { type: string, description: "Free text, because grading schemes differ." }
+        date: { type: string, description: "YYYY-MM" }
+        summary: { type: string, nullable: true }
+
+    Course:
+      type: object
+      required: [id, name, provider, date]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        provider: { type: string, nullable: true }
+        date: { type: string, nullable: true, description: "YYYY-MM" }
+
+    Publication:
+      type: object
+      required: [id, title, publisher, date, url, summary]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        publisher: { type: string, nullable: true }
+        date: { type: string, description: "YYYY-MM" }
+        url: { type: string, nullable: true }
+        summary: { type: string, nullable: true }
+
+    Patent:
+      type: object
+      required: [id, title, number, date, url, summary]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        number: { type: string, nullable: true }
+        date: { type: string, description: "YYYY-MM" }
+        url: { type: string, nullable: true }
+        summary: { type: string, nullable: true }
+
+    Organisation:
+      type: object
+      required: [id, name, role, start, end]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        role: { type: string, nullable: true }
+        start: { type: string, description: "YYYY-MM" }
+        end: { type: string, nullable: true }
+
+    Engagement:
+      type: object
+      description: A client or internal project of a position, described without a repository and without a customer name.
+      required: [id, experience, title, industry, start, end, summary]
+      properties:
+        id: { type: string }
+        experience: { type: string, description: The id of the experience entry it belongs to. }
+        title: { type: string }
+        industry: { type: string, nullable: true }
+        start: { type: string, nullable: true, description: "YYYY-MM or YYYY" }
+        end: { type: string, nullable: true, description: "YYYY-MM or YYYY" }
+        summary: { type: string }
+
+    Tool:
+      type: object
+      required: [id, name, group, description]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        group:
+          type: string
+          enum: [workstation, editor-shell, command-line, homelab-hardware, homelab-platform]
+        description: { type: string }
