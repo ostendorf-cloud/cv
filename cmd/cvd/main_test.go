@@ -1,0 +1,321 @@
+// SPDX-License-Identifier: LicenseRef-Proprietary
+
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// waitLimit bounds every wait of a test.
+const waitLimit = 30 * time.Second
+
+var binary string
+
+func TestMain(m *testing.M) {
+	os.Exit(buildAndRun(m))
+}
+
+// buildAndRun builds the program once, so the tests start the real process.
+func buildAndRun(m *testing.M) int {
+	dir, err := os.MkdirTemp("", "cvd-test")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	defer func() { _ = os.RemoveAll(dir) }()
+	binary = filepath.Join(dir, "cvd")
+	out, err := exec.CommandContext(context.Background(), "go", "build", "-o", binary, ".").CombinedOutput() //nolint:gosec // A fixed command of the test.
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "go build: %v\n%s", err, out)
+		return 1
+	}
+	return m.Run()
+}
+
+func freeAddr(t *testing.T) string {
+	t.Helper()
+	var lc net.ListenConfig
+	ln, err := lc.Listen(context.Background(), "tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = ln.Close() }()
+	return ln.Addr().String()
+}
+
+// process is a running cvd.
+type process struct {
+	cmd    *exec.Cmd
+	stdout *syncBuffer
+	done   chan error
+	api    string
+	ops    string
+}
+
+func start(t *testing.T, env ...string) *process {
+	t.Helper()
+	p := &process{stdout: &syncBuffer{}, done: make(chan error, 1), api: freeAddr(t), ops: freeAddr(t)}
+	p.cmd = exec.CommandContext(context.Background(), binary, "serve")
+	p.cmd.Env = append(
+		[]string{"CVD_DATA_DIR=" + filepath.Join("..", "..", "data"), "CVD_LISTEN_ADDR=" + p.api, "CVD_METRICS_ADDR=" + p.ops},
+		env...,
+	)
+	p.cmd.Stdout = p.stdout
+	p.cmd.Stderr = p.stdout
+	if err := p.cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	go func() { p.done <- p.cmd.Wait() }()
+	t.Cleanup(func() {
+		_ = p.cmd.Process.Kill()
+	})
+	return p
+}
+
+// get calls the address until it answers, within the limit.
+func (p *process) get(t *testing.T, addr, path string) *http.Response {
+	t.Helper()
+	deadline := time.Now().Add(waitLimit)
+	for {
+		req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, "http://"+addr+path, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err == nil {
+			return resp
+		}
+		select {
+		case err := <-p.done:
+			t.Fatalf("the process ended before it answered: %v\n%s", err, p.stdout)
+		default:
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("no answer from %s%s: %v\n%s", addr, path, err, p.stdout)
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
+func (p *process) wait(t *testing.T) error {
+	t.Helper()
+	select {
+	case err := <-p.done:
+		return err
+	case <-time.After(waitLimit):
+		t.Fatalf("the process did not end\n%s", p.stdout)
+		return nil
+	}
+}
+
+func TestStartServeAndShutDown(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("SIGTERM is not sent on Windows")
+	}
+	t.Parallel()
+	p := start(t)
+
+	for _, path := range []string{"/healthz", "/readyz"} {
+		for _, addr := range []string{p.api, p.ops} {
+			resp := p.get(t, addr, path)
+			_ = resp.Body.Close()
+			if resp.StatusCode != http.StatusOK {
+				t.Errorf("%s%s = %d", addr, path, resp.StatusCode)
+			}
+		}
+	}
+
+	resp := p.get(t, p.api, "/v1/cv?lang=en")
+	body, err := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode != http.StatusOK || !bytes.Contains(body, []byte(`"language": "en"`)) {
+		t.Errorf("GET /v1/cv?lang=en = %d %.100s", resp.StatusCode, body)
+	}
+
+	resp = p.get(t, p.ops, "/metrics")
+	body, _ = io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if !bytes.Contains(body, []byte(`cvd_document_requests_total{lang="en",result="ok"} 1`)) {
+		t.Errorf("the metrics do not count the request:\n%s", body)
+	}
+
+	if err := p.cmd.Process.Signal(syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.wait(t); err != nil {
+		t.Fatalf("exit after SIGTERM: %v\n%s", err, p.stdout)
+	}
+	if code := p.cmd.ProcessState.ExitCode(); code != 0 {
+		t.Errorf("exit code = %d, want 0", code)
+	}
+
+	lines := logLines(t, p.stdout.String())
+	if !hasMessage(lines, "starting") || !hasMessage(lines, "shutting down") {
+		t.Errorf("the log lacks the start or the shutdown: %s", p.stdout)
+	}
+	for _, l := range lines {
+		if l["msg"] == "request" && l["request_id"] == nil {
+			t.Errorf("a request line without a request ID: %v", l)
+		}
+	}
+}
+
+func TestHealthcheck(t *testing.T) {
+	t.Parallel()
+	p := start(t)
+	resp := p.get(t, p.api, "/healthz")
+	_ = resp.Body.Close()
+
+	cmd := exec.CommandContext(context.Background(), binary, "healthcheck")
+	cmd.Env = []string{"CVD_LISTEN_ADDR=" + p.api}
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Errorf("healthcheck against a running server: %v\n%s", err, out)
+	}
+
+	cmd = exec.CommandContext(context.Background(), binary, "healthcheck")
+	cmd.Env = []string{"CVD_LISTEN_ADDR=" + freeAddr(t)}
+	err := cmd.Run()
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) || exit.ExitCode() != 1 {
+		t.Errorf("healthcheck against nothing: %v, want exit code 1", err)
+	}
+}
+
+func TestInvalidDataStopsTheStart(t *testing.T) {
+	t.Parallel()
+
+	const canary = "CANARY-AMPERSAND-TEXT"
+	dir := t.TempDir()
+	for _, name := range []string{"cv.de.yaml", "cv.en.yaml"} {
+		data, err := os.ReadFile(filepath.Join("..", "..", "data", name)) //nolint:gosec // A file of the test.
+		if err != nil {
+			t.Fatal(err)
+		}
+		data = bytes.Replace(data, []byte("level: "), []byte("level: "+canary+"\n    note: "), 1)
+		if err := os.WriteFile(filepath.Join(dir, name), data, 0o600); err != nil { //nolint:gosec // A temporary directory.
+			t.Fatal(err)
+		}
+	}
+	cmd := exec.CommandContext(context.Background(), binary, "serve")
+	cmd.Env = []string{"CVD_DATA_DIR=" + dir, "CVD_LISTEN_ADDR=" + freeAddr(t), "CVD_METRICS_ADDR=" + freeAddr(t)}
+	out, err := cmd.CombinedOutput()
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) || exit.ExitCode() != 1 {
+		t.Fatalf("serve with invalid data: %v, want exit code 1\n%s", err, out)
+	}
+	if bytes.Contains(out, []byte(canary)) {
+		t.Errorf("the log quotes the data:\n%s", out)
+	}
+	if !bytes.Contains(out, []byte("invalid data")) || !bytes.Contains(out, []byte("(id=")) {
+		t.Errorf("the log names no position and id:\n%s", out)
+	}
+}
+
+func TestMissingDataStopsTheStart(t *testing.T) {
+	t.Parallel()
+	cmd := exec.CommandContext(context.Background(), binary, "serve")
+	cmd.Env = []string{"CVD_DATA_DIR=" + t.TempDir()}
+	err := cmd.Run()
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) || exit.ExitCode() != 1 {
+		t.Errorf("serve without data: %v, want exit code 1", err)
+	}
+}
+
+func TestInvalidConfigStopsTheStart(t *testing.T) {
+	t.Parallel()
+	cmd := exec.CommandContext(context.Background(), binary, "serve")
+	cmd.Env = []string{"CVD_LISTEN_ADDR=nope", "CVD_LOG_LEVEL=loud"}
+	out, err := cmd.CombinedOutput()
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) || exit.ExitCode() != 1 {
+		t.Fatalf("serve with a bad config: %v\n%s", err, out)
+	}
+	for _, name := range []string{"CVD_LISTEN_ADDR", "CVD_LOG_LEVEL"} {
+		if !bytes.Contains(out, []byte(name)) {
+			t.Errorf("the log does not name %s:\n%s", name, out)
+		}
+	}
+}
+
+func TestVersionAndUsage(t *testing.T) {
+	t.Parallel()
+
+	for _, arg := range []string{"version", "--version"} {
+		out, err := exec.CommandContext(context.Background(), binary, arg).Output() //nolint:gosec // The binary the test built.
+		if err != nil {
+			t.Fatalf("%s: %v", arg, err)
+		}
+		if got, want := string(out), "cvd dev (unknown)\n"; got != want {
+			t.Errorf("%s printed %q, want %q", arg, got, want)
+		}
+	}
+	for _, args := range [][]string{nil, {"bogus"}, {"serve", "extra"}} {
+		err := exec.CommandContext(context.Background(), binary, args...).Run() //nolint:gosec // The binary the test built.
+		var exit *exec.ExitError
+		if !errors.As(err, &exit) || exit.ExitCode() != 2 {
+			t.Errorf("cvd %v: %v, want exit code 2", args, err)
+		}
+	}
+}
+
+func logLines(t *testing.T, text string) []map[string]any {
+	t.Helper()
+	var out []map[string]any
+	sc := bufio.NewScanner(strings.NewReader(text))
+	for sc.Scan() {
+		var m map[string]any
+		if err := json.Unmarshal(sc.Bytes(), &m); err != nil {
+			t.Fatalf("log line is not JSON: %q", sc.Text())
+		}
+		out = append(out, m)
+	}
+	return out
+}
+
+func hasMessage(lines []map[string]any, msg string) bool {
+	for _, l := range lines {
+		if l["msg"] == msg {
+			return true
+		}
+	}
+	return false
+}
+
+// syncBuffer is a buffer that the process and the test may use at the same time.
+type syncBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *syncBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *syncBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
