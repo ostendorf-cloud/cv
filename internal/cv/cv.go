@@ -199,12 +199,53 @@ func (e SkillEntry) identity() string { return e.ID }
 //
 // Category is the heading the project is listed under, free text in English
 // and the same in both files. Emoji is placed before the name and holds no ASCII character.
+//
+// Name, Summary, Links and State are optional. Name, Links and State are the
+// same in both files. Summary is prose in the file's language, so a project
+// that has it in one file has it in the other.
 type ProjectEntry struct {
-	ID          string `yaml:"id"`
-	GithubRepo  string `yaml:"github_repo"`
-	Description string `yaml:"description"`
-	Category    string `yaml:"category"`
-	Emoji       string `yaml:"emoji,omitempty"`
+	ID          string        `yaml:"id"`
+	GithubRepo  string        `yaml:"github_repo"`
+	Description string        `yaml:"description"`
+	Category    string        `yaml:"category"`
+	Emoji       string        `yaml:"emoji,omitempty"`
+	Name        string        `yaml:"name,omitempty"`
+	Summary     string        `yaml:"summary,omitempty"`
+	Links       []ProjectLink `yaml:"links,omitempty"`
+	State       ProjectState  `yaml:"state,omitempty"`
+}
+
+// ProjectState is how far a project is.
+type ProjectState string
+
+// The three states of a project.
+const (
+	StateActive     ProjectState = "active"
+	StateMaintained ProjectState = "maintained"
+	StateArchived   ProjectState = "archived"
+)
+
+// projectStates is every value ProjectState accepts.
+var projectStates = []ProjectState{StateActive, StateMaintained, StateArchived}
+
+// LinkType is what a project link points at.
+type LinkType string
+
+// The three link types of a project.
+const (
+	LinkTypeRepository LinkType = "repository"
+	LinkTypeDemo       LinkType = "demo"
+	LinkTypeDocs       LinkType = "docs"
+)
+
+// linkTypes is every value LinkType accepts.
+var linkTypes = []LinkType{LinkTypeRepository, LinkTypeDemo, LinkTypeDocs}
+
+// ProjectLink is one typed link of a project. Required: Type, URL. The URL is
+// absolute and uses https.
+type ProjectLink struct {
+	Type LinkType `yaml:"type"`
+	URL  string   `yaml:"url"`
 }
 
 func (e ProjectEntry) identity() string { return e.ID }

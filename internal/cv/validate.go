@@ -5,6 +5,7 @@ package cv
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"regexp"
 	"slices"
 	"strings"
@@ -100,6 +101,7 @@ func Validate(doc Document, source string) error {
 		}
 		v.required(ref, "description", e.Description)
 		v.required(ref, "category", e.Category)
+		v.project(ref, e)
 		// Only ASCII is refused: letters, digits, spaces and punctuation. Whether
 		// the rest is one emoji or several is not checked, the standard library
 		// has no grapheme segmentation.
@@ -151,6 +153,27 @@ func Validate(doc Document, source string) error {
 
 // required fails ref when value is empty or only whitespace: the JSON
 // renderer trims every text field, so a blank value would render as "".
+// project checks the optional fields of a project when they are set.
+func (v *validator) project(ref string, e ProjectEntry) {
+	if e.Name != "" {
+		v.required(ref, "name", e.Name)
+	}
+	if e.Summary != "" {
+		v.required(ref, "summary", e.Summary)
+	}
+	if e.State != "" && !slices.Contains(projectStates, e.State) {
+		v.fail(ref, "state: %q is not one of active, maintained, archived", e.State)
+	}
+	for i, l := range e.Links {
+		if !slices.Contains(linkTypes, l.Type) {
+			v.fail(ref, "links[%d].type: %q is not one of repository, demo, docs", i, l.Type)
+		}
+		if u, err := url.Parse(l.URL); err != nil || u.Scheme != "https" || u.Host == "" {
+			v.fail(ref, "links[%d].url: %q is not an absolute https URL", i, l.URL)
+		}
+	}
+}
+
 func (v *validator) required(ref, field, value string) {
 	if strings.TrimSpace(value) == "" {
 		v.fail(ref, "%s: is required", field)
