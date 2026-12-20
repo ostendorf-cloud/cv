@@ -1,0 +1,75 @@
+# Contributing
+
+The code is proprietary: see [LICENSE](LICENSE). This page is for the owner and for agents that work on the repository.
+
+## Set up
+
+```sh
+mise install
+git config core.hooksPath hooks/git
+```
+
+The commit hook needs `python3` on the path.
+
+## Run it locally
+
+You need a container engine for `task up`. Set `COMPOSE="docker compose"` when you use Docker. The default is Podman.
+
+```sh
+task up      # build the image and run cvd on http://127.0.0.1:8080
+task down    # stop
+task dev     # run cvd on the host with reload
+```
+
+The service has no backing service and no secret. The settings are the environment variables `CVD_LISTEN_ADDR` (default `:8080`), `CVD_METRICS_ADDR` (`:9090`), `CVD_DATA_DIR` (`/data`) and `CVD_LOG_LEVEL` (`info`). `task dev` sets them for the data in `data/`.
+
+The command `cv` works on the data without a server:
+
+```sh
+task build:cv
+bin/cv validate --dir data           # exit 1 and the problems on stderr when the data is invalid
+bin/cv render json --dir data --out rendered
+```
+
+## The data
+
+`data/cv.de.yaml` and `data/cv.en.yaml` are the content, one file per language. `cv validate` checks each file and the pair: the same sections, the same projects, the same dates. Change both files in one commit. The schema and its rules are in `internal/cv`.
+
+## The API
+
+`api/openapi.yaml` is the source. Change it first, then run `task generate`, which writes `internal/api/gen`. A hand edit of the generated file fails `check:generate`.
+
+## Checks
+
+```sh
+task check
+```
+
+Each check is its own task named `check:<name>`. CI runs one job per check, named like the check. Each job is a required status of `main`.
+
+`check:gitignore` fails when the `.gitignore` differs from the stacks in its managed region. `task gitignore:sync` renders the region again after a tool update. Add own lines below the region, with a comment that says why.
+
+`check:image-run` and `check:chart-install` need a container engine. The second starts k3s in a privileged container, so it runs where that is allowed.
+
+## Commits and pull requests
+
+- Conventional Commit: `type(scope): subject`, at most 72 characters.
+- Every commit is signed and has a `Signed-off-by` line: `git commit -s`.
+- Three checks guard this: `commit-subjects` (the subject form), `commit-signoff` (the `Signed-off-by` line) and `commit-signatures` (GitHub reports every commit as verified).
+- One feature per pull request, with its tests and its documentation.
+- Pull requests are squash merged.
+
+## Releases
+
+Releases are cut with `release-me`. It keeps one release pull request open with the next version and the changelog. Merging that pull request tags the commit and creates the release as a draft. The workflow `release` then publishes, for that tag:
+
+- the image `ghcr.io/<owner>/cv-api` for `linux/amd64` and `linux/arm64`, signed with keyless `cosign`, with an SBOM per platform in the image index. `latest` moves only on a stable release.
+- the chart as `oci://ghcr.io/<owner>/charts/cv`, signed. The version of the chart and of its `appVersion` is the release version, and the release pull request sets both.
+
+A release has no binaries. The image holds the data of the version, so a change of the data is a release.
+
+The image and the chart can be pulled before the release is public: they are signed and a published version is never overwritten. When a later job fails, run the workflow by hand with the tag, and it completes what is missing. When both are there, the workflow makes the release public. `task release:next` shows the next version. Releases start once the variable `GH_APP_RELEASE_CLIENT_ID` and the secret `GH_APP_RELEASE_PRIVATE_KEY` of a GitHub App with write access to contents, pull requests and issues exist. Until then the release job is skipped.
+
+After the first release the owner makes the packages `cv-api` and `charts/cv` public in the package settings, because the chart pulls without a pull secret.
+
+To repeat a failed publish for an existing tag, run the workflow by hand on `main` with the tag. The tag must be on `main` and have a release. The repeat completes what is missing, signs an image or chart that has no signature and never overwrites a published version. `--publish` steps refuse to run outside this workflow.
