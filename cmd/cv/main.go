@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Command cv checks the data of Simon Ostendorf's curriculum vitae and renders it:
-// `validate`, `render json`, `render pdf` and `version`.
+// `validate`, `render json`, `render pdf`, `render readme` and `version`.
 package main
 
 import (
@@ -90,7 +90,7 @@ func command(stdout io.Writer) *cobra.Command {
 	}
 	renderJSON.Flags().StringVar(&renderDir, "dir", "data", "directory that holds cv.de.yaml and cv.en.yaml")
 	renderJSON.Flags().StringVar(&out, "out", "rendered", "directory the JSON documents are written to")
-	render.AddCommand(renderJSON)
+	render.AddCommand(renderJSON, readmeCommand(stdout))
 
 	var pdfDir, pdfOut, typst, photo string
 	var typstTimeout time.Duration
