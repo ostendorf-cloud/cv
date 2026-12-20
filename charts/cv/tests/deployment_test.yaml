@@ -74,6 +74,7 @@ tests:
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_LISTEN_ADDR, value: ":8080" } }
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_METRICS_ADDR, value: ":9090" } }
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_DATA_DIR, value: "/data" } }
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_PDF_DIR, value: "/pdf" } }
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_LOG_LEVEL, value: debug } }
 
   - it: turns GitHub on, refreshes every hour and mounts no token by default

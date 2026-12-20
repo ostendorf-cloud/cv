@@ -44,7 +44,7 @@ func TestUsageErrors(t *testing.T) {
 		{name: "an unknown command", args: []string{"bogus"}},
 		{name: "an unknown flag", args: []string{"validate", "--bogus"}},
 		{name: "an extra argument", args: []string{"validate", "extra"}},
-		{name: "an unknown artifact", args: []string{"render", "pdf"}},
+		{name: "an unknown artifact", args: []string{"render", "bogus"}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

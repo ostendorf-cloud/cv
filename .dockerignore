@@ -4,4 +4,6 @@
 !cmd
 !internal
 !data
+!assets
+!mise.toml
 **/.env*

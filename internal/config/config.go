@@ -32,6 +32,8 @@ type Config struct {
 	MetricsAddr string
 	// DataDir is the directory that holds cv.de.yaml and cv.en.yaml.
 	DataDir string
+	// PDFDir is the directory that holds cv.de.pdf and cv.en.pdf, rendered when the image was built.
+	PDFDir string
 	// LogLevel is the minimum level of the log.
 	LogLevel slog.Level
 	// GitHubEnabled turns the enrichment of the projects with GitHub data on or off.
@@ -54,6 +56,7 @@ func Load(lookup Lookup) (Config, error) {
 		ListenAddr:  r.value("LISTEN_ADDR", ":8080"),
 		MetricsAddr: r.value("METRICS_ADDR", ":9090"),
 		DataDir:     r.value("DATA_DIR", "/data"),
+		PDFDir:      r.value("PDF_DIR", "/pdf"),
 
 		GitHubEnabled:         r.boolean("GITHUB_ENABLED", true),
 		GitHubRefreshInterval: r.interval("GITHUB_REFRESH_INTERVAL", time.Hour, MinGitHubRefreshInterval, MaxGitHubRefreshInterval),

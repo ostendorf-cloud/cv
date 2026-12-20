@@ -8,6 +8,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -209,5 +210,121 @@ func TestProblems(t *testing.T) {
 				t.Errorf("problems mismatch (-want +got):\n%s", diff)
 			}
 		})
+	}
+}
+
+func writePDFs(t *testing.T, dir string, files map[string]string) {
+	t.Helper()
+	for name, body := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600); err != nil { //nolint:gosec // A temporary directory.
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestLoadPDFs(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name        string
+		files       map[string]string
+		wantMissing []string
+		wantLangs   []string
+		wantErr     string
+	}{
+		{
+			name:      "both files",
+			files:     map[string]string{"cv.de.pdf": "%PDF-1.7 de", "cv.en.pdf": "%PDF-1.7 en"},
+			wantLangs: []string{"de", "en"},
+		},
+		{
+			name:        "one file is missing",
+			files:       map[string]string{"cv.en.pdf": "%PDF-1.7 en"},
+			wantMissing: []string{"cv.de.pdf"},
+			wantLangs:   []string{"en"},
+		},
+		{name: "no file", wantMissing: []string{"cv.de.pdf", "cv.en.pdf"}},
+		{
+			name:    "a file that is not a PDF",
+			files:   map[string]string{"cv.de.pdf": "<html>", "cv.en.pdf": "%PDF-1.7 en"},
+			wantErr: "cv.de.pdf is not a PDF",
+		},
+		{name: "an empty file", files: map[string]string{"cv.en.pdf": ""}, wantErr: "cv.en.pdf is not a PDF"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			store, err := document.Load(dataDir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			dir := t.TempDir()
+			writePDFs(t, dir, tc.files)
+			missing, err := store.LoadPDFs(dir)
+			if tc.wantErr != "" {
+				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+					t.Fatalf("LoadPDFs() error = %v, want %q", err, tc.wantErr)
+				}
+				if _, ok := store.GetPDF("en"); ok {
+					t.Error("a PDF is kept after an error")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if diff := cmp.Diff(tc.wantMissing, missing); diff != "" {
+				t.Errorf("missing mismatch (-want +got):\n%s", diff)
+			}
+			for _, lang := range cv.Languages {
+				doc, ok := store.GetPDF(lang)
+				want := slices.Contains(tc.wantLangs, lang)
+				if ok != want {
+					t.Fatalf("GetPDF(%s) = %v, want %v", lang, ok, want)
+				}
+				if !ok {
+					continue
+				}
+				if string(doc.Body) != tc.files[cv.PDFFileName(lang)] {
+					t.Errorf("the body of %s is not the file", lang)
+				}
+				if !strings.HasPrefix(doc.ETag, `"`) || !strings.HasSuffix(doc.ETag, `"`) || strings.HasPrefix(doc.ETag, "W/") {
+					t.Errorf("ETag = %s, want a strong entity tag", doc.ETag)
+				}
+			}
+		})
+	}
+}
+
+func TestLoadPDFsMissingDirectory(t *testing.T) {
+	t.Parallel()
+
+	store, err := document.Load(dataDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	missing, err := store.LoadPDFs(filepath.Join(t.TempDir(), "missing"))
+	if err != nil || len(missing) != 2 {
+		t.Errorf("LoadPDFs() = %v, %v, want both files missing and no error", missing, err)
+	}
+}
+
+func TestLoadPDFsEntityTags(t *testing.T) {
+	t.Parallel()
+
+	store, err := document.Load(dataDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	writePDFs(t, dir, map[string]string{"cv.de.pdf": "%PDF-1.7 de", "cv.en.pdf": "%PDF-1.7 en"})
+	if _, err := store.LoadPDFs(dir); err != nil {
+		t.Fatal(err)
+	}
+	de, _ := store.GetPDF("de")
+	en, _ := store.GetPDF("en")
+	json, _ := store.Get("de")
+	if de.ETag == en.ETag || de.ETag == json.ETag {
+		t.Error("the entity tags of different bodies are equal")
 	}
 }

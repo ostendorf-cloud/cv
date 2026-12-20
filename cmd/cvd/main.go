@@ -101,6 +101,13 @@ func serve(ctx context.Context, logger *slog.Logger, cfg config.Config) error {
 		return document.Invalid(err)
 	}
 	logger.InfoContext(ctx, "documents rendered", "data_dir", cfg.DataDir)
+	missing, err := store.LoadPDFs(cfg.PDFDir)
+	if err != nil {
+		return err
+	}
+	for _, name := range missing {
+		logger.WarnContext(ctx, "pdf missing, its route answers 503", "file", name, "pdf_dir", cfg.PDFDir)
+	}
 
 	// The token is read before anything listens, so a file that cannot be read stops the start.
 	token := ""

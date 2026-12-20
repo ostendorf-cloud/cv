@@ -24,7 +24,7 @@ func TestLoad(t *testing.T) {
 	t.Parallel()
 
 	defaults := config.Config{
-		ListenAddr: ":8080", MetricsAddr: ":9090", DataDir: "/data", LogLevel: slog.LevelInfo,
+		ListenAddr: ":8080", MetricsAddr: ":9090", DataDir: "/data", PDFDir: "/pdf", LogLevel: slog.LevelInfo,
 		GitHubEnabled: true, GitHubRefreshInterval: time.Hour,
 	}
 
@@ -44,6 +44,7 @@ func TestLoad(t *testing.T) {
 				"CVD_LISTEN_ADDR":  "127.0.0.1:8081",
 				"CVD_METRICS_ADDR": "127.0.0.1:9091",
 				"CVD_DATA_DIR":     "data",
+				"CVD_PDF_DIR":      "pdf",
 				"CVD_LOG_LEVEL":    "debug",
 
 				"CVD_GITHUB_ENABLED":          "false",
@@ -51,7 +52,7 @@ func TestLoad(t *testing.T) {
 				"CVD_GITHUB_TOKEN_FILE":       "/var/run/secrets/cv/github/token",
 			},
 			want: config.Config{ //nolint:gosec // A path of a file, not a credential.
-				ListenAddr: "127.0.0.1:8081", MetricsAddr: "127.0.0.1:9091", DataDir: "data", LogLevel: slog.LevelDebug,
+				ListenAddr: "127.0.0.1:8081", MetricsAddr: "127.0.0.1:9091", DataDir: "data", PDFDir: "pdf", LogLevel: slog.LevelDebug,
 				GitHubEnabled: false, GitHubRefreshInterval: 90 * time.Minute, GitHubTokenFile: "/var/run/secrets/cv/github/token",
 			},
 		},

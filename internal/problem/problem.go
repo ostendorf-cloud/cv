@@ -17,6 +17,7 @@ var StatusByCode = map[gen.ErrorCode]int{
 	gen.InvalidQuery:     http.StatusBadRequest,
 	gen.NotFound:         http.StatusNotFound,
 	gen.MethodNotAllowed: http.StatusMethodNotAllowed,
+	gen.PdfUnavailable:   http.StatusServiceUnavailable,
 	gen.Internal:         http.StatusInternalServerError,
 }
 
@@ -62,5 +63,6 @@ var (
 	ErrNotFound         = &Error{Code: gen.NotFound, Title: "The resource does not exist"}
 	ErrMethodNotAllowed = &Error{Code: gen.MethodNotAllowed, Title: "The method is not allowed for this resource"}
 	ErrServiceNotReady  = &Error{Code: gen.Internal, Status: http.StatusServiceUnavailable, Title: "The service is not ready"}
+	ErrPDFUnavailable   = &Error{Code: gen.PdfUnavailable, Title: "The PDF is not available", Detail: "The service holds no PDF of this language."}
 	ErrInternal         = &Error{Code: gen.Internal, Title: "The server failed to handle the request"}
 )

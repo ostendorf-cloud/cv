@@ -18,6 +18,8 @@ GET http://<release>-cv-api.<namespace>.svc:8080/v1/cv?lang=en
 
 `lang` is `de` or `en`, and `de` is the default. The answer carries an `ETag`, and a request with a matching `If-None-Match` is answered with 304.
 
+The PDF of the same data is at `/v1/cv.pdf?lang=en`, with the same rules for `lang` and `ETag`. The image holds the PDFs and the chart sets `CVD_PDF_DIR=/pdf`. Without a PDF of a language the route answers 503 with the code `pdf_unavailable`.
+
 ## Hosts and paths
 
 With `ingressHost` set, `ingressEnabled` creates an Ingress and `httpRouteEnabled` creates a Gateway API HTTPRoute. The service answers only `/v1`. With `ingressPath: /api` the public path is `/api/v1/cv`, and the route removes its prefix:

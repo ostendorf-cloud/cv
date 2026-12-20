@@ -5,10 +5,12 @@
 package document
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -32,6 +34,9 @@ type Store struct {
 	docs atomic.Pointer[map[string]Document]
 	// render renders one language. It is cv.RenderJSONEnriched, and a test replaces it.
 	render func(doc cv.Document, lang string, enr cv.Enrichment) ([]byte, error)
+	// pdfs holds the PDFs that LoadPDFs found. A language without one is missing. LoadPDFs runs
+	// before the store is shared, and nothing writes the map afterwards.
+	pdfs map[string]Document
 }
 
 // Load reads and validates the two data files in dir and renders both languages without GitHub
@@ -48,6 +53,45 @@ func Load(dir string) (*Store, error) {
 	return store, nil
 }
 
+func newETag(body []byte) string {
+	sum := sha256.Sum256(body)
+	return `"` + hex.EncodeToString(sum[:16]) + `"`
+}
+
+// pdfMagic starts every PDF file.
+var pdfMagic = []byte("%PDF-")
+
+// LoadPDFs reads cv.de.pdf and cv.en.pdf, which `cv render pdf` wrote, from dir. It must run
+// before the store is shared. A missing file is no error: its language answers 503 on the PDF
+// route, and the result names it so the caller can log it. A file that cannot be read, or that
+// is not a PDF, is an error and no PDF is kept.
+func (s *Store) LoadPDFs(dir string) (missing []string, err error) {
+	pdfs := make(map[string]Document, len(cv.Languages))
+	for _, lang := range cv.Languages {
+		name := cv.PDFFileName(lang)
+		body, err := os.ReadFile(filepath.Join(dir, name)) //nolint:gosec // The directory is a setting of the operator.
+		if errors.Is(err, os.ErrNotExist) {
+			missing = append(missing, name)
+			continue
+		}
+		if err != nil {
+			return nil, fmt.Errorf("document: read %s: %w", name, err)
+		}
+		if !bytes.HasPrefix(body, pdfMagic) {
+			return nil, fmt.Errorf("document: %s is not a PDF", name)
+		}
+		pdfs[lang] = Document{Body: body, ETag: newETag(body)}
+	}
+	s.pdfs = pdfs
+	return missing, nil
+}
+
+// GetPDF returns the PDF of lang and whether the store holds one.
+func (s *Store) GetPDF(lang string) (Document, bool) {
+	d, ok := s.pdfs[lang]
+	return d, ok
+}
+
 // Enrich renders both languages with the GitHub data in enr, which may be nil, and swaps the
 // documents in. It swaps only when both languages rendered. When rendering fails it returns the
 // error and the previous documents stay. The entity tag is the hash of the body, so it stays
@@ -59,8 +103,7 @@ func (s *Store) Enrich(enr cv.Enrichment) error {
 		if err != nil {
 			return err
 		}
-		sum := sha256.Sum256(body)
-		docs[lang] = Document{Body: body, ETag: `"` + hex.EncodeToString(sum[:16]) + `"`}
+		docs[lang] = Document{Body: body, ETag: newETag(body)}
 	}
 	s.docs.Store(&docs)
 	return nil

@@ -245,6 +245,11 @@ tasks:
     cmds:
       - go run ./cmd/cv render json --dir data --out rendered
 
+  render:pdf:
+    desc: Validate the data and write cv.de.pdf and cv.en.pdf into rendered/. Needs typst from mise
+    cmds:
+      - go run ./cmd/cv render pdf --out rendered
+
   image:
     desc: Build the container image through Compose
     deps:
@@ -259,6 +264,7 @@ tasks:
     desc: The service on the host with reload, reading the data from data/
     env:
       CVD_DATA_DIR: data
+      CVD_PDF_DIR: rendered
       CVD_LISTEN_ADDR: 127.0.0.1:8080
       CVD_METRICS_ADDR: 127.0.0.1:9090
       CVD_LOG_LEVEL: debug

@@ -3,12 +3,15 @@
 package document
 
 import (
+	"bytes"
 	"context"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/ostendorf-cloud/cv/internal/api/gen"
+	"github.com/ostendorf-cloud/cv/internal/cv"
 	"github.com/ostendorf-cloud/cv/internal/metrics"
 	"github.com/ostendorf-cloud/cv/internal/problem"
 )
@@ -60,6 +63,46 @@ func (h *Handlers) GetCv(_ context.Context, request gen.GetCvRequestObject) (gen
 	}
 	h.observe(lang, metrics.ResultOK)
 	return bytesResponse{doc: doc}, nil
+}
+
+// pdfCacheControl lets a client or a proxy reuse a PDF for a minute, then ask again.
+const pdfCacheControl = "public, max-age=60"
+
+// GetCvPdf serves the PDF of one language, 304 when the client holds it, or 503 when the
+// service holds no PDF of the language.
+func (h *Handlers) GetCvPdf(_ context.Context, request gen.GetCvPdfRequestObject) (gen.GetCvPdfResponseObject, error) {
+	lang := DefaultLanguage
+	if request.Params.Lang != nil {
+		lang = string(*request.Params.Lang)
+	}
+	if !slices.Contains(cv.Languages, lang) {
+		return nil, problem.ErrInvalidLanguage
+	}
+	doc, ok := h.store.GetPDF(lang)
+	if !ok {
+		h.observePDF(lang, metrics.ResultUnavailable)
+		return nil, problem.ErrPDFUnavailable
+	}
+	if request.Params.IfNoneMatch != nil && matches(*request.Params.IfNoneMatch, doc.ETag) {
+		h.observePDF(lang, metrics.ResultNotModified)
+		return gen.GetCvPdf304Response{Headers: gen.GetCvPdf304ResponseHeaders{ETag: doc.ETag}}, nil
+	}
+	h.observePDF(lang, metrics.ResultOK)
+	return gen.GetCvPdf200ApplicationpdfResponse{
+		Body:          bytes.NewReader(doc.Body),
+		ContentLength: int64(len(doc.Body)),
+		Headers: gen.GetCvPdf200ResponseHeaders{
+			ETag:               doc.ETag,
+			CacheControl:       pdfCacheControl,
+			ContentDisposition: `inline; filename="` + cv.PDFFileName(lang) + `"`,
+		},
+	}, nil
+}
+
+func (h *Handlers) observePDF(lang, result string) {
+	if h.metrics != nil {
+		h.metrics.ObservePDF(lang, result)
+	}
 }
 
 func (h *Handlers) observe(lang, result string) {
