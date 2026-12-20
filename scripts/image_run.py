@@ -3,9 +3,9 @@
 
 Runs the Compose profile `app` in a project of its own on free ports. It waits until the health
 check of the image succeeds inside the container and `/readyz` answers on the host. It loads
-`/v1/cv` in both languages, checks the ETag and the answer to a matching `If-None-Match`, and
-reads the metrics. Then it sends SIGTERM and requires that the container exits with code 0. It
-stops everything at the end. It runs next to `task dev` and `task up`.
+`/v1/cv` and `/v1/cv.pdf` in both languages, checks the ETag and the answer to a matching
+`If-None-Match`, and reads the metrics. Then it sends SIGTERM and requires that the container
+exits with code 0. It stops everything at the end. It runs next to `task dev` and `task up`.
 
 Usage:
     python scripts/image_run.py "<compose command>"
@@ -119,6 +119,31 @@ def document_problems(fetch: Fetch) -> list[str]:
     return problems
 
 
+def pdf_problems(fetch: Fetch) -> list[str]:
+    """Calls the PDF route and returns what is wrong with its answers, empty when all is well.
+
+    The image holds the PDFs, so a 503 here means they are missing or the service cannot read them.
+    """
+    problems: list[str] = []
+    for lang in ("de", "en"):
+        path = f"/v1/cv.pdf?lang={lang}"
+        try:
+            status, headers, body = fetch(path, {})
+        except OSError as error:
+            problems.append(f"{path}: {error}")
+            continue
+        if status != 200:
+            problems.append(f"{path}: status {status}, want 200")
+            continue
+        if header(headers, "Content-Type") != "application/pdf":
+            problems.append(f"{path}: the content type is not application/pdf")
+        if not body.startswith("%PDF-"):
+            problems.append(f"{path}: the body is no PDF")
+        if not header(headers, "ETag"):
+            problems.append(f"{path}: the answer has no ETag")
+    return problems
+
+
 def metrics_problems(fetch: Fetch) -> list[str]:
     """Reads the metrics port and looks for the counter of the documents."""
     try:
@@ -201,7 +226,11 @@ def real_steps(compose: str) -> Steps:
             request = urllib.request.Request(f"http://127.0.0.1:{port}{path}", headers=headers)
             try:
                 with urllib.request.urlopen(request, timeout=3) as response:  # noqa: S310
-                    return response.status, dict(response.headers), response.read().decode()
+                    return (
+                        response.status,
+                        dict(response.headers),
+                        response.read().decode(errors="replace"),
+                    )
             except urllib.error.HTTPError as error:
                 return error.code, dict(error.headers), error.read().decode()
 
@@ -218,7 +247,11 @@ def real_steps(compose: str) -> Steps:
         return status == 200
 
     def api() -> bool:
-        problems = [*document_problems(fetch_api), *metrics_problems(fetch_metrics)]
+        problems = [
+            *document_problems(fetch_api),
+            *pdf_problems(fetch_api),
+            *metrics_problems(fetch_metrics),
+        ]
         for problem in problems:
             print(f"image_run: {problem}", file=sys.stderr)
         return not problems

@@ -24,7 +24,8 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
 FROM jdxcode/mise:2026.12.14@sha256:68ceb7211167d149314203a33d18f004085412d61b0187b2923b564b43586ea7 AS mise
 
 # The PDFs are rendered here, once, when the image is built. typst stays in this stage. A failed
-# render fails the build.
+# render fails the build. The command writes its files for the owner only, and the service runs as
+# another user, so the files are made readable here.
 FROM build AS pdf
 COPY --from=mise /usr/local/bin/mise /usr/local/bin/mise
 COPY mise.toml ./
@@ -32,7 +33,8 @@ RUN mise trust && mise install typst
 COPY assets ./assets
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 go build -trimpath -o /out/cv ./cmd/cv \
-    && mise exec typst -- /out/cv render pdf --dir data --out /out/pdf --photo assets/portrait.jpg
+    && mise exec typst -- /out/cv render pdf --dir data --out /out/pdf --photo assets/portrait.jpg \
+    && chmod -R a+rX /out/pdf
 
 FROM scratch
 

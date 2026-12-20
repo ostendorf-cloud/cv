@@ -214,5 +214,45 @@ class MainTest(unittest.TestCase):
         self.assertEqual(image_run.main(["image_run.py"]), 2)
 
 
+class PdfServer:
+    """A fake of the PDF route."""
+
+    def __init__(
+        self, status: int = 200, content_type: str = "application/pdf", body: str = "%PDF-1.7 x"
+    ) -> None:
+        self.status = status
+        self.content_type = content_type
+        self.body = body
+
+    def __call__(self, path: str, headers: dict[str, str]) -> tuple[int, dict[str, str], str]:
+        if self.status != 200:
+            return self.status, {"Content-Type": "application/problem+json"}, "{}"
+        return 200, {"content-type": self.content_type, "etag": '"a"'}, self.body
+
+
+class PdfProblemsTest(unittest.TestCase):
+    def test_a_right_service_has_no_problem(self) -> None:
+        self.assertEqual(image_run.pdf_problems(PdfServer()), [])
+
+    def test_a_503_is_found(self) -> None:
+        problems = image_run.pdf_problems(PdfServer(status=503))
+        self.assertEqual(len(problems), 2)
+        self.assertTrue(all("status 503" in p for p in problems))
+
+    def test_a_wrong_content_type_is_found(self) -> None:
+        problems = image_run.pdf_problems(PdfServer(content_type="application/json"))
+        self.assertTrue(any("content type" in p for p in problems))
+
+    def test_a_body_that_is_no_pdf_is_found(self) -> None:
+        problems = image_run.pdf_problems(PdfServer(body="<html>"))
+        self.assertTrue(any("no PDF" in p for p in problems))
+
+    def test_an_unreachable_service_is_reported(self) -> None:
+        def down(path: str, headers: dict[str, str]) -> tuple[int, dict[str, str], str]:
+            raise ConnectionRefusedError("refused")
+
+        self.assertEqual(len(image_run.pdf_problems(down)), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
