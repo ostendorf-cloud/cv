@@ -24,3 +24,19 @@ func FuzzListenAddr(f *testing.F) {
 		}
 	})
 }
+
+// FuzzRefreshInterval checks that an accepted CVD_GITHUB_REFRESH_INTERVAL is inside the range.
+func FuzzRefreshInterval(f *testing.F) {
+	for _, seed := range []string{"1h", "1m", "168h", "59s", "169h", "", "0", "-1h", "1h30m", "1e9h", "9223372036854775807ns"} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, raw string) {
+		cfg, err := config.Load(lookup(map[string]string{"CVD_GITHUB_REFRESH_INTERVAL": raw}))
+		if err != nil {
+			return
+		}
+		if d := cfg.GitHubRefreshInterval; d < config.MinGitHubRefreshInterval || d > config.MaxGitHubRefreshInterval {
+			t.Fatalf("%q was accepted as %s", raw, d)
+		}
+	})
+}

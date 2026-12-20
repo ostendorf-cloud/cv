@@ -286,6 +286,24 @@ components:
           type: string
           description: "How far the project is. The same in every language."
           enum: [active, maintained, archived]
+        languages:
+          type: array
+          description: "The languages GitHub reports for the repository, the largest first. Left out when GitHub has no data for the project."
+          items:
+            type: object
+            required: [name, bytes]
+            properties:
+              name: { type: string }
+              bytes: { type: integer, format: int64, description: "The bytes of code in this language." }
+        latest_release:
+          type: object
+          description: "The latest published release of the repository. Left out when GitHub has no data for the project or the repository has no release."
+          required: [tag, name, url, published_at]
+          properties:
+            tag: { type: string }
+            name: { type: string, nullable: true }
+            url: { type: string, nullable: true }
+            published_at: { type: string, nullable: true, description: "An RFC 3339 time, as GitHub reports it." }
 
     Reference:
       type: object

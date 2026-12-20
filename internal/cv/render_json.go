@@ -192,9 +192,10 @@ type jsonSkill struct {
 	Category string         `json:"category"`
 }
 
-// jsonProject is the hand written part of a project. Emoji is optional, so it is
-// null when unset like every other optional scalar. The keys languages and
-// latest_release, merged in from GitHub, return with the enrichment.
+// jsonProject is a project: the hand written fields plus the two keys merged in from GitHub at
+// render time. Emoji is optional, so it is null when unset like every other optional scalar.
+// The keys languages and latest_release are left out, not null, for a project without GitHub
+// data: no Enrichment was passed, the lookup failed, or GitHub reports no language or release.
 type jsonProject struct {
 	ID          string  `json:"id"`
 	GithubRepo  string  `json:"github_repo"`
@@ -207,6 +208,22 @@ type jsonProject struct {
 	Summary string            `json:"summary,omitempty"`
 	Links   []jsonProjectLink `json:"links,omitempty"`
 	State   string            `json:"state,omitempty"`
+
+	// The two keys below come from GitHub and are left out when there is no data.
+	Languages     []jsonProjectLanguage `json:"languages,omitempty"`
+	LatestRelease *jsonProjectRelease   `json:"latest_release,omitempty"`
+}
+
+type jsonProjectLanguage struct {
+	Name  string `json:"name"`
+	Bytes int64  `json:"bytes"`
+}
+
+type jsonProjectRelease struct {
+	Tag         string  `json:"tag"`
+	Name        *string `json:"name"`
+	URL         *string `json:"url"`
+	PublishedAt *string `json:"published_at"`
 }
 
 type jsonProjectLink struct {
@@ -252,6 +269,13 @@ type jsonContact struct {
 // reaches the output. RenderJSON does not validate doc; the caller does,
 // through Load or LoadPair, before it renders.
 func RenderJSON(doc Document, lang string) ([]byte, error) {
+	return RenderJSONEnriched(doc, lang, nil)
+}
+
+// RenderJSONEnriched is RenderJSON with the GitHub facts of enr merged into the projects. A
+// project without an entry in enr renders exactly as RenderJSON renders it. A nil enr is
+// valid.
+func RenderJSONEnriched(doc Document, lang string, enr Enrichment) ([]byte, error) {
 	known := false
 	for _, l := range Languages {
 		known = known || l == lang
@@ -375,6 +399,16 @@ func RenderJSON(doc Document, lang string) ([]byte, error) {
 		}
 		for _, l := range e.Links {
 			p.Links = append(p.Links, jsonProjectLink{Type: string(l.Type), URL: l.URL})
+		}
+		if info, ok := enr.For(e); ok {
+			for _, l := range info.Languages {
+				p.Languages = append(p.Languages, jsonProjectLanguage{Name: l.Name, Bytes: l.Bytes})
+			}
+			if r := info.LatestRelease; r != nil {
+				p.LatestRelease = &jsonProjectRelease{
+					Tag: r.Tag, Name: optional(r.Name), URL: optional(r.URL), PublishedAt: optional(r.PublishedAt),
+				}
+			}
 		}
 		out.Projects = append(out.Projects, p)
 	}

@@ -21,7 +21,7 @@ task down    # stop
 task dev     # run cvd on the host with reload
 ```
 
-The service has no backing service and no secret. The settings are the environment variables `CVD_LISTEN_ADDR` (default `:8080`), `CVD_METRICS_ADDR` (`:9090`), `CVD_DATA_DIR` (`/data`) and `CVD_LOG_LEVEL` (`info`). `task dev` sets them for the data in `data/`.
+The service has no backing service. It needs no secret: the GitHub token is optional. The settings are the environment variables `CVD_LISTEN_ADDR` (default `:8080`), `CVD_METRICS_ADDR` (`:9090`), `CVD_DATA_DIR` (`/data`), `CVD_LOG_LEVEL` (`info`), `CVD_GITHUB_ENABLED` (`true`), `CVD_GITHUB_REFRESH_INTERVAL` (`1h`, from `1m` to `168h`) and `CVD_GITHUB_TOKEN_FILE` (unset, so the calls are anonymous). `CVD_GITHUB_TOKEN_FILE` is the path of a file that holds the token, and a file that is set but unreadable or empty stops the start. `task dev` sets the settings for the data in `data/`. `task dev` and `task up` turn GitHub off, so local runs stay offline.
 
 The command `cv` works on the data without a server:
 
@@ -29,6 +29,7 @@ The command `cv` works on the data without a server:
 task build:cv
 bin/cv validate --dir data           # exit 1 and the problems on stderr when the data is invalid
 bin/cv render json --dir data --out rendered
+bin/cv suggest-skills --dir data     # needs GitHub, writes nothing, exits 0 when GitHub cannot be reached
 ```
 
 ## The data

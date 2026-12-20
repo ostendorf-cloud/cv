@@ -4,7 +4,7 @@ The service cvd, which serves the curriculum vitae of Simon Ostendorf as JSON.
 
 **Homepage:** <https://github.com/ostendorf-cloud/cv>
 
-The image holds the data of the curriculum vitae, so a new release of the chart and the image brings new data. The service has no database and no secret.
+The image holds the data of the curriculum vitae, so a new release of the chart and the image brings new data. The service has no database. It has no secret unless you name a Secret with a GitHub token, which is optional.
 
 ## Calling the service
 
@@ -40,6 +40,10 @@ Kubernetes: `>=1.30.0-0`
 | extraVolumeMounts | list | `[]` | More volume mounts of the container. |
 | extraVolumes | list | `[]` | More volumes of the pod. |
 | fullnameOverride | string | `""` | Replaces the whole resource name prefix. |
+| githubEnabled | bool | `true` | Add each project's languages and latest release from GitHub to the documents, and refresh them (`CVD_GITHUB_ENABLED`). The pod needs egress to `api.github.com:443`. The `NetworkPolicy` of the chart limits ingress only, so it does not block this, but a cluster policy that denies egress must allow it. With `false` the service makes no GitHub call. |
+| githubRefreshInterval | string | `"1h"` | Time between two refreshes of the GitHub data, a Go duration from `1m` to `168h` (`CVD_GITHUB_REFRESH_INTERVAL`). Without a token one refresh makes two calls per project, against GitHub's limit of 60 calls an hour for anonymous calls. |
+| githubTokenSecretKey | string | `"token"` | Key of the token in the Secret. |
+| githubTokenSecretName | string | `""` | Name of an existing Secret that holds a GitHub token. The chart mounts it as a file and sets `CVD_GITHUB_TOKEN_FILE`. Empty means anonymous calls. The token needs no scope: the service reads public repositories only. |
 | hardeningEnabled | bool | `true` | Harden the pod and the container: non-root user 65532, read-only root file system, no privilege escalation, all capabilities dropped, seccomp `RuntimeDefault`. With `false` the chart sets only `podSecurityContext` and `securityContext`. The test pod follows it. |
 | httpRouteEnabled | bool | `false` | Create a Gateway API HTTPRoute for the host. The chart does not create the Gateway. |
 | httpRouteParentRefs | list | `[]` | Parent references of the HTTPRoute, for example `[{name: gateway, namespace: infra}]`. |
