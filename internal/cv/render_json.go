@@ -201,6 +201,17 @@ type jsonProject struct {
 	Description string  `json:"description"`
 	Category    string  `json:"category"`
 	Emoji       *string `json:"emoji"`
+
+	// The four fields below are optional and left out of the document when unset.
+	Name    string            `json:"name,omitempty"`
+	Summary string            `json:"summary,omitempty"`
+	Links   []jsonProjectLink `json:"links,omitempty"`
+	State   string            `json:"state,omitempty"`
+}
+
+type jsonProjectLink struct {
+	Type string `json:"type"`
+	URL  string `json:"url"`
 }
 
 type jsonReference struct {
@@ -360,6 +371,10 @@ func RenderJSON(doc Document, lang string) ([]byte, error) {
 		p := jsonProject{
 			ID: e.ID, GithubRepo: e.GithubRepo, Description: e.Description,
 			Category: e.Category, Emoji: optional(e.Emoji),
+			Name: e.Name, Summary: e.Summary, State: string(e.State),
+		}
+		for _, l := range e.Links {
+			p.Links = append(p.Links, jsonProjectLink{Type: string(l.Type), URL: l.URL})
 		}
 		out.Projects = append(out.Projects, p)
 	}
