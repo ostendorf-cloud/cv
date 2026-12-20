@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-Proprietary
+// SPDX-License-Identifier: Apache-2.0
 
 // Package cv holds the typed data model behind Simon Ostendorf's curriculum
 // vitae and the validation every loaded data file goes through before any

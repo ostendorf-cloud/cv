@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-Proprietary
+// SPDX-License-Identifier: Apache-2.0
 
 // Package document holds the rendered JSON documents of the curriculum vitae and answers the
 // operation getCv with them.

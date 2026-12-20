@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Checks that the SPDX identifier of every covered file names the license in LICENSE.
 
 check_license_headers.py accepts a header that names another license. This script closes

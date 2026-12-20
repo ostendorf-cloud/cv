@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Write the README wordmark of a repository as two SVG files, light and dark.
 
     python scripts/wordmark.py <name> [--out DIR] [--accent HEX] [--accent-dark HEX]

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Tests of the wording check: the patterns, what is not prose, markers and the exit codes."""
 
 import contextlib

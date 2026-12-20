@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Tests of the file set and of the header text, on small trees in a temporary directory."""
 
 import subprocess
@@ -186,20 +186,6 @@ class Identify(unittest.TestCase):
             " shall be included in all copies.\n"
         )
         self.assertEqual(license_files.identify(mit)[0], "MIT")
-
-    def test_the_proprietary_text_of_the_owner(self):
-        text = (
-            "Copyright (c) 2026 Simon Ostendorf. All rights reserved.\n\n"
-            "No permission is granted to any person to use, copy, modify, merge, publish,\n"
-            "distribute, sublicense or sell this work.\n\n"
-            "Receiving a copy of this repository grants no\nlicence of any kind.\n"
-        )
-        self.assertEqual(license_files.identify(text)[0], "LicenseRef-Proprietary")
-
-    def test_a_copyright_line_alone_is_not_the_proprietary_text(self):
-        self.assertIsNone(
-            license_files.identify("Copyright (c) 2026 Someone. All rights reserved.\n")[0]
-        )
 
     def test_an_unknown_license_is_never_guessed(self):
         self.assertIsNone(license_files.identify("GNU GENERAL PUBLIC LICENSE\nVersion 3\n")[0])

@@ -1,7 +1,8 @@
 # Notice
 
-LICENSE covers the software in this repository. This file covers everything
-in and around it that LICENSE does not.
+LICENSE, the Apache License 2.0, covers the software in this repository. The
+file data/LICENSE covers the curriculum vitae in the directory data. This file
+covers everything in and around the repository that neither of them does.
 
 ## Third party components
 
@@ -26,7 +27,9 @@ given commit; those two files are the authoritative list, not this one.
 
 ## Career data
 
-This repository renders one person's own curriculum vitae: employment
+The directory data holds one person's own curriculum vitae: employment
 history, education, skills and projects belonging to Simon Ostendorf. It
-identifies a specific person and is not licensed to anyone else. Reusing it
-for another person's CV would misidentify whose career it describes.
+identifies a specific person and is not licensed to anyone else: see
+data/LICENSE. The image of the service carries a copy of it and the service
+serves it, and that does not change its terms. Reusing it for another
+person's CV would misidentify whose career it describes.

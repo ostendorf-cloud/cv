@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """The publish steps of a release: the image and the chart.
 
 The release workflow calls these steps through the tasks `release:verify`, `release:image`,

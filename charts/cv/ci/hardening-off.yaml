@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 # The container hardening switched off, with contexts of the operator.
 # Layered on the install values of the install check, so it holds only what differs.
 hardeningEnabled: false

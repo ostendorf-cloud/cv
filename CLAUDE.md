@@ -8,4 +8,4 @@ The curriculum vitae of Simon Ostendorf as data, and the service that serves it.
 - `build/api/Containerfile`, `compose.yaml` and `charts/cv` ship the service.
 - `scripts/` holds the Python of the checks and the release, `tests/` their tests.
 - `task check` runs every check. Each is a task named `check:<name>`.
-- Every source file starts with `SPDX-License-Identifier: LicenseRef-Proprietary`. `task fix:license-headers` adds it.
+- Every source file starts with `SPDX-License-Identifier: Apache-2.0`. `task fix:license-headers` adds it.

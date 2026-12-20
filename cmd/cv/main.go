@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-Proprietary
+// SPDX-License-Identifier: Apache-2.0
 
 // Command cv checks the data of Simon Ostendorf's curriculum vitae and renders it:
 // `validate`, `render json` and `version`.

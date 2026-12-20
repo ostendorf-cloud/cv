@@ -1,4 +1,4 @@
-{{- /* SPDX-License-Identifier: LicenseRef-Proprietary */ -}}
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
 {{- $ctx := dict "root" . "component" "api" }}
 apiVersion: v1
 kind: Service

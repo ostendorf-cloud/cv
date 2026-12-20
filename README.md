@@ -9,7 +9,7 @@
 
 **The curriculum vitae of Simon Ostendorf as data, and a service that serves it as JSON**
 
-[![License](https://img.shields.io/badge/license-LicenseRef--Proprietary-00656e?style=flat-square&labelColor=24292f)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-00656e?style=flat-square&labelColor=24292f)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/ostendorf-cloud/cv/check.yaml?label=CI&style=flat-square&labelColor=24292f)](https://github.com/ostendorf-cloud/cv/actions/workflows/check.yaml)
 [![Scorecard](https://img.shields.io/ossf-scorecard/github.com/ostendorf-cloud/cv?label=scorecard&style=flat-square&labelColor=24292f&color=00656e)](https://scorecard.dev/viewer/?uri=github.com/ostendorf-cloud/cv)
 
@@ -38,7 +38,7 @@ The websites that show the curriculum vitae read it from `cvd` at run time, so a
 ```sh
 mise install
 task up
-curl 127.0.0.1:8080/v1/cv?lang=en
+curl '127.0.0.1:8080/v1/cv?lang=en'
 task down
 ```
 
@@ -46,4 +46,4 @@ task down
 
 ## 📄 License
 
-Proprietary. The data is the curriculum vitae of one person and is not licensed for reuse. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+The code is under the [Apache License 2.0](LICENSE). The curriculum vitae in `data/` is the data of one person and is proprietary: [data/LICENSE](data/LICENSE) grants no right to reuse it. See also [NOTICE](NOTICE).

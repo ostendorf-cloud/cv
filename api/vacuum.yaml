@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 #
 # Rules for the lint of api/openapi.yaml.
 extends: [[vacuum:oas, recommended]]

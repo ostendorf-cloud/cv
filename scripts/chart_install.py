@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Installs the chart into a throwaway k3s cluster with the image built from the branch.
 
 The cluster is k3s in one container. It is k3s and not kind on purpose: k3s enforces NetworkPolicy

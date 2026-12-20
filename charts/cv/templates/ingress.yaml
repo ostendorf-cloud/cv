@@ -1,4 +1,4 @@
-{{- /* SPDX-License-Identifier: LicenseRef-Proprietary */ -}}
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
 {{- if and .Values.ingressEnabled .Values.ingressHost }}
 {{- $ctx := dict "root" . "component" "api" }}
 apiVersion: networking.k8s.io/v1

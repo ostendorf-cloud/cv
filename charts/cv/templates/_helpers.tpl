@@ -1,4 +1,4 @@
-{{/* SPDX-License-Identifier: LicenseRef-Proprietary */}}
+{{/* SPDX-License-Identifier: Apache-2.0 */}}
 
 {{- define "cv.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}

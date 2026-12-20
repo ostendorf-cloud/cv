@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-Proprietary
+// SPDX-License-Identifier: Apache-2.0
 
 // Package metrics holds the Prometheus metrics of cvd and their registry: the HTTP requests
 // by route template and status, their duration, and the requests for the document.

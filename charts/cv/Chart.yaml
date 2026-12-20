@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 apiVersion: v2
 name: cv
 description: The service cvd, which serves the curriculum vitae of Simon Ostendorf as JSON.

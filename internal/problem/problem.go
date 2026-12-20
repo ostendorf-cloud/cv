@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-Proprietary
+// SPDX-License-Identifier: Apache-2.0
 
 // Package problem holds the error a handler returns for the HTTP edge. The edge turns it
 // into an application/problem+json answer with a stable code.

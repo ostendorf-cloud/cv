@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Checks that every source file starts with an SPDX line, or writes the missing lines.
 
 Usage:

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Checks a commit message against the commit rules.
 
 check() returns one line per problem. check_subject() and check_signoff() are its two

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 #
 # One job per check, named like the check. Each job runs exactly one task,
 # the same one a person runs locally.

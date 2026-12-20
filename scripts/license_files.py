@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """The one place that names which files carry an SPDX line, and how the line looks.
 
 The tasks check:license-headers and check:license-spdx and the fixing task
@@ -27,13 +27,12 @@ from pathlib import Path
 # Paths that stay without a header, a directory prefix or a file. One reason each.
 EXEMPT_PATHS: tuple[str, ...] = (
     # The content of the curriculum vitae. The files are data, copied byte for byte from the
-    # earlier repository, and a comment line is no part of them. LICENSE and NOTICE cover them.
+    # earlier repository, and a comment line is no part of them. data/LICENSE covers them.
     "data/",
 )
 
 HEAD_LINES = 5
 
-NO_LICENSE_PHRASE = "grants no licence of any kind"  # spelling-ok: a phrase of the LICENSE text
 
 STYLE_BY_SUFFIX = {
     ".go": "//",
@@ -179,17 +178,6 @@ def is_mit(text: str, first: str) -> bool:
     return PERMISSION in top and CONDITION in everything and "good, not evil" not in everything
 
 
-def is_proprietary(text: str, first: str) -> bool:
-    """True for the all-rights-reserved text of the owner, which grants no permission."""
-    everything = flatten(text)
-    return (
-        first.startswith("Copyright (c)")
-        and first.endswith("All rights reserved.")
-        and "No permission is granted to any person to use, copy, modify" in everything
-        and NO_LICENSE_PHRASE in everything
-    )
-
-
 def identify(license_text: str) -> tuple[str | None, str, str]:
     """Returns the SPDX identifier of a license text, or None, and its two opening lines.
 
@@ -204,6 +192,4 @@ def identify(license_text: str) -> tuple[str | None, str, str]:
         return ("Apache-2.0" if second == "Version 2.0, January 2004" else None), first, second
     if first == "Elastic License 2.0":
         return "Elastic-2.0", first, second
-    if is_proprietary(text, first):
-        return "LicenseRef-Proprietary", first, second
     return ("MIT" if is_mit(text, first) else None), first, second

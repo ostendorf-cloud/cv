@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 #
 # The local environment. Ports are bound to 127.0.0.1: API 8080, metrics 9090.
 # The service has no backing service. `task up` builds the image and runs it, `task dev`

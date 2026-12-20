@@ -1,4 +1,4 @@
-{{- /* SPDX-License-Identifier: LicenseRef-Proprietary */ -}}
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
 {{- /*
 The health check subcommand of the image calls /healthz at the address it listens on. Pointed at the Service it checks the Service.
 */}}

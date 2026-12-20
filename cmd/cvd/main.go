@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-Proprietary
+// SPDX-License-Identifier: Apache-2.0
 
 // Command cvd serves the curriculum vitae as JSON: `serve`, `healthcheck` and `version`.
 package main

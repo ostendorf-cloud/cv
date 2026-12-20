@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-Proprietary
+// SPDX-License-Identifier: Apache-2.0
 
 // Package httpserver builds the HTTP side of cvd: the router, the middleware, the health
 // endpoints and the metrics server.

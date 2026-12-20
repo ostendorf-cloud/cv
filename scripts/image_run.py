@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Starts the built image the way it ships and waits until it is healthy.
 
 Runs the Compose profile `app` in a project of its own on free ports. It waits until the health

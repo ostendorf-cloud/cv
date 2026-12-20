@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Checks that English text uses American spelling.
 
 The table BRITISH maps a British form to its American form. Each stem is expanded with
