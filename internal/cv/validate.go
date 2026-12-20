@@ -151,8 +151,6 @@ func Validate(doc Document, source string) error {
 	return v.err()
 }
 
-// required fails ref when value is empty or only whitespace: the JSON
-// renderer trims every text field, so a blank value would render as "".
 // project checks the optional fields of a project when they are set.
 func (v *validator) project(ref string, e ProjectEntry) {
 	if e.Name != "" {
@@ -174,6 +172,8 @@ func (v *validator) project(ref string, e ProjectEntry) {
 	}
 }
 
+// required fails ref when value is empty or only whitespace: the JSON
+// renderer trims every text field, so a blank value would render as "".
 func (v *validator) required(ref, field, value string) {
 	if strings.TrimSpace(value) == "" {
 		v.fail(ref, "%s: is required", field)
