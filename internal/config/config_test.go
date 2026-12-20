@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/go-cmp/cmp"
 
@@ -22,6 +23,11 @@ func lookup(env map[string]string) config.Lookup {
 func TestLoad(t *testing.T) {
 	t.Parallel()
 
+	defaults := config.Config{
+		ListenAddr: ":8080", MetricsAddr: ":9090", DataDir: "/data", LogLevel: slog.LevelInfo,
+		GitHubEnabled: true, GitHubRefreshInterval: time.Hour,
+	}
+
 	tests := []struct {
 		name    string
 		env     map[string]string
@@ -30,22 +36,69 @@ func TestLoad(t *testing.T) {
 	}{
 		{
 			name: "defaults",
-			want: config.Config{ListenAddr: ":8080", MetricsAddr: ":9090", DataDir: "/data", LogLevel: slog.LevelInfo},
+			want: defaults,
 		},
 		{
 			name: "every setting",
-			env: map[string]string{
+			env: map[string]string{ //nolint:gosec // A path of a file, not a credential.
 				"CVD_LISTEN_ADDR":  "127.0.0.1:8081",
 				"CVD_METRICS_ADDR": "127.0.0.1:9091",
 				"CVD_DATA_DIR":     "data",
 				"CVD_LOG_LEVEL":    "debug",
+
+				"CVD_GITHUB_ENABLED":          "false",
+				"CVD_GITHUB_REFRESH_INTERVAL": "90m",
+				"CVD_GITHUB_TOKEN_FILE":       "/var/run/secrets/cv/github/token",
 			},
-			want: config.Config{ListenAddr: "127.0.0.1:8081", MetricsAddr: "127.0.0.1:9091", DataDir: "data", LogLevel: slog.LevelDebug},
+			want: config.Config{ //nolint:gosec // A path of a file, not a credential.
+				ListenAddr: "127.0.0.1:8081", MetricsAddr: "127.0.0.1:9091", DataDir: "data", LogLevel: slog.LevelDebug,
+				GitHubEnabled: false, GitHubRefreshInterval: 90 * time.Minute, GitHubTokenFile: "/var/run/secrets/cv/github/token",
+			},
+		},
+		{
+			name: "the ends of the interval range",
+			env:  map[string]string{"CVD_GITHUB_REFRESH_INTERVAL": "1m"},
+			want: withInterval(defaults, time.Minute),
+		},
+		{
+			name: "the upper end of the interval range",
+			env:  map[string]string{"CVD_GITHUB_REFRESH_INTERVAL": "168h"},
+			want: withInterval(defaults, 168*time.Hour),
+		},
+		{
+			name: "github enabled is spelled true",
+			env:  map[string]string{"CVD_GITHUB_ENABLED": "true"},
+			want: defaults,
+		},
+		{
+			name:    "a boolean that is neither true nor false",
+			env:     map[string]string{"CVD_GITHUB_ENABLED": "yes"},
+			wantErr: []string{"CVD_GITHUB_ENABLED: must be true or false"},
+		},
+		{
+			name:    "an interval below the range",
+			env:     map[string]string{"CVD_GITHUB_REFRESH_INTERVAL": "59s"},
+			wantErr: []string{"CVD_GITHUB_REFRESH_INTERVAL: must be from 1m0s to 168h0m0s"},
+		},
+		{
+			name:    "an interval above the range",
+			env:     map[string]string{"CVD_GITHUB_REFRESH_INTERVAL": "169h"},
+			wantErr: []string{"CVD_GITHUB_REFRESH_INTERVAL: must be from"},
+		},
+		{
+			name:    "an interval that does not parse",
+			env:     map[string]string{"CVD_GITHUB_REFRESH_INTERVAL": "hourly"},
+			wantErr: []string{"CVD_GITHUB_REFRESH_INTERVAL: must be a duration"},
+		},
+		{
+			name:    "the github problems join the others",
+			env:     map[string]string{"CVD_LOG_LEVEL": "loud", "CVD_GITHUB_ENABLED": "1", "CVD_GITHUB_REFRESH_INTERVAL": "0"},
+			wantErr: []string{"CVD_LOG_LEVEL", "CVD_GITHUB_ENABLED", "CVD_GITHUB_REFRESH_INTERVAL"},
 		},
 		{
 			name: "blank values fall back",
 			env:  map[string]string{"CVD_LISTEN_ADDR": "  ", "CVD_DATA_DIR": ""},
-			want: config.Config{ListenAddr: ":8080", MetricsAddr: ":9090", DataDir: "/data", LogLevel: slog.LevelInfo},
+			want: defaults,
 		},
 		{
 			name:    "every problem comes at once",
@@ -60,7 +113,7 @@ func TestLoad(t *testing.T) {
 		{
 			name: "the variables of another program are not read",
 			env:  map[string]string{"LISTEN_ADDR": "bad", "WINDKRAFT_LISTEN_ADDR": "bad"},
-			want: config.Config{ListenAddr: ":8080", MetricsAddr: ":9090", DataDir: "/data", LogLevel: slog.LevelInfo},
+			want: defaults,
 		},
 	}
 	for _, tc := range tests {
@@ -86,6 +139,11 @@ func TestLoad(t *testing.T) {
 			}
 		})
 	}
+}
+
+func withInterval(c config.Config, d time.Duration) config.Config {
+	c.GitHubRefreshInterval = d
+	return c
 }
 
 func TestLoadListenAddr(t *testing.T) {
