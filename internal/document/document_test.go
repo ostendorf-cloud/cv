@@ -17,6 +17,7 @@ import (
 	"github.com/ostendorf-cloud/cv/internal/api/gen"
 	"github.com/ostendorf-cloud/cv/internal/cv"
 	"github.com/ostendorf-cloud/cv/internal/document"
+	"github.com/ostendorf-cloud/cv/internal/github"
 )
 
 const dataDir = "../../data"
@@ -61,41 +62,78 @@ func TestLoad(t *testing.T) {
 // TestDocumentsMatchTheContract decodes each document into the type the contract generates,
 // refusing a key the contract does not name, and encodes it again. The result must be the same
 // JSON, so a key the contract leaves out, or marks as required and the document leaves out, fails here.
+// It checks the documents without GitHub data and with it.
 func TestDocumentsMatchTheContract(t *testing.T) {
 	t.Parallel()
 
-	store, err := document.Load(dataDir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, lang := range cv.Languages {
-		t.Run(lang, func(t *testing.T) {
+	for name, enr := range map[string]cv.Enrichment{
+		"without github data": nil,
+		"with github data":    allProjects(t),
+	} {
+		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			doc, _ := store.Get(lang)
-			dec := json.NewDecoder(bytes.NewReader(doc.Body))
-			dec.DisallowUnknownFields()
-			var typed gen.Cv
-			if err := dec.Decode(&typed); err != nil {
-				t.Fatal(err)
-			}
-			again, err := json.Marshal(typed)
+			store, err := document.Load(dataDir)
 			if err != nil {
 				t.Fatal(err)
 			}
-			var got, want any
-			if err := json.Unmarshal(again, &got); err != nil {
+			if err := store.Enrich(enr); err != nil {
 				t.Fatal(err)
 			}
-			if err := json.Unmarshal(doc.Body, &want); err != nil {
-				t.Fatal(err)
-			}
-			if diff := cmp.Diff(want, got); diff != "" {
-				t.Errorf("the contract and the document differ (-document +contract):\n%s", diff)
-			}
-			if typed.SchemaVersion != cv.SchemaVersion {
-				t.Errorf("schema_version = %d, want %d", typed.SchemaVersion, cv.SchemaVersion)
+			for _, lang := range cv.Languages {
+				t.Run(lang, func(t *testing.T) {
+					t.Parallel()
+					doc, _ := store.Get(lang)
+					checkContract(t, doc.Body)
+				})
 			}
 		})
+	}
+}
+
+// allProjects gives every project of the data a language and a release, one with null fields.
+func allProjects(t *testing.T) cv.Enrichment {
+	t.Helper()
+	de, _, err := cv.LoadPair(filepath.Join(dataDir, "cv.de.yaml"), filepath.Join(dataDir, "cv.en.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	enr := cv.Enrichment{}
+	for i, p := range de.Projects {
+		info := github.Info{Languages: []github.Language{{Name: "Go", Bytes: 900}, {Name: "Shell", Bytes: 100}}}
+		if i%2 == 0 {
+			info.LatestRelease = &github.Release{Tag: "v1.0.0", Name: "One", URL: "https://example.com/r", PublishedAt: "2026-11-01T10:00:00Z"}
+		} else {
+			info.LatestRelease = &github.Release{Tag: "v2"} // name, url and published_at are null
+		}
+		enr[p.GithubRepo] = info
+	}
+	return enr
+}
+
+func checkContract(t *testing.T, body []byte) {
+	t.Helper()
+	dec := json.NewDecoder(bytes.NewReader(body))
+	dec.DisallowUnknownFields()
+	var typed gen.Cv
+	if err := dec.Decode(&typed); err != nil {
+		t.Fatal(err)
+	}
+	again, err := json.Marshal(typed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got, want any
+	if err := json.Unmarshal(again, &got); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(body, &want); err != nil {
+		t.Fatal(err)
+	}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("the contract and the document differ (-document +contract):\n%s", diff)
+	}
+	if typed.SchemaVersion != cv.SchemaVersion {
+		t.Errorf("schema_version = %d, want %d", typed.SchemaVersion, cv.SchemaVersion)
 	}
 }
 

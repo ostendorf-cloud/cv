@@ -11,10 +11,13 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 
 	"github.com/ostendorf-cloud/cv/internal/config"
+	"github.com/ostendorf-cloud/cv/internal/cv"
 	"github.com/ostendorf-cloud/cv/internal/document"
+	"github.com/ostendorf-cloud/cv/internal/github"
 	"github.com/ostendorf-cloud/cv/internal/httpserver"
 	"github.com/ostendorf-cloud/cv/internal/metrics"
 )
@@ -106,6 +109,14 @@ func serve(ctx context.Context, logger *slog.Logger, cfg config.Config) error {
 		logger.WarnContext(ctx, "pdf missing, its route answers 503", "file", name, "pdf_dir", cfg.PDFDir)
 	}
 
+	// The token is read before anything listens, so a file that cannot be read stops the start.
+	token := ""
+	if cfg.GitHubEnabled {
+		if token, err = readToken(cfg.GitHubTokenFile); err != nil {
+			return err
+		}
+	}
+
 	lifecycle := httpserver.NewLifecycle()
 	m := metrics.New()
 	handler, err := httpserver.New(httpserver.Options{
@@ -128,9 +139,38 @@ func serve(ctx context.Context, logger *slog.Logger, cfg config.Config) error {
 		return err
 	}
 
+	// The refresh starts after both servers listen, so a slow GitHub never delays the start or
+	// the probes. Until its first result the store serves the documents without GitHub data.
+	refreshCtx, stopRefresh := context.WithCancel(ctx)
+	defer stopRefresh()
+	var refreshing sync.WaitGroup
+	if cfg.GitHubEnabled {
+		source := func(rec github.Recorder) cv.RepoSource {
+			return github.New(github.Config{Token: token, Recorder: rec})
+		}
+		refresher := document.NewRefresher(store, source, m, logger)
+		refreshing.Go(func() { refresher.Run(refreshCtx, cfg.GitHubRefreshInterval) })
+	}
+
 	err = httpserver.Run(ctx, logger, httpserver.ShutdownTimeout, lifecycle, api, metricsServer)
+	stopRefresh()
+	refreshing.Wait()
 	if err != nil && !errors.Is(err, context.Canceled) {
 		return fmt.Errorf("run servers: %w", err)
 	}
 	return nil
+}
+
+// readToken reads the token of GitHub from the file named by CVD_GITHUB_TOKEN_FILE. Without the
+// setting the calls are anonymous. A file that cannot be read or is empty is an error, which
+// names the setting and never the path.
+func readToken(path string) (string, error) {
+	if path == "" {
+		return "", nil
+	}
+	token, err := github.ReadTokenFile(path, os.ReadFile)
+	if err != nil {
+		return "", fmt.Errorf("%sGITHUB_TOKEN_FILE: %w", config.Prefix, err)
+	}
+	return token, nil
 }

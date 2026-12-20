@@ -8,13 +8,23 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"strconv"
 	"strings"
+	"time"
 )
 
 // Prefix is the prefix of every environment variable of cvd.
 const Prefix = "CVD_"
 
-// Config holds every setting of cvd. It is read once at start. There is no secret in it.
+// The range of CVD_GITHUB_REFRESH_INTERVAL. The lower bound keeps a typo from hammering the API,
+// the upper bound keeps the data from going stale for longer than a week.
+const (
+	MinGitHubRefreshInterval = time.Minute
+	MaxGitHubRefreshInterval = 7 * 24 * time.Hour
+)
+
+// Config holds every setting of cvd. It is read once at start. There is no secret in it: the
+// token of GitHub is read from the file GitHubTokenFile names, by the caller.
 type Config struct {
 	// ListenAddr is the address of the API.
 	ListenAddr string
@@ -26,6 +36,13 @@ type Config struct {
 	PDFDir string
 	// LogLevel is the minimum level of the log.
 	LogLevel slog.Level
+	// GitHubEnabled turns the enrichment of the projects with GitHub data on or off.
+	GitHubEnabled bool
+	// GitHubRefreshInterval is the time between two refreshes of the GitHub data.
+	GitHubRefreshInterval time.Duration
+	// GitHubTokenFile is the path of the file that holds the token, or empty for anonymous
+	// calls. It is a path, not the token.
+	GitHubTokenFile string
 }
 
 // Lookup reads one environment variable. os.LookupEnv is the production value.
@@ -40,6 +57,10 @@ func Load(lookup Lookup) (Config, error) {
 		MetricsAddr: r.value("METRICS_ADDR", ":9090"),
 		DataDir:     r.value("DATA_DIR", "/data"),
 		PDFDir:      r.value("PDF_DIR", "/pdf"),
+
+		GitHubEnabled:         r.boolean("GITHUB_ENABLED", true),
+		GitHubRefreshInterval: r.interval("GITHUB_REFRESH_INTERVAL", time.Hour, MinGitHubRefreshInterval, MaxGitHubRefreshInterval),
+		GitHubTokenFile:       r.value("GITHUB_TOKEN_FILE", ""),
 	}
 	r.checkAddr("LISTEN_ADDR", cfg.ListenAddr)
 	r.checkAddr("METRICS_ADDR", cfg.MetricsAddr)
@@ -91,4 +112,38 @@ func (r *reader) value(name, fallback string) string {
 		}
 	}
 	return fallback
+}
+
+// boolean returns the variable as true or false, or the fallback when it is empty. Any other
+// text is a problem.
+func (r *reader) boolean(name string, fallback bool) bool {
+	v := r.value(name, "")
+	if v == "" {
+		return fallback
+	}
+	if v != "true" && v != "false" {
+		r.fail(name, errors.New("must be true or false"))
+		return fallback
+	}
+	b, _ := strconv.ParseBool(v)
+	return b
+}
+
+// interval returns the variable as a Go duration from lo to hi, or the fallback when it is
+// empty.
+func (r *reader) interval(name string, fallback, lo, hi time.Duration) time.Duration {
+	v := r.value(name, "")
+	if v == "" {
+		return fallback
+	}
+	d, err := time.ParseDuration(v)
+	if err != nil {
+		r.fail(name, errors.New("must be a duration such as 1h or 30m"))
+		return fallback
+	}
+	if d < lo || d > hi {
+		r.fail(name, fmt.Errorf("must be from %s to %s", lo, hi))
+		return fallback
+	}
+	return d
 }

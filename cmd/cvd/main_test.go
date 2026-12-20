@@ -74,7 +74,8 @@ func start(t *testing.T, env ...string) *process {
 	p := &process{stdout: &syncBuffer{}, done: make(chan error, 1), api: freeAddr(t), ops: freeAddr(t)}
 	p.cmd = exec.CommandContext(context.Background(), binary, "serve")
 	p.cmd.Env = append(
-		[]string{"CVD_DATA_DIR=" + filepath.Join("..", "..", "data"), "CVD_LISTEN_ADDR=" + p.api, "CVD_METRICS_ADDR=" + p.ops},
+		// The tests stay offline: a test that wants GitHub on says so after these.
+		[]string{"CVD_DATA_DIR=" + filepath.Join("..", "..", "data"), "CVD_LISTEN_ADDR=" + p.api, "CVD_METRICS_ADDR=" + p.ops, "CVD_GITHUB_ENABLED=false"},
 		env...,
 	)
 	p.cmd.Stdout = p.stdout
@@ -228,6 +229,92 @@ func TestInvalidDataStopsTheStart(t *testing.T) {
 	}
 	if !bytes.Contains(out, []byte("invalid data")) || !bytes.Contains(out, []byte("(id=")) {
 		t.Errorf("the log names no position and id:\n%s", out)
+	}
+}
+
+// runServe runs `cvd serve` with env until it ends, and returns its output and exit code.
+func runServe(t *testing.T, env ...string) (string, int) {
+	t.Helper()
+	cmd := exec.CommandContext(context.Background(), binary, "serve")
+	cmd.Env = append([]string{
+		"CVD_DATA_DIR=" + filepath.Join("..", "..", "data"),
+		"CVD_LISTEN_ADDR=" + freeAddr(t), "CVD_METRICS_ADDR=" + freeAddr(t),
+	}, env...)
+	out, err := cmd.CombinedOutput()
+	var exit *exec.ExitError
+	switch {
+	case err == nil:
+		return string(out), 0
+	case errors.As(err, &exit):
+		return string(out), exit.ExitCode()
+	default:
+		t.Fatal(err)
+		return "", -1
+	}
+}
+
+func TestTokenFileThatCannotBeReadStopsTheStart(t *testing.T) {
+	t.Parallel()
+
+	empty := filepath.Join(t.TempDir(), "very-secret-dir-name")
+	if err := os.WriteFile(empty, []byte(" \n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for name, path := range map[string]string{
+		"missing": filepath.Join(t.TempDir(), "very-secret-dir-name", "token"),
+		"empty":   empty,
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			out, code := runServe(t, "CVD_GITHUB_TOKEN_FILE="+path)
+			if code != 1 {
+				t.Fatalf("exit code = %d, want 1\n%s", code, out)
+			}
+			if !strings.Contains(out, "CVD_GITHUB_TOKEN_FILE") {
+				t.Errorf("the log does not name the setting:\n%s", out)
+			}
+			if strings.Contains(out, "very-secret-dir-name") || strings.Contains(out, path) {
+				t.Errorf("the log names the path:\n%s", out)
+			}
+			if strings.Contains(out, "listening") {
+				t.Errorf("the process listened before it read the token:\n%s", out)
+			}
+		})
+	}
+}
+
+// TestGitHubOffRunsNoGitHubCode starts the process with GitHub off and a token file that would
+// stop the start if it were read, then checks that no lookup happened and no refresh ran.
+func TestGitHubOffRunsNoGitHubCode(t *testing.T) {
+	t.Parallel()
+
+	p := start(t, "CVD_GITHUB_ENABLED=false", "CVD_GITHUB_TOKEN_FILE=/nonexistent/token")
+	resp := p.get(t, p.ops, "/readyz")
+	_ = resp.Body.Close()
+
+	doc := p.get(t, p.api, "/v1/cv?lang=en")
+	body, err := io.ReadAll(doc.Body)
+	_ = doc.Body.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(body, []byte(`"latest_release"`)) || bytes.Contains(body, []byte(`"bytes"`)) {
+		t.Error("the document holds GitHub data with GitHub off")
+	}
+
+	m := p.get(t, p.ops, "/metrics")
+	text, err := io.ReadAll(m.Body)
+	_ = m.Body.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`cvd_github_lookups_total{result="ok"} 0`, `cvd_github_lookups_total{result="error"} 0`} {
+		if !strings.Contains(string(text), want) {
+			t.Errorf("metrics lack %q", want)
+		}
+	}
+	if hasMessage(logLines(t, p.stdout.String()), "github data refreshed") {
+		t.Error("a refresh ran with GitHub off")
 	}
 }
 

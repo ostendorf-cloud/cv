@@ -32,7 +32,7 @@ func NewHandlers(store *Store, m *metrics.Metrics) *Handlers {
 	return &Handlers{store: store, metrics: m}
 }
 
-// bytesResponse is the answer 200: the bytes rendered at start, not an encoded value.
+// bytesResponse is the answer 200: the bytes the store rendered, not an encoded value.
 type bytesResponse struct {
 	doc Document
 }

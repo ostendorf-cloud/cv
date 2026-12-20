@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Package metrics holds the Prometheus metrics of cvd and their registry: the HTTP requests
-// by route template and status, their duration, and the requests for the document.
+// by route template and status, their duration, the requests for the document and the GitHub
+// lookups.
 package metrics
 
 import (
@@ -12,6 +13,8 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+
+	"github.com/ostendorf-cloud/cv/internal/github"
 )
 
 // The values of the label result of cvd_document_requests_total. Every label value of the
@@ -30,7 +33,11 @@ type Metrics struct {
 	duration  *prometheus.HistogramVec
 	documents *prometheus.CounterVec
 	pdfs      *prometheus.CounterVec
+	lookups   *prometheus.CounterVec
 }
+
+// *Metrics counts the lookups of the GitHub client, so internal/github needs no Prometheus.
+var _ github.Recorder = (*Metrics)(nil)
 
 // New creates the registry with the metrics and the Go and process collectors.
 func New() *Metrics {
@@ -53,6 +60,10 @@ func New() *Metrics {
 			Name: "cvd_pdf_requests_total",
 			Help: "Requests for the PDF by language and result.",
 		}, []string{"lang", "result"}),
+		lookups: prometheus.NewCounterVec(prometheus.CounterOpts{
+			Name: "cvd_github_lookups_total",
+			Help: "Repositories looked up on GitHub by result. Answers from the cache of a client are not counted.",
+		}, []string{"result"}),
 	}
 	m.registry.MustRegister(
 		collectors.NewGoCollector(),
@@ -61,6 +72,7 @@ func New() *Metrics {
 		m.duration,
 		m.documents,
 		m.pdfs,
+		m.lookups,
 	)
 	// Every combination exists from the start, so a rate has a first sample.
 	for _, lang := range []string{"de", "en"} {
@@ -70,6 +82,9 @@ func New() *Metrics {
 		for _, result := range []string{ResultOK, ResultNotModified, ResultUnavailable} {
 			m.pdfs.WithLabelValues(lang, result)
 		}
+	}
+	for _, result := range []string{github.ResultOK, github.ResultError} {
+		m.lookups.WithLabelValues(result)
 	}
 	return m
 }
@@ -99,4 +114,14 @@ func (m *Metrics) ObserveDocument(lang, result string) {
 // ResultOK, ResultNotModified or ResultUnavailable, as the handler checked before.
 func (m *Metrics) ObservePDF(lang, result string) {
 	m.pdfs.WithLabelValues(lang, result).Inc()
+}
+
+// Lookup counts one repository looked up on GitHub. result is github.ResultOK or
+// github.ResultError, as the client reports it. Any other value counts as an error, so the
+// label stays bounded.
+func (m *Metrics) Lookup(result string) {
+	if result != github.ResultOK {
+		result = github.ResultError
+	}
+	m.lookups.WithLabelValues(result).Inc()
 }

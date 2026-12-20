@@ -20,6 +20,14 @@ imagePullPolicy: "IfNotPresent"
 replicaCount: 1
 # -- Log level: `debug`, `info`, `warn` or `error` (`CVD_LOG_LEVEL`).
 logLevel: "info"
+# -- Add each project's languages and latest release from GitHub to the documents, and refresh them (`CVD_GITHUB_ENABLED`). The pod needs egress to `api.github.com:443`. The `NetworkPolicy` of the chart limits ingress only, so it does not block this, but a cluster policy that denies egress must allow it. With `false` the service makes no GitHub call.
+githubEnabled: true
+# -- Time between two refreshes of the GitHub data, a Go duration from `1m` to `168h` (`CVD_GITHUB_REFRESH_INTERVAL`). Without a token one refresh makes two calls per project, against GitHub's limit of 60 calls an hour for anonymous calls.
+githubRefreshInterval: "1h"
+# -- Name of an existing Secret that holds a GitHub token. The chart mounts it as a file and sets `CVD_GITHUB_TOKEN_FILE`. Empty means anonymous calls. The token needs no scope: the service reads public repositories only.
+githubTokenSecretName: ""
+# -- Key of the token in the Secret.
+githubTokenSecretKey: "token"
 # -- More environment variables of the service, in the form of a container `env` list. An entry may use `valueFrom`.
 extraEnv: []
 # -- More volumes of the pod.

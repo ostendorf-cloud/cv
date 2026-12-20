@@ -9,16 +9,9 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/ostendorf-cloud/cv/internal/github"
 )
-
-var repoName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]*/([A-Za-z0-9._-]+)$`)
-
-// validRepo reports whether repo is spelled owner/name. A name made only of dots is
-// refused, so no path segment can climb out of /repos/<owner>/<name>.
-func validRepo(repo string) bool {
-	m := repoName.FindStringSubmatch(repo)
-	return m != nil && strings.Trim(m[1], ".") != ""
-}
 
 // validator collects every problem found while checking one Document,
 // instead of stopping at the first, the same way the configuration of cvd
@@ -96,7 +89,7 @@ func Validate(doc Document, source string) error {
 		ref := entryRef("projects", i, e.ID)
 		v.required(ref, "id", e.ID)
 		v.required(ref, "github_repo", e.GithubRepo)
-		if strings.TrimSpace(e.GithubRepo) != "" && !validRepo(e.GithubRepo) {
+		if strings.TrimSpace(e.GithubRepo) != "" && !github.ValidRepo(e.GithubRepo) {
 			v.fail(ref, "github_repo: %q is not spelled owner/name", e.GithubRepo)
 		}
 		v.required(ref, "description", e.Description)

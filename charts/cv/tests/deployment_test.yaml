@@ -77,6 +77,63 @@ tests:
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_PDF_DIR, value: "/pdf" } }
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_LOG_LEVEL, value: debug } }
 
+  - it: turns GitHub on, refreshes every hour and mounts no token by default
+    asserts:
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_GITHUB_ENABLED, value: "true" } }
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_GITHUB_REFRESH_INTERVAL, value: "1h" } }
+      - notContains: { path: 'spec.template.spec.containers[0].env', any: true, content: { name: CVD_GITHUB_TOKEN_FILE } }
+      - notExists: { path: spec.template.spec.volumes }
+      - notExists: { path: 'spec.template.spec.containers[0].volumeMounts' }
+
+  - it: turns GitHub off
+    set: { githubEnabled: false }
+    asserts:
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_GITHUB_ENABLED, value: "false" } }
+
+  - it: takes the refresh interval from the values
+    set: { githubRefreshInterval: "90m" }
+    asserts:
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_GITHUB_REFRESH_INTERVAL, value: "90m" } }
+
+  - it: mounts the token Secret as a file and points the service at it
+    set: { githubTokenSecretName: gh }
+    asserts:
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_GITHUB_TOKEN_FILE, value: /var/run/secrets/cv/github/token } }
+      - contains:
+          path: 'spec.template.spec.containers[0].volumeMounts'
+          content: { name: github-token, mountPath: /var/run/secrets/cv/github, readOnly: true }
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: github-token
+            secret:
+              secretName: gh
+              items:
+                - { key: token, path: token }
+      # The token is a file. It is never an environment variable of the pod.
+      - notContains: { path: 'spec.template.spec.containers[0].env', any: true, content: { valueFrom: {} } }
+
+  - it: takes the key of the token from the values
+    set: { githubTokenSecretName: gh, githubTokenSecretKey: pat }
+    asserts:
+      - equal: { path: 'spec.template.spec.volumes[0].secret.items[0].key', value: pat }
+
+  - it: keeps the extra volumes and mounts beside the token
+    set:
+      githubTokenSecretName: gh
+      extraVolumes: [{ name: scratch, emptyDir: {} }]
+      extraVolumeMounts: [{ name: scratch, mountPath: /scratch }]
+    asserts:
+      - lengthEqual: { path: spec.template.spec.volumes, count: 2 }
+      - lengthEqual: { path: 'spec.template.spec.containers[0].volumeMounts', count: 2 }
+      - equal: { path: 'spec.template.spec.volumes[1].name', value: scratch }
+
+  - it: mounts no token with GitHub off
+    set: { githubEnabled: false, githubTokenSecretName: gh }
+    asserts:
+      - notExists: { path: spec.template.spec.volumes }
+      - notContains: { path: 'spec.template.spec.containers[0].env', any: true, content: { name: CVD_GITHUB_TOKEN_FILE } }
+
   - it: carries no secret
     asserts:
       - notContains: { path: 'spec.template.spec.containers[0].env', any: true, content: { valueFrom: {} } }

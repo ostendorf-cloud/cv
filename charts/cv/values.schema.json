@@ -56,6 +56,23 @@
         "error"
       ]
     },
+    "githubEnabled": {
+      "type": "boolean"
+    },
+    "githubRefreshInterval": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^([0-9]+h)?([0-9]+m)?([0-9]+s)?$"
+    },
+    "githubTokenSecretName": {
+      "type": "string",
+      "pattern": "^([a-z0-9]([-a-z0-9.]*[a-z0-9])?)?$"
+    },
+    "githubTokenSecretKey": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[-._a-zA-Z0-9]+$"
+    },
     "extraEnv": {
       "type": "array",
       "items": {

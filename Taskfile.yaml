@@ -144,6 +144,7 @@ tasks:
     cmds:
       - for:
           - {pkg: ./internal/config, target: FuzzListenAddr}
+          - {pkg: ./internal/config, target: FuzzRefreshInterval}
           - {pkg: ./internal/cv, target: FuzzParse}
         cmd: go test {{.ITEM.pkg}} -run '^$' -fuzz '^{{.ITEM.target}}$' -fuzztime={{.FUZZTIME}}
 
@@ -267,6 +268,8 @@ tasks:
       CVD_LISTEN_ADDR: 127.0.0.1:8080
       CVD_METRICS_ADDR: 127.0.0.1:9090
       CVD_LOG_LEVEL: debug
+      # Local runs stay offline.
+      CVD_GITHUB_ENABLED: "false"
     cmds:
       - air
 
