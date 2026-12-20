@@ -1,0 +1,27 @@
+cv {{ .Chart.AppVersion }} is installed as {{ .Release.Name }} in {{ .Release.Namespace }}.
+
+The Service {{ include "cv.componentName" (dict "root" . "component" "api") }} serves the curriculum vitae at /v1/cv?lang=de|en on port 8080.
+{{- with include "cv.publicUrl" . }}
+Public address: {{ . }}/v1/cv
+{{- else }}
+The chart has no host set, so the service is reachable inside the cluster only. A website calls
+  http://{{ include "cv.componentName" (dict "root" . "component" "api") }}.{{ .Release.Namespace }}.svc:8080/v1/cv?lang=en
+from its server.
+{{- end }}
+
+Wait for the deployment:
+  kubectl --namespace {{ .Release.Namespace }} rollout status deployment/{{ include "cv.componentName" (dict "root" . "component" "api") }}
+
+Check the Service from inside the cluster:
+  helm test {{ .Release.Name }} --namespace {{ .Release.Namespace }}
+{{- if include "cv.path" . }}
+
+The service answers /v1 only. The route must remove the prefix {{ include "cv.path" . }}. The HTTPRoute of the chart does that.
+An Ingress needs the rewrite annotation of your controller in ingressAnnotations.
+{{- end }}
+{{- if not .Values.ingressEnabled }}
+{{- if not .Values.httpRouteEnabled }}
+
+The chart created no Ingress and no HTTPRoute. Route a host to the Service yourself, or call it inside the cluster.
+{{- end }}
+{{- end }}

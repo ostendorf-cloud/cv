@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: LicenseRef-Proprietary
+suite: container hardening switch
+templates:
+  - templates/deployment.yaml
+  - templates/tests/test-health.yaml
+values:
+  - ../ci/minimal-values.yaml
+release:
+  name: wk
+chart:
+  version: 9.9.9
+  appVersion: 9.9.9
+tests:
+  - it: hardens the pod and the container by default
+    template: templates/deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value: { fsGroup: 65532, runAsGroup: 65532, runAsNonRoot: true, runAsUser: 65532, seccompProfile: { type: RuntimeDefault } }
+      - equal:
+          path: 'spec.template.spec.containers[0].securityContext'
+          value: { allowPrivilegeEscalation: false, capabilities: { drop: ["ALL"] }, readOnlyRootFilesystem: true }
+      - equal: { path: spec.template.spec.automountServiceAccountToken, value: false }
+
+  - it: ignores the security context values while the hardening is on
+    template: templates/deployment.yaml
+    set:
+      podSecurityContext: { runAsUser: 1000 }
+      securityContext: { privileged: true }
+    asserts:
+      - equal: { path: spec.template.spec.securityContext.runAsUser, value: 65532 }
+      - equal: { path: 'spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation', value: false }
+      - notExists: { path: 'spec.template.spec.containers[0].securityContext.privileged' }
+
+  - it: sets no security context with the hardening off and no values
+    template: templates/deployment.yaml
+    set:
+      hardeningEnabled: false
+    asserts:
+      - notExists: { path: spec.template.spec.securityContext }
+      - notExists: { path: 'spec.template.spec.containers[0].securityContext' }
+
+  - it: passes the security context values through with the hardening off
+    template: templates/deployment.yaml
+    set:
+      hardeningEnabled: false
+      podSecurityContext: { runAsUser: 1000, fsGroup: 2000 }
+      securityContext: { readOnlyRootFilesystem: false }
+    asserts:
+      - equal: { path: spec.template.spec.securityContext, value: { runAsUser: 1000, fsGroup: 2000 } }
+      - equal: { path: 'spec.template.spec.containers[0].securityContext', value: { readOnlyRootFilesystem: false } }
+
+  - it: hardens the test pod like the pod it tests
+    template: templates/tests/test-health.yaml
+    asserts:
+      - equal: { path: spec.securityContext.runAsNonRoot, value: true }
+      - equal: { path: 'spec.containers[0].securityContext.readOnlyRootFilesystem', value: true }
+
+  - it: lets the test pod follow the switch
+    template: templates/tests/test-health.yaml
+    set:
+      hardeningEnabled: false
+    asserts:
+      - notExists: { path: spec.securityContext }
+      - notExists: { path: 'spec.containers[0].securityContext' }

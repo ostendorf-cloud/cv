@@ -1,0 +1,140 @@
+# SPDX-License-Identifier: LicenseRef-Proprietary
+suite: optional resources
+templates:
+  - templates/ingress.yaml
+  - templates/httproute.yaml
+  - templates/pdb.yaml
+  - templates/networkpolicy.yaml
+  - templates/servicemonitor.yaml
+values:
+  - ../ci/all-values.yaml
+release:
+  name: wk
+chart:
+  version: 9.9.9
+  appVersion: 9.9.9
+tests:
+  - it: creates an Ingress with class, TLS and the path
+    asserts:
+      - equal: { path: spec.ingressClassName, value: nginx }
+        template: templates/ingress.yaml
+      - equal: { path: 'spec.rules[0].host', value: cv.example.com }
+        template: templates/ingress.yaml
+      - equal: { path: 'spec.tls[0].secretName', value: cv-tls }
+        template: templates/ingress.yaml
+      - equal: { path: 'spec.rules[0].http.paths[0].path', value: /api }
+        template: templates/ingress.yaml
+      - equal: { path: 'spec.rules[0].http.paths[0].pathType', value: Prefix }
+        template: templates/ingress.yaml
+      - equal: { path: 'spec.rules[0].http.paths[0].backend.service.name', value: wk-cv-api }
+        template: templates/ingress.yaml
+      - equal: { path: 'metadata.annotations["example.com/annotation"]', value: value }
+        template: templates/ingress.yaml
+
+  - it: uses the rule path of the controller when it is set
+    set: { ingressRulePath: "/api(/|$)(.*)" }
+    asserts:
+      - equal: { path: 'spec.rules[0].http.paths[0].path', value: "/api(/|$)(.*)" }
+        template: templates/ingress.yaml
+      - equal: { path: 'spec.rules[0].http.paths[0].pathType', value: ImplementationSpecific }
+        template: templates/ingress.yaml
+
+  - it: serves the root without a path
+    set: { ingressPath: "" }
+    asserts:
+      - equal: { path: 'spec.rules[0].http.paths[0].path', value: / }
+        template: templates/ingress.yaml
+      # The route keeps the path of the host, so it has no rewrite.
+      - equal: { path: 'spec.rules[0].matches[0].path.value', value: / }
+        template: templates/httproute.yaml
+      - notExists: { path: 'spec.rules[0].filters' }
+        template: templates/httproute.yaml
+
+  - it: creates no Ingress and no HTTPRoute by default
+    set:
+      ingressEnabled: false
+      httpRouteEnabled: false
+    asserts:
+      - hasDocuments: { count: 0 }
+        template: templates/ingress.yaml
+      - hasDocuments: { count: 0 }
+        template: templates/httproute.yaml
+
+  - it: creates none without a host
+    set: { ingressHost: "" }
+    asserts:
+      - hasDocuments: { count: 0 }
+        template: templates/ingress.yaml
+      - hasDocuments: { count: 0 }
+        template: templates/httproute.yaml
+
+  - it: leaves out the TLS block without a secret name
+    set: { ingressTlsSecret: "" }
+    asserts:
+      - notExists: { path: spec.tls }
+        template: templates/ingress.yaml
+
+  - it: creates an HTTPRoute that removes the path prefix
+    asserts:
+      - equal: { path: 'spec.hostnames[0]', value: cv.example.com }
+        template: templates/httproute.yaml
+      - equal: { path: 'spec.parentRefs[0].name', value: gateway }
+        template: templates/httproute.yaml
+      - equal: { path: 'spec.rules[0].matches[0].path.value', value: /api }
+        template: templates/httproute.yaml
+      - equal: { path: 'spec.rules[0].filters[0].urlRewrite.path.replacePrefixMatch', value: / }
+        template: templates/httproute.yaml
+      - equal: { path: 'spec.rules[0].backendRefs[0].name', value: wk-cv-api }
+        template: templates/httproute.yaml
+      - equal: { path: 'spec.rules[0].backendRefs[0].port', value: 8080 }
+        template: templates/httproute.yaml
+
+  - it: creates a PodDisruptionBudget
+    asserts:
+      - equal: { path: spec.maxUnavailable, value: 1 }
+        template: templates/pdb.yaml
+      - equal: { path: 'spec.selector.matchLabels["app.kubernetes.io/component"]', value: api }
+        template: templates/pdb.yaml
+
+  - it: creates a ServiceMonitor for the metrics Service
+    asserts:
+      - equal: { path: metadata.labels.release, value: prometheus }
+        template: templates/servicemonitor.yaml
+      - equal: { path: 'spec.endpoints[0].port', value: metrics }
+        template: templates/servicemonitor.yaml
+      - equal: { path: 'spec.selector.matchLabels["cv.ostendorf.dev/role"]', value: metrics }
+        template: templates/servicemonitor.yaml
+
+  - it: limits the ingress and opens the named sources
+    asserts:
+      - equal: { path: spec.policyTypes, value: [Ingress] }
+        template: templates/networkpolicy.yaml
+      - equal: { path: 'spec.ingress[0].from[0].podSelector.matchLabels["app.kubernetes.io/component"]', value: test }
+        template: templates/networkpolicy.yaml
+      - equal: { path: 'spec.ingress[1].from[0].namespaceSelector.matchLabels["kubernetes.io/metadata.name"]', value: websites }
+        template: templates/networkpolicy.yaml
+      - equal: { path: 'spec.ingress[2].ports[0].port', value: metrics }
+        template: templates/networkpolicy.yaml
+
+  - it: opens the HTTP port to every source and the metrics port to none by default
+    set:
+      networkPolicyIngressFrom: []
+      networkPolicyMetricsFrom: []
+    asserts:
+      - lengthEqual: { path: spec.ingress, count: 2 }
+        template: templates/networkpolicy.yaml
+      - notExists: { path: 'spec.ingress[1].from' }
+        template: templates/networkpolicy.yaml
+
+  - it: creates none of them when they are off
+    set:
+      podDisruptionBudgetEnabled: false
+      networkPolicyEnabled: false
+      serviceMonitorEnabled: false
+    asserts:
+      - hasDocuments: { count: 0 }
+        template: templates/pdb.yaml
+      - hasDocuments: { count: 0 }
+        template: templates/networkpolicy.yaml
+      - hasDocuments: { count: 0 }
+        template: templates/servicemonitor.yaml

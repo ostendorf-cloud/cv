@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: LicenseRef-Proprietary
+
+# -- Replaces the chart name in resource names.
+nameOverride: ""
+# -- Replaces the whole resource name prefix.
+fullnameOverride: ""
+# -- Names of existing image pull Secrets, for example `[{name: registry-pull}]`.
+imagePullSecrets: []
+
+# -- Repository of the image of the service `cvd`.
+imageRepository: "ghcr.io/ostendorf-cloud/cv-api"
+# -- Tag of the image. Empty means the `appVersion` of the chart.
+imageTag: ""
+# -- Digest of the image, for example `sha256:...`. It replaces the tag.
+imageDigest: ""
+# -- Pull policy of the image.
+imagePullPolicy: "IfNotPresent"
+
+# -- Number of pods. The service is stateless: every pod renders the same documents from the data in its image.
+replicaCount: 1
+# -- Log level: `debug`, `info`, `warn` or `error` (`CVD_LOG_LEVEL`).
+logLevel: "info"
+# -- More environment variables of the service, in the form of a container `env` list. An entry may use `valueFrom`.
+extraEnv: []
+# -- More volumes of the pod.
+extraVolumes: []
+# -- More volume mounts of the container.
+extraVolumeMounts: []
+# -- Seconds the pod waits in `preStop` before the service gets `SIGTERM`. The service stops accepting at once, so this gives the Service time to drop the pod from its endpoints and a rolling update does not produce failed requests. The pod gets this plus 30 seconds to stop. Needs Kubernetes 1.30.
+preStopSleepSeconds: 5
+
+# -- Host of the Ingress and the HTTPRoute. Empty creates none. The websites call the service inside the cluster, so the default is no host.
+ingressHost: ""
+# -- Path prefix of the service on its host, for example `/api`. Empty means the root. The service always speaks `/v1`: the HTTPRoute removes the prefix with a `URLRewrite` filter, and an Ingress needs the rewrite annotation of its controller in `ingressAnnotations`.
+ingressPath: ""
+# -- Annotations of the Ingress, for example the path rewrite of the controller.
+ingressAnnotations: {}
+# -- The path of the Ingress rule when it differs from the prefix. ingress-nginx removes a prefix with a regular expression, for example `/api(/|$)(.*)`. The rule then has the path type `ImplementationSpecific`. Empty uses `ingressPath` with the path type `Prefix`.
+ingressRulePath: ""
+# -- Name of the TLS Secret of the host. Empty adds no TLS block.
+ingressTlsSecret: ""
+# -- Create an Ingress for the host.
+ingressEnabled: false
+# -- Ingress class, for example `nginx` or `traefik`. Empty uses the default class.
+ingressClassName: ""
+
+# -- Create a Gateway API HTTPRoute for the host. The chart does not create the Gateway.
+httpRouteEnabled: false
+# -- Parent references of the HTTPRoute, for example `[{name: gateway, namespace: infra}]`.
+httpRouteParentRefs: []
+
+# -- Service type of the Service that carries the HTTP port. The metrics port has a Service of its own, always of type ClusterIP.
+serviceType: "ClusterIP"
+
+# -- Create a ServiceAccount.
+serviceAccountCreate: true
+# -- Name of the ServiceAccount. Empty means the name of the component.
+serviceAccountName: ""
+# -- Annotations of the ServiceAccount.
+serviceAccountAnnotations: {}
+
+# -- Resources of the container. Empty by default. Example: `{requests: {cpu: 20m, memory: 32Mi}, limits: {memory: 64Mi}}`.
+resources: {}
+# -- Annotations of the pods.
+podAnnotations: {}
+# -- Labels of the pods.
+podLabels: {}
+# -- Harden the pod and the container: non-root user 65532, read-only root file system, no privilege escalation, all capabilities dropped, seccomp `RuntimeDefault`. With `false` the chart sets only `podSecurityContext` and `securityContext`. The test pod follows it.
+hardeningEnabled: true
+# -- Security context of the pod. Used only with `hardeningEnabled: false`.
+podSecurityContext: {}
+# -- Security context of the container. Used only with `hardeningEnabled: false`.
+securityContext: {}
+# -- Node selector of the pods.
+nodeSelector: {}
+# -- Tolerations of the pods.
+tolerations: []
+# -- Affinity of the pods.
+affinity: {}
+
+# -- Create a PodDisruptionBudget.
+podDisruptionBudgetEnabled: false
+# -- Pods that may be unavailable during a voluntary disruption.
+podDisruptionBudgetMaxUnavailable: 1
+
+# -- Create a NetworkPolicy. It limits ingress only.
+networkPolicyEnabled: false
+# -- Peers that may reach the HTTP port, in the form of `NetworkPolicy` `from` entries. Empty allows every source.
+networkPolicyIngressFrom: []
+# -- Peers that may reach the metrics port, in the form of `NetworkPolicy` `from` entries. Empty creates no rule for the port, so no source may reach it.
+networkPolicyMetricsFrom: []
+
+# -- Create a ServiceMonitor. It needs the CRD of the Prometheus Operator.
+serviceMonitorEnabled: false
+# -- Scrape interval.
+serviceMonitorInterval: "30s"
+# -- Extra labels of the ServiceMonitor, for example the release label the operator selects on.
+serviceMonitorLabels: {}

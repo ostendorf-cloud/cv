@@ -1,0 +1,32 @@
+{{ template "chart.header" . }}
+
+{{ template "chart.description" . }}
+
+{{- /* The version is not part of this file: a release changes it, and the file would go stale. */}}
+
+{{ template "chart.homepageLine" . }}
+
+The image holds the data of the curriculum vitae, so a new release of the chart and the image brings new data. The service has no database and no secret.
+
+## Calling the service
+
+The websites read the data from their server, inside the cluster, so the chart creates no Ingress and no HTTPRoute by default. A website calls the Service:
+
+```
+GET http://<release>-cv-api.<namespace>.svc:8080/v1/cv?lang=en
+```
+
+`lang` is `de` or `en`, and `de` is the default. The answer carries an `ETag`, and a request with a matching `If-None-Match` is answered with 304.
+
+## Hosts and paths
+
+With `ingressHost` set, `ingressEnabled` creates an Ingress and `httpRouteEnabled` creates a Gateway API HTTPRoute. The service answers only `/v1`. With `ingressPath: /api` the public path is `/api/v1/cv`, and the route removes its prefix:
+
+- The HTTPRoute of the chart has a `URLRewrite` filter with `ReplacePrefixMatch: /`.
+- An Ingress needs the rewrite of its controller, set in `ingressAnnotations`. For ingress-nginx set `ingressRulePath: /api(/|$)(.*)` and the annotations `nginx.ingress.kubernetes.io/use-regex: "true"` and `nginx.ingress.kubernetes.io/rewrite-target: /$2`. For Traefik create a `StripPrefix` middleware and name it in `traefik.ingress.kubernetes.io/router.middlewares`.
+
+{{ template "chart.sourcesSection" . }}
+
+{{ template "chart.requirementsSection" . }}
+
+{{ template "chart.valuesSection" . }}
