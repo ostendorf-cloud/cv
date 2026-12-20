@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Command cv checks the data of Simon Ostendorf's curriculum vitae and renders it:
-// `validate`, `render json`, `render readme` and `version`.
+// `validate`, `render json`, `render readme`, `suggest-skills` and `version`.
 package main
 
 import (
@@ -37,7 +37,7 @@ func main() {
 type usageError struct{ error }
 
 func execute(args []string, stdout, stderr io.Writer) int {
-	root := command(stdout)
+	root := command(stdout, stderr)
 	root.SetArgs(args)
 	root.SetOut(stdout)
 	root.SetErr(stderr)
@@ -56,11 +56,11 @@ func execute(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-func command(stdout io.Writer) *cobra.Command {
+func command(stdout, stderr io.Writer) *cobra.Command {
 	root := &cobra.Command{
 		Use:     "cv",
 		Short:   "Validate and render the curriculum vitae",
-		Long:    "cv checks data/cv.de.yaml and data/cv.en.yaml against the data model and renders them as JSON.",
+		Long:    "cv checks data/cv.de.yaml and data/cv.en.yaml against the data model, renders them as JSON and\nsuggests skills from the languages GitHub reports for the projects.",
 		Version: version + " (" + revision + ")",
 		Args:    cobra.NoArgs,
 		RunE:    func(cmd *cobra.Command, _ []string) error { return cmd.Help() },
@@ -90,7 +90,7 @@ func command(stdout io.Writer) *cobra.Command {
 	renderJSON.Flags().StringVar(&out, "out", "rendered", "directory the JSON documents are written to")
 	render.AddCommand(renderJSON, readmeCommand(stdout))
 
-	root.AddCommand(validate, render, &cobra.Command{
+	root.AddCommand(validate, render, suggestCommand(stdout, stderr), &cobra.Command{
 		Use:   "version",
 		Short: "Print the version and the revision",
 		Args:  cobra.NoArgs,
