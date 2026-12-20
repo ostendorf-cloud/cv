@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Command cv checks the data of Simon Ostendorf's curriculum vitae and renders it:
-// `validate`, `render json` and `version`.
+// `validate`, `render json`, `render pdf` and `version`.
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -90,6 +92,32 @@ func command(stdout io.Writer) *cobra.Command {
 	renderJSON.Flags().StringVar(&out, "out", "rendered", "directory the JSON documents are written to")
 	render.AddCommand(renderJSON)
 
+	var pdfDir, pdfOut, typst, photo string
+	var typstTimeout time.Duration
+	renderPDF := &cobra.Command{
+		Use:   "pdf",
+		Short: "Write cv.de.pdf and cv.en.pdf",
+		Long: "pdf validates both data files, fills the typst template and runs \"typst compile\" with the binary --typst names,\n" +
+			"found on PATH by default. mise installs it. --photo names the JPEG portrait of the header, and an empty\n" +
+			"value renders without one. --typst-timeout stops a compile that runs too long.\n" +
+			"When the data is invalid or a compile fails it writes nothing.",
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if typstTimeout <= 0 {
+				return usageError{fmt.Errorf("cv: --typst-timeout must be positive, got %s", typstTimeout)}
+			}
+			return runRenderPDF(cmd.Context(), stdout, pdfOptions{
+				dir: pdfDir, out: pdfOut, typst: typst, photo: photo, timeout: typstTimeout,
+			})
+		},
+	}
+	renderPDF.Flags().StringVar(&pdfDir, "dir", "data", "directory that holds cv.de.yaml and cv.en.yaml")
+	renderPDF.Flags().StringVar(&pdfOut, "out", "rendered", "directory the PDFs are written to")
+	renderPDF.Flags().StringVar(&typst, "typst", "typst", "the typst binary")
+	renderPDF.Flags().StringVar(&photo, "photo", "assets/portrait.jpg", "JPEG portrait of the header, empty for none")
+	renderPDF.Flags().DurationVar(&typstTimeout, "typst-timeout", time.Minute, "how long one typst compile may run")
+	render.AddCommand(renderPDF)
+
 	root.AddCommand(validate, render, &cobra.Command{
 		Use:   "version",
 		Short: "Print the version and the revision",
@@ -134,6 +162,56 @@ func runRenderJSON(stdout io.Writer, dir, out string) error {
 	}
 	for _, lang := range cv.Languages {
 		path := filepath.Join(out, cv.JSONFileName(lang))
+		if err := os.WriteFile(path, rendered[lang], 0o600); err != nil {
+			return fmt.Errorf("cv: %w", err)
+		}
+		if _, err := fmt.Fprintln(stdout, path); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// pdfOptions are the settings of `render pdf`.
+type pdfOptions struct {
+	dir, out, typst, photo string
+	timeout                time.Duration
+}
+
+// runRenderPDF renders both languages before it writes either, so a failure leaves no half set.
+// The expiry of a certificate and the date of the footer are judged at the time of the run.
+func runRenderPDF(ctx context.Context, stdout io.Writer, opts pdfOptions) error {
+	de, en, err := load(opts.dir)
+	if err != nil {
+		return err
+	}
+	var photo []byte
+	if opts.photo != "" {
+		if photo, err = cv.LoadPhoto(opts.photo); err != nil {
+			return err
+		}
+	}
+	docs := map[string]cv.Document{"de": de, "en": en}
+	now := time.Now().UTC()
+	rendered := make(map[string][]byte, len(cv.Languages))
+	for _, lang := range cv.Languages {
+		source, err := cv.RenderTypst(docs[lang], lang, cv.TypstOptions{Now: now, Photo: photo != nil})
+		if err != nil {
+			return err
+		}
+		compileCtx, cancel := context.WithTimeout(ctx, opts.timeout)
+		pdf, err := cv.CompilePDF(compileCtx, opts.typst, source, photo)
+		cancel()
+		if err != nil {
+			return err
+		}
+		rendered[lang] = pdf
+	}
+	if err := os.MkdirAll(opts.out, 0o750); err != nil {
+		return fmt.Errorf("cv: %w", err)
+	}
+	for _, lang := range cv.Languages {
+		path := filepath.Join(opts.out, cv.PDFFileName(lang))
 		if err := os.WriteFile(path, rendered[lang], 0o600); err != nil {
 			return fmt.Errorf("cv: %w", err)
 		}
