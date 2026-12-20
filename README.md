@@ -23,8 +23,8 @@
 
 The content lives in two YAML files, `data/cv.de.yaml` and `data/cv.en.yaml`. Two programs work on them:
 
-- `cv` checks the files and renders them as JSON. `cv validate` reports every problem and fails on an invalid file or a pair that differs in structure.
-- `cvd` serves the same JSON from the data in its image: `GET /v1/cv?lang=de|en`. The answer carries an `ETag`, and a request with a matching `If-None-Match` gets 304. It has health checks, metrics at `/metrics` and logs in JSON.
+- `cv` checks the files and renders them as JSON. `cv validate` reports every problem and fails on an invalid file or a pair that differs in structure. `cv suggest-skills` prints the skills that are missing or stale against the languages GitHub reports for the projects, and writes nothing.
+- `cvd` serves the same JSON from the data in its image: `GET /v1/cv?lang=de|en`. The answer carries an `ETag`, and a request with a matching `If-None-Match` gets 304. It adds each project's languages and latest release from GitHub and refreshes them every hour, and keeps the last good data when GitHub fails. `cvd` calls GitHub only when it is enabled, and the first answer does not wait for it. It has health checks, metrics at `/metrics` and logs in JSON.
 
 The websites that show the curriculum vitae read it from `cvd` at run time, so a change of the data reaches them with a release of the image and not with a build of each site.
 
