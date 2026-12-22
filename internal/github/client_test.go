@@ -242,15 +242,15 @@ func TestClient_Repo(t *testing.T) {
 				}
 			},
 		}
-		c, f := newClient(t, routes, Config{CallTimeout: 50 * time.Millisecond})
+		c, _ := newClient(t, routes, Config{CallTimeout: 50 * time.Millisecond})
 		t.Cleanup(func() { close(release) })
 		for _, repo := range []string{"example/alpha", "example/beta", "example/gamma"} {
 			if _, err := c.Repo(context.Background(), repo); !errors.Is(err, context.DeadlineExceeded) {
 				t.Fatalf("%s: err = %v, want context.DeadlineExceeded", repo, err)
 			}
 		}
-		if n := f.count(); n != 1 {
-			t.Errorf("calls = %d, want 1: a dead upstream costs one timeout", n)
+		if c.calls != 1 {
+			t.Errorf("calls = %d, want 1: a dead upstream costs one timeout", c.calls)
 		}
 	})
 
