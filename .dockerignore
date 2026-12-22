@@ -5,5 +5,7 @@
 !internal
 !data
 !assets
+!LICENSE
+!NOTICE
 !mise.toml
 **/.env*

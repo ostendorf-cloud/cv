@@ -1,8 +1,31 @@
 # Notice
 
-LICENSE, the Apache License 2.0, covers the software in this repository. The
-file data/LICENSE covers the curriculum vitae in the directory data. This file
-covers everything in and around the repository that neither of them does.
+LICENSE, the Apache License 2.0, covers the code in this repository. It does not
+cover the content listed under "Content" or the third party components.
+
+## Content
+
+Copyright (c) 2026 Simon Ostendorf. All rights reserved.
+
+The content is:
+
+- `data/`: the curriculum vitae in German and English, texts and personal data
+- `assets/portrait.jpg`: the portrait, which the PDF carries
+- `.github/assets/wordmark.svg` and `.github/assets/wordmark-dark.svg`: the logo
+
+The content is not open source and it is not free software.
+
+No permission is granted to any person to use, copy, modify, merge, publish,
+distribute, sublicense or sell the content or any part of it, in any form,
+except where the copyright holder has granted that permission separately and in
+writing.
+
+Receiving a copy of this repository, or of anything built from it, grants no
+license to the content.
+
+The reservation also covers every document rendered from the data (JSON, PDF,
+the profile README block) and the copies in the container image, where the data
+is in `/data` and the PDFs are in `/pdf`.
 
 ## Third party components
 
@@ -29,15 +52,3 @@ Each dependency's full licence text ships with the dependency itself, in the
 Go module cache, and is not reproduced here. The complete set, including
 transitive dependencies, is whatever `go.mod` and `go.sum` resolve to at a
 given commit; those two files are the authoritative list, not this one.
-
-## Career data
-
-The directory data holds one person's own curriculum vitae: employment
-history, education, skills and projects belonging to Simon Ostendorf. It
-identifies a specific person and is not licensed to anyone else: see
-data/LICENSE. The image of the service carries a copy of it and the service
-serves it, and that does not change its terms. Reusing it for another
-person's CV would misidentify whose career it describes.
-
-The file assets/portrait.jpg shows Simon Ostendorf. The PDF carries it. It is not
-licensed for reuse.

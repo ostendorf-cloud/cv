@@ -73,4 +73,4 @@ The workflow `profile-readme` proposes the block to the profile repository as a 
 
 ## 📄 License
 
-The code is under the [Apache License 2.0](LICENSE). The curriculum vitae in `data/` is the data of one person and is proprietary: [data/LICENSE](data/LICENSE) grants no right to reuse it. See also [NOTICE](NOTICE).
+The code is under the [Apache License 2.0](LICENSE). The content (the curriculum vitae in `data/`, the portrait and the wordmarks) is all rights reserved: see [NOTICE](NOTICE).

@@ -27,7 +27,7 @@ from pathlib import Path
 # Paths that stay without a header, a directory prefix or a file. One reason each.
 EXEMPT_PATHS: tuple[str, ...] = (
     # The content of the curriculum vitae. The files are data, copied byte for byte from the
-    # earlier repository, and a comment line is no part of them. data/LICENSE covers them.
+    # earlier repository, and a comment line is no part of them. NOTICE reserves them.
     "data/",
 )
 
