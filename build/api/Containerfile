@@ -56,6 +56,8 @@ COPY --from=build /src/data /data
 # The PDFs of the stage pdf. The image holds no typst.
 COPY --from=pdf /out/pdf /pdf
 ENV CVD_PDF_DIR=/pdf
+# The image carries content, so the terms travel with it.
+COPY LICENSE NOTICE /
 
 USER 65532:65532
 EXPOSE 8080 9090

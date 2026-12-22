@@ -1,6 +1,6 @@
 # Contributing
 
-The code is under the Apache License 2.0, see [LICENSE](LICENSE). The data in `data/` is proprietary, see [data/LICENSE](data/LICENSE). Contributions to the code are under the Apache License 2.0. This page is for the owner and for agents that work on the repository.
+The code is under the Apache License 2.0, see [LICENSE](LICENSE). The content is all rights reserved, see [NOTICE](NOTICE). Contributions to the code are under the Apache License 2.0. This page is for the owner and for agents that work on the repository.
 
 ## Set up
 
