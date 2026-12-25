@@ -6,10 +6,10 @@ experience:
     title: DevOps- und Cloud-Engineer
     start: "2026-03"
     summary: >
-      Plattformaufbau, Entwicklung und vor allem DevOps, Cloud-Migration und Beratung für unterschiedliche Kunden. In
-      meinen Projekten baue und betreibe ich Plattformen wie eine OpenStack-Plattform mit Kolla-Ansible und Ansible,
-      erstelle Proofs of Concept wie für OpenStack Magnum mit Cluster API und migriere VMware-Rechenzentren mit OpenTofu
-      und Ansible in OpenStack-basierte Clouds.
+      Schwerpunkte sind DevOps, Cloud-Migration und Beratung für unterschiedliche Kunden, außerdem Aufbau und
+      Entwicklung von Plattformen. Zu den Projekten gehören der Aufbau und Betrieb einer OpenStack-Plattform mit
+      Kolla-Ansible und Ansible, ein Proof of Concept für OpenStack Magnum mit Cluster API und die Migration von
+      VMware-Rechenzentren in OpenStack-basierte Clouds mit OpenTofu und Ansible.
     location: Remote
     employment_type: Vollzeit
   - id: self-employed-event-technician
@@ -26,9 +26,9 @@ experience:
     start: "2023-07"
     end: "2026-02"
     summary: >
-      Ende-zu-Ende-Automatisierung von Kubernetes-Clustern im Self-Service (Terraform, Cluster API), Weiterentwicklung
-      und Wartung des Cluster API Providers für OpenStack in Go mit Beiträgen an das Upstream-Projekt,
-      Entwicklung eines Kubelet Credential Providers sowie Proof of Concept für DBaaS (Database as a Service) auf
+      Durchgängige Automatisierung von Kubernetes-Clustern im Self-Service mit Terraform und Cluster API. Wartung und
+      Weiterentwicklung des Cluster-API-Providers für OpenStack in Go, mit Beiträgen zum Upstream-Projekt. Außerdem
+      Entwicklung eines Kubelet-Credential-Providers und ein Proof of Concept für Database as a Service (DBaaS) auf
       Kubernetes.
     location: Aachen, Nordrhein-Westfalen, Deutschland, Hybrid
     employment_type: Werkstudium
@@ -98,7 +98,7 @@ certificates:
     issuer: The Linux Foundation
     issued: "2025-12"
   - id: linux-essentials
-    name: Linux Essentials Zertifizierung
+    name: Linux-Essentials-Zertifizierung
     issuer: Fachhochschule Aachen
     issued: "2022-08"
 
@@ -247,7 +247,7 @@ skills:
       - {type: experience, ref: cancom-working-student}
   - id: infrastructure-as-code
     category: devops-cloud
-    name: Infrastructure as code (IaC)
+    name: Infrastructure as Code (IaC)
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
@@ -517,7 +517,7 @@ skills:
       - {type: project, ref: wishlist}
   - id: multi-arch-images
     category: devops-cloud
-    name: Multi-Architektur-Containerimages (Buildx)
+    name: Container-Images für mehrere Architekturen (Buildx)
     level: working
     evidence:
       - {type: project, ref: cv}
@@ -606,7 +606,7 @@ skills:
       - {type: project, ref: ostendorf-tech}
   - id: web-accessibility
     category: programming
-    name: Web-Barrierefreiheit (WCAG)
+    name: Barrierefreiheit im Web (WCAG)
     level: working
     evidence:
       - {type: project, ref: govue}
@@ -633,7 +633,7 @@ skills:
       - {type: project, ref: calbridge}
   - id: supply-chain-security
     category: security
-    name: Lieferkettensicherheit (gepinnte Action-Digests, CodeQL)
+    name: Sicherheit der Software-Lieferkette (gepinnte Action-Digests, CodeQL)
     level: working
     evidence:
       - {type: project, ref: workflows}
@@ -715,7 +715,7 @@ skills:
       - {type: project, ref: qarr}
   - id: sqlc-migrations
     category: tools
-    name: sqlc und dbmate-Migrationen
+    name: sqlc und Migrationen mit dbmate
     level: working
     evidence:
       - {type: project, ref: calbridge}
@@ -743,7 +743,7 @@ skills:
       - {type: project, ref: workflows}
   - id: adr
     category: methods
-    name: Architecture decision records (ADR)
+    name: Architecture Decision Records (ADR)
     level: working
     evidence:
       - {type: project, ref: release-me}
@@ -760,7 +760,7 @@ skills:
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: open-source-maintenance
     category: methods
-    name: Open-Source-Pflege
+    name: Pflege von Open-Source-Projekten
     level: working
     evidence:
       - {type: project, ref: govue}
@@ -779,7 +779,7 @@ skills:
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: teaching-tutoring
     category: methods
-    name: Lehre und Tutorium
+    name: Lehre und Tutorien
     level: working
     evidence:
       - {type: experience, ref: fh-tutor-math-precourse-2022}
@@ -794,7 +794,8 @@ projects:
     category: Tools
     emoji: 📄
     description: >
-      Die eine Quelle für diesen Lebenslauf: eine CLI, die ihn validiert und rendert, und ein Dienst, der ihn ausliefert.
+      Alle Daten dieses Lebenslaufs an einer Stelle. Ein Kommandozeilenprogramm prüft sie und erzeugt daraus JSON und
+      PDF, ein Dienst stellt beides bereit.
     name: cv
     summary: >
       Der Lebenslauf von Simon Ostendorf als Daten, mit einem Kommandozeilenprogramm, das ihn prüft, und einem Dienst,
@@ -835,9 +836,9 @@ projects:
     category: Libraries
     emoji: 🧩
     description: >
-      Bibliothek für Webanwendungen mit Go-Backend und Vue-Frontend: HTTP-Server-Schicht mit Timeouts, Security-Headern,
-      Health-Endpunkten, Sessions, OIDC-Login, CSRF-Schutz, Rate Limiting und Prometheus-Metriken sowie ein Vue-Paket mit
-      Komponenten und Design-Token-Vertrag.
+      Bibliothek für Webanwendungen mit Go-Backend und Vue-Frontend. Der Go-Teil ist eine HTTP-Server-Schicht mit
+      Timeouts, Security-Headern, Health-Endpunkten, Sessions, OIDC-Anmeldung, CSRF-Schutz, Rate Limiting und
+      Prometheus-Metriken. Das Vue-Paket enthält Komponenten und einen festen Satz von Design-Tokens.
     state: archived
   - id: ui
     github_repo: ostendorf-cloud/ui
@@ -866,8 +867,8 @@ projects:
     category: Tools
     emoji: 🌿
     description: >
-      Klont Repositories in ein vorhersagbares Pfadlayout, wendet je Remote ein Git-Identitätsprofil an und springt aus der
-      Shell zu jedem Repository.
+      Legt geklonte Repositories nach einem festen Schema ab, verwendet für jedes Remote das passende Profil mit der
+      Git-Identität und wechselt in der Shell direkt in das gewünschte Repository.
   - id: skills
     github_repo: ostendorf-cloud/skills
     category: Tools
@@ -903,8 +904,8 @@ projects:
     category: Apps
     emoji: 🔥
     description: >
-      Geheimnisse einmalig teilen: Der Browser verschlüsselt, der Server gibt den Inhalt genau einmal heraus und kennt nie
-      einen Schlüssel.
+      Geheimnisse einmalig teilen: Der Browser verschlüsselt sie, und der Server gibt sie genau einmal heraus, ohne den
+      Schlüssel je zu kennen.
     name: burnlink
     summary: >
       Teilt ein Geheimnis über einen Link, der nur einmal funktioniert, und verschlüsselt es im Browser, sodass der
@@ -932,8 +933,8 @@ projects:
     category: Apps
     emoji: 🧾
     description: >
-      Geplante Buchhaltung für Einzelunternehmer mit Angeboten, Rechnungen, Ausgaben, EÜR und den Zahlen für Elster.
-      Noch nicht umgesetzt.
+      Buchhaltung für Einzelunternehmer mit Angeboten, Rechnungen, Ausgaben, EÜR und den Zahlen für Elster. Sie ist
+      geplant, aber noch nicht umgesetzt.
   - id: homebrew-tap
     github_repo: ostendorf-cloud/homebrew-tap
     category: Tools
@@ -951,15 +952,15 @@ projects:
     category: Websites
     emoji: 🎤
     description: >
-      Die Geschäfts-Website von Simon Ostendorf Veranstaltungstechnik: deutsch und englisch, mit hellem und dunklem Design,
-      zur Bauzeit vorgerendert.
+      Die geschäftliche Website von Simon Ostendorf Veranstaltungstechnik auf Deutsch und Englisch, mit hellem und
+      dunklem Design. Die Seiten werden beim Build vorgerendert.
   - id: simon-ostendorf-de
     github_repo: ostendorf-cloud/simon-ostendorf.de
     category: Websites
     emoji: 🏠
     description: >
-      Die persönliche Startseite von Simon Ostendorf mit dem Weg zur Softwareentwicklung oder Veranstaltungstechnik und dem
-      Lebenslauf.
+      Die persönliche Website von Simon Ostendorf mit dem Lebenslauf und Links zu den Websites für Softwareentwicklung
+      und Veranstaltungstechnik.
 
 references: []
 
@@ -991,7 +992,7 @@ volunteering:
     start: "2025-06"
     end: "2026-02"
     summary: >
-      Kassenprüfer der Studierendenschaft. Vorsitzender des Haushaltsausschusses der Studierendenschaft.
+      Kassenprüfer und Vorsitzender des Haushaltsausschusses der Studierendenschaft
   - id: studierendenparlament-2024
     organisation: FH Aachen
     role: Gewähltes Mitglied im Studierendenparlament
@@ -999,7 +1000,7 @@ volunteering:
     start: "2024-05"
     end: "2025-06"
     summary: >
-      Kassenprüfer der Studierendenschaft. Stellvertretender Vorsitzender des Haushaltsausschusses der Studierendenschaft.
+      Kassenprüfer und stellvertretender Vorsitzender des Haushaltsausschusses der Studierendenschaft
   - id: studierendenparlament-2023
     organisation: FH Aachen
     role: Gewähltes Mitglied im Studierendenparlament
@@ -1007,7 +1008,7 @@ volunteering:
     start: "2023-05"
     end: "2024-05"
     summary: >
-      Kassenprüfer der Studierendenschaft.
+      Kassenprüfer der Studierendenschaft
   - id: fachschaftsrat-2025
     organisation: Fachbereich Elektrotechnik und Informationstechnik, FH Aachen
     role: Gewähltes Mitglied im Fachschaftsrat
@@ -1045,10 +1046,10 @@ volunteering:
     start: "2021-05"
     end: "2022-05"
     summary: >
-      Stellvertretender Vorsitzender und Referent für IT
+      Stellvertretender Vorsitzender und IT-Referent
   - id: berufungskommission
     organisation: Fachbereich Elektrotechnik und Informationstechnik, FH Aachen
-    role: Studentisches Mitglied in Berufungskommission
+    role: Studentisches Mitglied einer Berufungskommission
     start: "2021-12"
     end: "2023-12"
   - id: scheune-ibbenbueren
@@ -1061,7 +1062,7 @@ volunteering:
     role: Organisator einer Community Group
     start: "2025-12"
     summary: >
-      (Mit-)Organisator des Cloud Native Aachen Meetups
+      Mitorganisator des Meetups Cloud Native Aachen
 
 awards:
   - id: ehrenplakette-fh-aachen-2024
@@ -1069,26 +1070,26 @@ awards:
     issuer: Fachhochschule Aachen
     date: "2024-12"
     summary: >
-      Auszeichnung der besten 5% Absolvierenden des Jahrgangs 2024 der Fachhochschule Aachen
+      Auszeichnung für die besten 5 % der Absolvierenden des Jahrgangs 2024 der Fachhochschule Aachen
   - id: deutschlandstipendium-2024
-    title: Stipendiat des Deutschland Stipendiums der FH Aachen
+    title: Stipendiat des Deutschlandstipendiums der FH Aachen
     issuer: Gefördert von SOPTIM AG
     date: "2024-10"
   - id: deutschlandstipendium-2023
-    title: Stipendiat des Deutschland Stipendiums der FH Aachen
+    title: Stipendiat des Deutschlandstipendiums der FH Aachen
     issuer: Gefördert von VIA Consulting & Development GmbH
     date: "2023-10"
   - id: deutschlandstipendium-2022
-    title: Stipendiat des Deutschland Stipendiums der FH Aachen
+    title: Stipendiat des Deutschlandstipendiums der FH Aachen
     issuer: Gefördert von Kabelwerk Eupen AG
     date: "2022-09"
   - id: deutschlandstipendium-2021
-    title: Stipendiat des Deutschland Stipendiums der FH Aachen
+    title: Stipendiat des Deutschlandstipendiums der FH Aachen
     issuer: Gefördert von VIA Consulting & Development GmbH
     date: "2021-10"
   - id: hans-riegel-fachpreis-2019
-    title: Hans Riegel Fachpreis
-    issuer: WWU Münster und Hans-Riegel Stiftung
+    title: Dr. Hans Riegel-Fachpreis
+    issuer: WWU Münster und Dr. Hans Riegel-Stiftung
     date: "2019-01"
 
 exam_results:
@@ -1108,16 +1109,15 @@ exam_results:
 engagements:
   - id: openstack-private-cloud-platform
     experience: stackmeister-devops-cloud-engineer
-    title: Plattformaufbau und -betrieb einer OpenStack Private Cloud im öffentlichen Sektor
+    title: Aufbau und Betrieb einer Private Cloud mit OpenStack im öffentlichen Sektor
     industry: Öffentlicher Sektor
     start: "2026"
     summary: >
-      Aufbau und Betrieb einer OpenStack-basierten Private-Cloud-Plattform, die Compute, Storage
-      und Netzwerk für Verwaltungsanwendungen bereitstellt. Deployment, Konfiguration und Updates
-      sind mit Kolla-Ansible und Ansible automatisiert und in Git versioniert, ergänzt um
-      CI/CD-Pipelines. Zur Arbeit gehören Härtung der Basissysteme, Netzwerk-, Storage- und
-      Mandantenkonzepte, Monitoring, Patch-Management und Upgrades. Dazu kommen Betriebshandbücher
-      und die Abstimmung mit Fachabteilungen, Betrieb und Security-Verantwortlichen.
+      Aufbau und Betrieb einer OpenStack-basierten Private-Cloud-Plattform, die Compute, Storage und Netzwerk für
+      Verwaltungsanwendungen bereitstellt. Deployment, Konfiguration und Updates sind mit Kolla-Ansible und Ansible
+      automatisiert, in Git versioniert und um CI/CD-Pipelines ergänzt. Weitere Aufgaben sind die Härtung der
+      Basissysteme, Konzepte für Netzwerk, Storage und Mandanten, Monitoring, Patch-Management und Upgrades, außerdem
+      Betriebshandbücher und die Abstimmung mit Fachabteilungen, Betrieb und Sicherheitsverantwortlichen.
   - id: magnum-kubernetes-poc
     experience: stackmeister-devops-cloud-engineer
     title: Proof of Concept für Kubernetes as a Service auf OpenStack
@@ -1125,12 +1125,11 @@ engagements:
     start: "2026"
     end: "2026"
     summary: >
-      Proof of Concept für OpenStack Magnum mit Cluster API in einer bestehenden, mit
-      Kolla-Ansible betriebenen OpenStack-Umgebung. Installation und Anpassung von Magnum samt
-      Abhängigkeiten, danach Bereitstellung eines Testclusters über ein Cluster-Template mit einer
-      Beispielanwendung. Das Kundenteam wurde zu Installation, Konfiguration und Anpassung
-      geschult. Ergebnis war eine dokumentierte Entscheidungsvorlage zur Wahl eines passenden
-      Cluster-API-Providers.
+      Proof of Concept für OpenStack Magnum mit Cluster API in einer bestehenden OpenStack-Umgebung, die mit
+      Kolla-Ansible betrieben wird. Nachdem Magnum und seine Abhängigkeiten installiert und angepasst waren, wurde über
+      ein Cluster-Template ein Testcluster mit einer Beispielanwendung bereitgestellt. Das Team des Kunden wurde in
+      Installation, Konfiguration und Anpassung geschult. Am Ende stand eine dokumentierte Entscheidungsvorlage für die
+      Wahl eines passenden Cluster-API-Providers.
   - id: vmware-migration-public-sector
     experience: stackmeister-devops-cloud-engineer
     title: Migration einer virtualisierten Bestandsumgebung in eine OpenStack-Cloud im öffentlichen Sektor
@@ -1138,60 +1137,57 @@ engagements:
     start: "2026"
     end: "2026"
     summary: >
-      Ablösung eines VMware-Rechenzentrums durch Migration in eine OpenStack-basierte
-      Cloud-Umgebung. Die Fachverfahren und Basisdienste wurden spezifiziert und dokumentiert,
-      ihre Infrastruktur mit OpenTofu aufgebaut und die Softwarebereitstellung mit Ansible
-      automatisiert. Dazu kamen Architekturentscheidungen zu Netzwerk und Cloud, die Einbindung in
-      Monitoring und Backup, Betriebshandbücher und das Enablement der Mitarbeitenden.
+      Ablösung eines VMware-Rechenzentrums und Migration in eine OpenStack-basierte Cloud-Umgebung. Die Fachverfahren
+      und Basisdienste wurden spezifiziert und dokumentiert, ihre Infrastruktur wurde mit OpenTofu aufgebaut und die
+      Software mit Ansible automatisiert bereitgestellt. Zum Projekt gehörten auch Architekturentscheidungen zu Netzwerk
+      und Cloud, die Anbindung an Monitoring und Backup, Betriebshandbücher und die Schulung der Mitarbeitenden.
   - id: vmware-migration-sovereign-cloud
     experience: stackmeister-devops-cloud-engineer
     title: Migration einer VMware-Umgebung in eine souveräne OpenStack-Cloud
-    industry: Verbands- und Organisationsumfeld
+    industry: Verbände und Organisationen
     start: "2026"
     end: "2026"
     summary: >
-      Ablösung eines VMware-Rechenzentrums durch Migration der Anwendungen und
-      Infrastrukturdienste in eine OpenStack-basierte Cloud. Nach Inventarisierung und
-      Abhängigkeitsanalyse wurden wiederverwendbare OpenTofu-Module für Compute, Storage, Netzwerk
-      und Security erstellt und Ansible-Playbooks für Konfiguration und Härtung der VMs entwickelt.
-      CI/CD-Pipelines automatisieren die Infrastrukturbereitstellung, Funktions-, Integrations-
-      und Migrationstests begleiteten die Umstellung. Migrationsabläufe und Wartungsfenster wurden
-      mit dem Kunden und externen Dienstleistern abgestimmt und in Migrationskonzepten, ADRs und
-      Betriebsanleitungen dokumentiert.
+      Ablösung eines VMware-Rechenzentrums und Migration der Anwendungen und Infrastrukturdienste in eine
+      OpenStack-basierte Cloud. Nach einer Inventarisierung und Abhängigkeitsanalyse entstanden wiederverwendbare
+      OpenTofu-Module für Compute, Storage, Netzwerk und Security sowie Ansible-Playbooks, mit denen die VMs
+      konfiguriert und gehärtet werden. CI/CD-Pipelines stellen die Infrastruktur automatisiert bereit, und Funktions-,
+      Integrations- und Migrationstests begleiteten die Umstellung. Migrationsabläufe und Wartungsfenster wurden mit dem
+      Kunden und externen Dienstleistern abgestimmt und in Migrationskonzepten, ADRs und Betriebsanleitungen
+      dokumentiert.
   - id: kubernetes-self-service-automation
     experience: cancom-working-student
-    title: Ende-zu-Ende-Automatisierung von Kubernetes-Clustern im Self-Service
+    title: Durchgängige Automatisierung von Kubernetes-Clustern im Self-Service
     industry: IT-Dienstleistung
     start: "2023"
     end: "2026"
     summary: >
-      Entwicklung einer automatisierten Plattform, über die Kunden Kubernetes-Cluster im
-      Self-Service über ein Cloud-Portal anlegen. Provisionierung und Konfiguration laufen Ende zu
-      Ende über Terraform/OpenTofu und Cluster API, das Portal selbst gehörte nicht zum Umfang.
-      Jeder Cluster erhält einen standardisierten Add-on-Stack und wird in das zentrale Monitoring
-      eingebunden, Grafana-Dashboards zeigen die Auslastung.
+      Entwicklung einer automatisierten Plattform, auf der Kunden über ein Cloud-Portal selbst Kubernetes-Cluster
+      anlegen. Provisionierung und Konfiguration laufen durchgängig über Terraform/OpenTofu und Cluster API. Das Portal
+      selbst gehörte nicht zum Projekt. Jeder Cluster erhält einen einheitlichen Satz von Add-ons und wird an das
+      zentrale Monitoring angebunden, wo Grafana-Dashboards die Auslastung zeigen.
   - id: cluster-api-provider-openstack
     experience: cancom-working-student
-    title: Weiterentwicklung des Cluster API Providers für OpenStack
+    title: Weiterentwicklung des Cluster-API-Providers für OpenStack
     industry: IT-Dienstleistung
     start: "2024"
     end: "2025"
     summary: >
-      Wartung und Weiterentwicklung des Cluster API Providers für OpenStack für die automatisierte
-      Bereitstellung von Kubernetes-Clustern. Umgesetzt wurden Bugfixes für die eingesetzte
-      OpenStack-Version sowie neue Funktionen rund um Load-Balancer, Netzwerk und das Löschen von
-      Nodes, jeweils mit Go-Unit-Tests. Die Änderungen wurden upstream eingereicht und laufend auf
-      neue Upstream-Versionen rebased, Provider-Updates wurden vorbereitet und dokumentiert.
+      Wartung und Weiterentwicklung des Cluster-API-Providers für OpenStack, mit dem Kubernetes-Cluster automatisiert
+      bereitgestellt werden. Dazu gehörten Bugfixes für die eingesetzte OpenStack-Version und neue Funktionen rund um
+      Load Balancer, Netzwerk und das Löschen von Nodes, jeweils mit Unit-Tests in Go. Die Änderungen wurden beim
+      Upstream-Projekt eingereicht und laufend per Rebase auf neue Upstream-Versionen gebracht. Auch Updates des
+      Providers wurden vorbereitet und dokumentiert.
   - id: kubelet-credential-provider
     experience: cancom-working-student
-    title: Entwicklung eines Kubelet Credential Providers
+    title: Entwicklung eines Kubelet-Credential-Providers
     industry: IT-Dienstleistung
     start: "2025"
     end: "2025"
     summary: >
-      Anforderungsanalyse und Entwicklung eines Kubelet Credential Providers in Go auf Basis neuer
-      Kubernetes-Funktionen für Credential Provider. Für die Tests entstand eine eigene Umgebung
-      aus Kubernetes-Cluster, Vault und Harbor Registry.
+      Anforderungsanalyse und Entwicklung eines Kubelet-Credential-Providers in Go, der auf neuen Kubernetes-Funktionen
+      für Credential Provider aufbaut. Getestet wurde in einer eigens aufgebauten Umgebung mit einem Kubernetes-Cluster,
+      Vault und einer Harbor-Registry.
 
 # Die Werkzeuge liegen noch nicht vor. Einträge (id, name, group, description) nur mit echten
 # Daten ergänzen, nie mit Hostname, Adresse oder Port: `cv validate` lehnt diese ab.
