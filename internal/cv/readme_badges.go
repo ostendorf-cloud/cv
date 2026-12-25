@@ -54,6 +54,7 @@ var skillBadges = map[string]badgeSpec{
 	"keycloak":        {color: "4D4D4D", logo: "keycloak"},
 	"kubernetes":      {color: "326CE5", logo: "kubernetes"},
 	"linux":           {color: "FCC624", logo: "linux", logoColor: "black"},
+	"nuxt":            {color: "00DC82", logo: "nuxt"},
 	"opentofu":        {color: "FFDA18", logo: "opentofu", logoColor: "black"},
 	"openstack":       {color: "ED1944", logo: "openstack"},
 	"php":             {color: "777BB4", logo: "php"},
