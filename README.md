@@ -26,7 +26,7 @@ The content lives in two YAML files, `data/cv.de.yaml` and `data/cv.en.yaml`. Tw
 - `cv` checks the files and renders them as JSON and as PDF. `cv validate` reports every problem and fails on an invalid file or a pair that differs in structure. `cv render pdf` needs typst, which mise installs. `cv suggest-skills` prints the skills that are missing or stale against the languages GitHub reports for the projects, and writes nothing.
 - `cvd` serves the same JSON from the data in its image: `GET /v1/cv?lang=de|en`. The answer carries an `ETag`, and a request with a matching `If-None-Match` gets 304. It adds each project's languages and latest release from GitHub and refreshes them every hour, and keeps the last good data when GitHub fails. `cvd` calls GitHub only when it is enabled, and the first answer does not wait for it. It serves the PDF of the same data at `GET /v1/cv.pdf?lang=de|en` with the same `ETag` handling. The image build renders the PDFs, and typst is not part of the image. When `cvd` holds no PDF of a language, the PDF route answers 503 with the code `pdf_unavailable` and the other routes work. It has health checks, metrics at `/metrics` and logs in JSON.
 
-The websites that show the curriculum vitae read it from `cvd` at run time, so a change of the data reaches them with a release of the image and not with a build of each site.
+The websites `ostendorf.dev` and `simon-ostendorf.de` copy the rendered JSON at build time, so a change of the data reaches a site when its copy is updated and the site is built again.
 
 ## 🧰 What you need
 

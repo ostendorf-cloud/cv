@@ -441,6 +441,20 @@ skills:
       - {type: project, ref: govue}
       - {type: project, ref: qarr}
       - {type: project, ref: solobill}
+  - id: nuxt
+    category: programming
+    name: Nuxt
+    level: working
+    evidence:
+      - {type: project, ref: windkraft}
+      - {type: project, ref: ui}
+      - {type: project, ref: burnlink}
+      - {type: project, ref: qarr}
+      - {type: project, ref: wishlist}
+      - {type: project, ref: calbridge}
+      - {type: project, ref: ostendorf-dev}
+      - {type: project, ref: ostendorf-tech}
+      - {type: project, ref: simon-ostendorf-de}
   - id: typescript
     category: programming
     name: TypeScript
@@ -781,21 +795,68 @@ projects:
     emoji: 📄
     description: >
       The one source for this CV: a CLI that validates and renders it, and a service that serves it.
+    name: cv
+    summary: >
+      The CV of Simon Ostendorf as data, with a CLI that checks it and a service that serves it as JSON and PDF.
+    links:
+      - {type: repository, url: "https://github.com/ostendorf-cloud/cv"}
+  - id: windkraft
+    github_repo: ostendorf-cloud/windkraft
+    category: Tools
+    emoji: 🌬️
+    description: >
+      You approve a concept, and coding agents on your own hosts plan, build, review and merge the change. The server
+      and the web app run in Kubernetes, and a runner on each host starts Claude Code or Codex.
+    name: windkraft
+    summary: >
+      You approve a concept, and coding agents on your own hosts plan, build, review and merge the change.
+    links:
+      - {type: repository, url: "https://github.com/ostendorf-cloud/windkraft"}
+      - {type: docs, url: "https://docs.windkraft.dev"}
+  - id: static-server
+    github_repo: ostendorf-cloud/static-server
+    category: Tools
+    emoji: 🧱
+    description: >
+      A hardened server for static sites and single page apps, built to be the base image of a site. The image holds one
+      binary and no shell. The server fills in the base path, the public URL and your own values at start, so the same
+      image runs in every environment.
+    name: static-server
+    summary: >
+      A hardened server for static sites and single page apps, built to be the base image of a site.
+    links:
+      - {type: repository, url: "https://github.com/ostendorf-cloud/static-server"}
+      - {type: docs, url: "https://docs.static-server.dev"}
   - id: govue
-    github_repo: ostendorf-cloud/govue
+    github_repo: ostendorf-cloud/govue-old
     category: Libraries
     emoji: 🧩
     description: >
       A library for web applications with a Go backend and a Vue frontend: an HTTP server layer with timeouts, security
       headers, health endpoints, sessions, OIDC login, CSRF protection, rate limiting and Prometheus metrics, plus a Vue
       package with components and a design token contract.
+    state: archived
+  - id: ui
+    github_repo: ostendorf-cloud/ui
+    category: Libraries
+    emoji: 🎨
+    description: >
+      A Nuxt layer with the components of shadcn-vue, own components and colour tokens for light and dark.
   - id: release-me
     github_repo: ostendorf-cloud/release-me
     category: CI and Automation
     emoji: 🚀
     description: >
-      Release automation for repositories that merge with merge commits: one changelog entry per pull request, versions from
-      Conventional Commits, a release pull request, a tag and a release.
+      Release automation for GitHub and GitLab. It takes the next version from the Conventional Commits since the last
+      tag, writes the changelog in one of four modes and opens a release pull request. After the merge it creates the
+      tag and the release.
+    name: release-me
+    summary: >
+      Takes the next version and the changelog from the commit history and opens a release pull request on GitHub or
+      GitLab.
+    links:
+      - {type: repository, url: "https://github.com/ostendorf-cloud/release-me"}
+      - {type: docs, url: "https://docs.release-me.dev"}
   - id: gitcd
     github_repo: ostendorf-cloud/gitcd
     category: Tools
@@ -808,7 +869,13 @@ projects:
     category: Tools
     emoji: 🧠
     description: >
-      Rules, skills, hooks and settings for coding agents, Claude Code first, then every agent that reads AGENTS.md.
+      Convention skills for Claude Code, Codex and Antigravity, one per topic. A second plugin blocks, among other
+      things, commits with secrets and pushes to the default branch.
+    name: skills
+    summary: >
+      Convention skills for Claude Code, Codex and Antigravity, one short skill per topic.
+    links:
+      - {type: repository, url: "https://github.com/ostendorf-cloud/skills"}
   - id: workflows
     github_repo: ostendorf-cloud/workflows
     category: CI and Automation
@@ -821,31 +888,44 @@ projects:
     emoji: 🔳
     description: >
       QR codes with your own content, colours and logo, generated in your browser.
+    name: qarr
+    summary: >
+      Makes QR codes in your browser, with your own colours and logo, as PNG, SVG or a PDF sheet.
+    links:
+      - {type: repository, url: "https://github.com/ostendorf-cloud/qarr"}
+      - {type: demo, url: "https://qarr.de"}
   - id: burnlink
     github_repo: ostendorf-cloud/burnlink
     category: Apps
     emoji: 🔥
     description: >
       One time secret sharing: the browser encrypts, the server hands the secret out exactly once and never sees a key.
+    name: burnlink
+    summary: >
+      Shares a secret through a link that works once, encrypted in the browser so that the server cannot read it.
+    links:
+      - {type: repository, url: "https://github.com/ostendorf-cloud/burnlink"}
+      - {type: demo, url: "https://burnlink.de"}
+      - {type: docs, url: "https://docs.burnlink.de"}
   - id: wishlist
     github_repo: ostendorf-cloud/wishlist
     category: Apps
     emoji: 🎁
     description: >
-      Shared wish lists with reservations the owner never sees. A Go service with a Vue 3 single page application on govue.
+      Shared wish lists with reservations the owner never sees. A Go API with a Nuxt app.
   - id: calbridge
     github_repo: ostendorf-cloud/calbridge
     category: Apps
     emoji: 📅
     description: >
-      Selective calendar mirroring across Google Calendar, Microsoft 365 and iCloud, one detail level per sync edge.
+      Selective calendar mirroring across Google Calendar, Microsoft 365 and iCloud, one detail level per connection.
+      Under construction.
   - id: solobill
     github_repo: ostendorf-cloud/solobill
     category: Apps
     emoji: 🧾
     description: >
-      Accounting for a sole trader: offers, invoices, expenses, EÜR and the numbers for Elster. A Go API and a Vue
-      application on govue, backed by Postgres, under construction.
+      Planned accounting for a sole trader: offers, invoices, expenses, EÜR and the numbers for Elster. Not built yet.
   - id: homebrew-tap
     github_repo: ostendorf-cloud/homebrew-tap
     category: Tools
@@ -857,7 +937,7 @@ projects:
     category: Websites
     emoji: 💻
     description: >
-      The developer site of Simon Ostendorf: projects, skills and contact. A Go service with a Vue 3 application on govue.
+      The developer site of Simon Ostendorf in English and German, prerendered with Nuxt.
   - id: ostendorf-tech
     github_repo: ostendorf-cloud/ostendorf.tech
     category: Websites
