@@ -325,7 +325,6 @@ skills:
     name: SQL
     level: working
     evidence:
-      - {type: project, ref: solobill}
       - {type: project, ref: calbridge}
   - id: php
     category: programming
@@ -440,7 +439,6 @@ skills:
     evidence:
       - {type: project, ref: govue}
       - {type: project, ref: qarr}
-      - {type: project, ref: solobill}
   - id: nuxt
     category: programming
     name: Nuxt
@@ -479,7 +477,6 @@ skills:
     name: PostgreSQL
     level: working
     evidence:
-      - {type: project, ref: solobill}
       - {type: project, ref: calbridge}
   - id: oidc
     category: security
@@ -487,13 +484,10 @@ skills:
     level: working
     evidence:
       - {type: project, ref: govue}
-      - {type: project, ref: solobill}
   - id: keycloak
     category: security
     name: Keycloak
     level: familiar
-    evidence:
-      - {type: project, ref: solobill}
   - id: cloud-migration
     category: devops-cloud
     name: Cloud migration
@@ -572,7 +566,6 @@ skills:
     evidence:
       - {type: project, ref: wishlist}
       - {type: project, ref: calbridge}
-      - {type: project, ref: solobill}
       - {type: project, ref: burnlink}
       - {type: project, ref: qarr}
       - {type: project, ref: ostendorf-tech}
@@ -583,7 +576,6 @@ skills:
     evidence:
       - {type: project, ref: wishlist}
       - {type: project, ref: calbridge}
-      - {type: project, ref: solobill}
       - {type: project, ref: burnlink}
       - {type: project, ref: qarr}
       - {type: project, ref: ostendorf-tech}
@@ -593,7 +585,6 @@ skills:
     level: working
     evidence:
       - {type: project, ref: calbridge}
-      - {type: project, ref: solobill}
       - {type: project, ref: ostendorf-tech}
   - id: internationalisation
     category: programming
@@ -602,7 +593,6 @@ skills:
     evidence:
       - {type: project, ref: govue}
       - {type: project, ref: calbridge}
-      - {type: project, ref: solobill}
       - {type: project, ref: ostendorf-tech}
   - id: web-accessibility
     category: programming
@@ -619,7 +609,6 @@ skills:
       - {type: project, ref: govue}
       - {type: project, ref: wishlist}
       - {type: project, ref: calbridge}
-      - {type: project, ref: solobill}
       - {type: project, ref: burnlink}
       - {type: project, ref: qarr}
   - id: rest-apis
@@ -629,7 +618,6 @@ skills:
     evidence:
       - {type: project, ref: govue}
       - {type: project, ref: wishlist}
-      - {type: project, ref: solobill}
       - {type: project, ref: calbridge}
   - id: supply-chain-security
     category: security
@@ -711,7 +699,6 @@ skills:
     evidence:
       - {type: project, ref: wishlist}
       - {type: project, ref: calbridge}
-      - {type: project, ref: solobill}
       - {type: project, ref: qarr}
   - id: sqlc-migrations
     category: tools
@@ -719,7 +706,6 @@ skills:
     level: working
     evidence:
       - {type: project, ref: calbridge}
-      - {type: project, ref: solobill}
   - id: ai-coding-agents
     category: tools
     name: AI coding agents (Claude Code, AGENTS.md)
