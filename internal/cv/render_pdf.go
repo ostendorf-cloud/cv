@@ -77,9 +77,12 @@ type labels struct {
 	// Decimal separates the integer and the fraction of a grade or score.
 	Decimal    string
 	LangLevels map[Level]string
-	Months     [12]string
-	MonthsLong [12]string
-	Lang       string
+	// SkillLevels are the words of the skill levels, the same as on the CV page
+	// of simon-ostendorf.de.
+	SkillLevels map[Level]string
+	Months      [12]string
+	MonthsLong  [12]string
+	Lang        string
 }
 
 var pdfLabels = map[string]labels{
@@ -95,6 +98,10 @@ var pdfLabels = map[string]labels{
 		LangLevels: map[Level]string{
 			LevelFamiliar: "Basic", LevelWorking: "Good working knowledge",
 			LevelProficient: "Fluent", LevelExpert: "Native",
+		},
+		SkillLevels: map[Level]string{
+			LevelFamiliar: "Familiar", LevelWorking: "Working knowledge",
+			LevelProficient: "Proficient", LevelExpert: "Expert",
 		},
 		Months: [12]string{
 			"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -117,6 +124,10 @@ var pdfLabels = map[string]labels{
 		LangLevels: map[Level]string{
 			LevelFamiliar: "Grundkenntnisse", LevelWorking: "Gute Kenntnisse",
 			LevelProficient: "Fließend", LevelExpert: "Muttersprache",
+		},
+		SkillLevels: map[Level]string{
+			LevelFamiliar: "Grundkenntnisse", LevelWorking: "Gute Kenntnisse",
+			LevelProficient: "Vertiefte Kenntnisse", LevelExpert: "Experte",
 		},
 		Months: [12]string{
 			"Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez.",
@@ -160,10 +171,17 @@ type pdfItem struct {
 	URL      string
 }
 
-// pdfCategory is one skill category with its skill names, highest level
-// first.
+// pdfCategory is one skill category with its skills, highest level first.
 type pdfCategory struct {
 	Name   string
+	Groups []pdfSkillGroup
+}
+
+// pdfSkillGroup is skills that print as one paragraph. With skill levels on it
+// holds the skills of one level and Level is that level's word. Without them a
+// category has one group and Level is empty.
+type pdfSkillGroup struct {
+	Level  string
 	Skills []string
 }
 
@@ -199,6 +217,9 @@ type TypstOptions struct {
 	// Photo places PhotoFileName in the header. CompilePDF writes the file
 	// next to the source; without it the header has no photo column.
 	Photo bool
+	// SkillLevels prints the level of every skill. The levels of languages
+	// print without it too.
+	SkillLevels bool
 }
 
 // RenderTypst renders doc, the data file of language lang, as typst source.
@@ -287,7 +308,7 @@ func buildPDFData(doc Document, l labels, opts TypstOptions) (pdfData, error) {
 	}
 	d.Info = info
 
-	categories, err := skillCategories(doc)
+	categories, err := skillCategories(doc, l, opts.SkillLevels)
 	if err != nil {
 		return pdfData{}, err
 	}
@@ -488,11 +509,13 @@ func infoRow(doc Document, l labels) ([]pdfInfo, error) {
 
 // skillCategories groups the skills under their categories in display order,
 // the order the JSON uses. Within a category the highest level comes first,
-// equal levels in file order. A category without skills is left out.
-func skillCategories(doc Document) ([]pdfCategory, error) {
+// equal levels in file order. A category without skills is left out. With
+// levels set the skills of a category are grouped by level under the word of l.
+func skillCategories(doc Document, l labels, levels bool) ([]pdfCategory, error) {
 	type ranked struct {
-		name string
-		rank int
+		name  string
+		level Level
+		rank  int
 	}
 	byCategory := make(map[string][]ranked, len(doc.SkillCategories))
 	known := make(map[string]bool, len(doc.SkillCategories))
@@ -500,7 +523,8 @@ func skillCategories(doc Document) ([]pdfCategory, error) {
 		known[strings.TrimSpace(c.ID)] = true
 	}
 	for _, s := range doc.Skills {
-		rank, ok := levelRank[Level(strings.TrimSpace(string(s.Level)))]
+		level := Level(strings.TrimSpace(string(s.Level)))
+		rank, ok := levelRank[level]
 		if !ok {
 			return nil, fmt.Errorf("cv: render pdf: skill %q has the unknown level %q", s.ID, s.Level)
 		}
@@ -508,7 +532,7 @@ func skillCategories(doc Document) ([]pdfCategory, error) {
 		if !known[category] {
 			return nil, fmt.Errorf("cv: render pdf: skill %q names the unknown category %q", s.ID, s.Category)
 		}
-		byCategory[category] = append(byCategory[category], ranked{name: s.Name, rank: rank})
+		byCategory[category] = append(byCategory[category], ranked{name: s.Name, level: level, rank: rank})
 	}
 
 	var out []pdfCategory
@@ -518,11 +542,19 @@ func skillCategories(doc Document) ([]pdfCategory, error) {
 			continue
 		}
 		sort.SliceStable(skills, func(i, j int) bool { return skills[i].rank > skills[j].rank })
-		names := make([]string, len(skills))
-		for i, s := range skills {
-			names[i] = s.name
+		var groups []pdfSkillGroup
+		for _, s := range skills {
+			word := ""
+			if levels {
+				word = l.SkillLevels[s.level]
+			}
+			if len(groups) == 0 || groups[len(groups)-1].Level != word {
+				groups = append(groups, pdfSkillGroup{Level: word})
+			}
+			last := &groups[len(groups)-1]
+			last.Skills = append(last.Skills, s.name)
 		}
-		out = append(out, pdfCategory{Name: c.Name, Skills: names})
+		out = append(out, pdfCategory{Name: c.Name, Groups: groups})
 	}
 	return out, nil
 }

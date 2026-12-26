@@ -180,8 +180,8 @@ func TestRenderTypstSkillCategories(t *testing.T) {
 	src := renderSource(t, doc, "en")
 
 	for _, want := range []string{
-		`side-skills("Code", ("Go", "Bash", ))`,
-		`side-skills("Cloud", ("Kubernetes", "Ansible", "Helm", ))`,
+		`side-skills("Code", ("", ("Go", "Bash", )))`,
+		`side-skills("Cloud", ("", ("Kubernetes", "Ansible", "Helm", )))`,
 	} {
 		if !strings.Contains(src, want) {
 			t.Errorf("source lacks %s:\n%s", want, src)
@@ -198,6 +198,32 @@ func TestRenderTypstSkillCategories(t *testing.T) {
 			t.Errorf("source prints the level %q:\n%s", level, src)
 		}
 	}
+
+	t.Run("with skill levels the skills are grouped by level", func(t *testing.T) {
+		t.Parallel()
+
+		tests := map[string][]string{
+			"de": {
+				`side-skills("Code", ("Vertiefte Kenntnisse", ("Go", )), ("Grundkenntnisse", ("Bash", )))`,
+				`side-skills("Cloud", ("Experte", ("Kubernetes", )), ("Gute Kenntnisse", ("Ansible", "Helm", )))`,
+			},
+			"en": {
+				`side-skills("Code", ("Proficient", ("Go", )), ("Familiar", ("Bash", )))`,
+				`side-skills("Cloud", ("Expert", ("Kubernetes", )), ("Working knowledge", ("Ansible", "Helm", )))`,
+			},
+		}
+		for lang, wants := range tests {
+			got, err := RenderTypst(doc, lang, TypstOptions{Now: pdfNow, SkillLevels: true})
+			if err != nil {
+				t.Fatalf("RenderTypst(%s) error = %v", lang, err)
+			}
+			for _, want := range wants {
+				if !strings.Contains(string(got), want) {
+					t.Errorf("%s: source lacks %s:\n%s", lang, want, got)
+				}
+			}
+		}
+	})
 
 	t.Run("no skill at all leaves the section out", func(t *testing.T) {
 		t.Parallel()
@@ -217,6 +243,31 @@ func TestRenderTypstSkillCategories(t *testing.T) {
 			t.Errorf("error = %v, want one naming the category", err)
 		}
 	})
+}
+
+// TestRenderTypstLevelWords proves that every level has a word in every language and that the
+// level of a language prints with and without skill levels.
+func TestRenderTypstLevelWords(t *testing.T) {
+	t.Parallel()
+
+	for _, lang := range Languages {
+		for _, level := range levels {
+			if pdfLabels[lang].SkillLevels[level] == "" {
+				t.Errorf("%s: skill level %q has no word", lang, level)
+			}
+		}
+		for _, skillLevels := range []bool{false, true} {
+			doc := Document{Languages: []LanguageEntry{{ID: "l", Name: "German", Level: LevelExpert}}}
+			got, err := RenderTypst(doc, lang, TypstOptions{Now: pdfNow, SkillLevels: skillLevels})
+			if err != nil {
+				t.Fatalf("RenderTypst(%s) error = %v", lang, err)
+			}
+			want := "German (" + pdfLabels[lang].LangLevels[LevelExpert] + ")"
+			if !strings.Contains(string(got), want) {
+				t.Errorf("%s with skill levels %t: source lacks %q", lang, skillLevels, want)
+			}
+		}
+	}
 }
 
 func TestRenderTypstOmitsEmptySections(t *testing.T) {

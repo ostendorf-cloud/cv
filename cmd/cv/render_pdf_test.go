@@ -77,6 +77,24 @@ func TestRunRenderPDF(t *testing.T) {
 		}
 	})
 
+	t.Run("the skill levels flag prints the levels", func(t *testing.T) {
+		t.Parallel()
+
+		for name, flags := range map[string][]string{"off": nil, "on": {"--skill-levels"}} {
+			out := filepath.Join(t.TempDir(), "out")
+			var stdout, stderr bytes.Buffer
+			code := execute(renderPDFArgs(fakeTypst(t, copySource), out, append(flags, "--photo", "")...), &stdout, &stderr)
+			if code != 0 {
+				t.Fatalf("%s: code = %d, stderr = %q", name, code, stderr.String())
+			}
+			src := readFile(t, filepath.Join(out, "cv.en.pdf"))
+			// render-pair holds one skill, of the level expert.
+			if got := strings.Contains(src, `("Expert", (`); got != (name == "on") {
+				t.Errorf("%s: the source prints the skill level = %t:\n%s", name, got, src)
+			}
+		}
+	})
+
 	t.Run("an empty photo flag renders without a photo", func(t *testing.T) {
 		t.Parallel()
 
