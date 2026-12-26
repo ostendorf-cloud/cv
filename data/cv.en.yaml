@@ -75,13 +75,13 @@ experience:
 education:
   - id: fh-aachen-msc-computer-science
     institution: Aachen University of Applied Sciences
-    degree: Master of Science - MS, Computer Science (part-time)
+    degree: M.Sc. Computer Science (part-time)
     start: "2024-03"
     end: "2026-02"
     grade: "1,6"
   - id: fh-aachen-bsc-computer-science
     institution: Aachen University of Applied Sciences
-    degree: Bachelor of Science - BS, Computer Science
+    degree: B.Sc. Computer Science
     start: "2020-09"
     end: "2024-02"
     grade: "1,3"
@@ -177,7 +177,6 @@ skills:
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
-      - {type: project, ref: govue}
       - {type: project, ref: release-me}
       - {type: project, ref: gitcd}
   - id: hashicorp-vault
@@ -203,7 +202,6 @@ skills:
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
-      - {type: project, ref: workflows}
   - id: docker
     category: devops-cloud
     name: Docker
@@ -341,9 +339,6 @@ skills:
     category: tools
     name: GitHub
     level: proficient
-    evidence:
-      - {type: project, ref: workflows}
-      - {type: project, ref: govue}
   - id: json
     category: tools
     name: JSON
@@ -393,7 +388,6 @@ skills:
     level: working
     evidence:
       - {type: experience, ref: cancom-working-student}
-      - {type: project, ref: govue}
   - id: grafana
     category: tools
     name: Grafana
@@ -424,20 +418,16 @@ skills:
     name: GitHub Actions
     level: proficient
     evidence:
-      - {type: project, ref: workflows}
       - {type: project, ref: release-me}
   - id: renovate
     category: tools
     name: Renovate
     level: working
-    evidence:
-      - {type: project, ref: workflows}
   - id: vue-js
     category: programming
     name: Vue.js
     level: working
     evidence:
-      - {type: project, ref: govue}
       - {type: project, ref: qarr}
   - id: nuxt
     category: programming
@@ -458,20 +448,15 @@ skills:
     name: TypeScript
     level: working
     evidence:
-      - {type: project, ref: govue}
       - {type: project, ref: calbridge}
   - id: vitest
     category: tools
     name: Vitest
     level: working
-    evidence:
-      - {type: project, ref: govue}
   - id: playwright
     category: tools
     name: Playwright
     level: working
-    evidence:
-      - {type: project, ref: govue}
   - id: postgresql
     category: platforms
     name: PostgreSQL
@@ -482,8 +467,6 @@ skills:
     category: security
     name: OIDC
     level: working
-    evidence:
-      - {type: project, ref: govue}
   - id: keycloak
     category: security
     name: Keycloak
@@ -591,7 +574,6 @@ skills:
     name: Internationalisation (vue-i18n)
     level: working
     evidence:
-      - {type: project, ref: govue}
       - {type: project, ref: calbridge}
       - {type: project, ref: ostendorf-tech}
   - id: web-accessibility
@@ -599,14 +581,12 @@ skills:
     name: Web accessibility (WCAG)
     level: working
     evidence:
-      - {type: project, ref: govue}
       - {type: project, ref: wishlist}
   - id: nodejs-pnpm
     category: programming
     name: Node.js and pnpm
     level: working
     evidence:
-      - {type: project, ref: govue}
       - {type: project, ref: wishlist}
       - {type: project, ref: calbridge}
       - {type: project, ref: burnlink}
@@ -616,7 +596,6 @@ skills:
     name: REST APIs and web services
     level: proficient
     evidence:
-      - {type: project, ref: govue}
       - {type: project, ref: wishlist}
       - {type: project, ref: calbridge}
   - id: supply-chain-security
@@ -624,7 +603,6 @@ skills:
     name: Supply chain security (pinned action digests, CodeQL)
     level: working
     evidence:
-      - {type: project, ref: workflows}
       - {type: project, ref: cv}
       - {type: project, ref: release-me}
   - id: secret-scanning
@@ -639,8 +617,6 @@ skills:
     category: security
     name: Web application security (CSP, HSTS, CSRF)
     level: working
-    evidence:
-      - {type: project, ref: govue}
   - id: openbao
     category: security
     name: OpenBao
@@ -657,7 +633,6 @@ skills:
     level: proficient
     evidence:
       - {type: project, ref: cv}
-      - {type: project, ref: govue}
       - {type: project, ref: release-me}
   - id: mise
     category: tools
@@ -665,7 +640,6 @@ skills:
     level: proficient
     evidence:
       - {type: project, ref: cv}
-      - {type: project, ref: govue}
       - {type: project, ref: release-me}
   - id: golangci-lint
     category: tools
@@ -673,7 +647,6 @@ skills:
     level: proficient
     evidence:
       - {type: project, ref: cv}
-      - {type: project, ref: govue}
       - {type: project, ref: release-me}
   - id: goreleaser
     category: tools
@@ -726,7 +699,6 @@ skills:
     level: proficient
     evidence:
       - {type: project, ref: release-me}
-      - {type: project, ref: workflows}
   - id: adr
     category: methods
     name: Architecture decision records (ADR)
@@ -742,14 +714,12 @@ skills:
     level: proficient
     evidence:
       - {type: project, ref: cv}
-      - {type: project, ref: govue}
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: open-source-maintenance
     category: methods
     name: Open source maintenance
     level: working
     evidence:
-      - {type: project, ref: govue}
       - {type: project, ref: release-me}
       - {type: project, ref: gitcd}
       - {type: certificate, ref: lfc102-inclusive-open-source}
@@ -759,7 +729,6 @@ skills:
     name: Test automation
     level: working
     evidence:
-      - {type: project, ref: govue}
       - {type: project, ref: cv}
       - {type: project, ref: wishlist}
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
@@ -799,6 +768,7 @@ projects:
     links:
       - {type: repository, url: "https://github.com/ostendorf-cloud/windkraft"}
       - {type: docs, url: "https://docs.windkraft.dev"}
+      - {type: website, url: "https://windkraft.dev"}
   - id: static-server
     github_repo: ostendorf-cloud/static-server
     category: Tools
@@ -813,21 +783,16 @@ projects:
     links:
       - {type: repository, url: "https://github.com/ostendorf-cloud/static-server"}
       - {type: docs, url: "https://docs.static-server.dev"}
-  - id: govue
-    github_repo: ostendorf-cloud/govue-old
-    category: Libraries
-    emoji: 🧩
-    description: >
-      A library for web applications with a Go backend and a Vue frontend: an HTTP server layer with timeouts, security
-      headers, health endpoints, sessions, OIDC login, CSRF protection, rate limiting and Prometheus metrics, plus a Vue
-      package with components and a design token contract.
-    state: archived
+      - {type: website, url: "https://static-server.dev"}
   - id: ui
     github_repo: ostendorf-cloud/ui
     category: Libraries
     emoji: 🎨
     description: >
       A Nuxt layer with the components of shadcn-vue, own components and colour tokens for light and dark.
+    name: ui
+    links:
+      - {type: repository, url: "https://github.com/ostendorf-cloud/ui"}
   - id: release-me
     github_repo: ostendorf-cloud/release-me
     category: CI and Automation
@@ -843,6 +808,7 @@ projects:
     links:
       - {type: repository, url: "https://github.com/ostendorf-cloud/release-me"}
       - {type: docs, url: "https://docs.release-me.dev"}
+      - {type: website, url: "https://release-me.dev"}
   - id: gitcd
     github_repo: ostendorf-cloud/gitcd
     category: Tools
@@ -850,6 +816,9 @@ projects:
     description: >
       Clones repositories into a predictable path layout, applies a git identity profile per remote and jumps to any of them
       from the shell.
+    name: gitcd
+    links:
+      - {type: repository, url: "https://github.com/ostendorf-cloud/gitcd"}
   - id: skills
     github_repo: ostendorf-cloud/skills
     category: Tools
@@ -862,12 +831,8 @@ projects:
       Convention skills for Claude Code, Codex and Antigravity, one short skill per topic.
     links:
       - {type: repository, url: "https://github.com/ostendorf-cloud/skills"}
-  - id: workflows
-    github_repo: ostendorf-cloud/workflows
-    category: CI and Automation
-    emoji: 🔁
-    description: >
-      Shared, reusable GitHub Actions workflows for the ostendorf-cloud organisation.
+      - {type: docs, url: "https://skills.ostendorf.cloud/docs/"}
+      - {type: website, url: "https://skills.ostendorf.cloud"}
   - id: qarr
     github_repo: ostendorf-cloud/qarr
     category: Apps
@@ -899,6 +864,9 @@ projects:
     emoji: 🎁
     description: >
       Shared wish lists with reservations the owner never sees. A Go API with a Nuxt app.
+    name: wishlist
+    links:
+      - {type: repository, url: "https://github.com/ostendorf-cloud/wishlist"}
   - id: calbridge
     github_repo: ostendorf-cloud/calbridge
     category: Apps
@@ -906,24 +874,28 @@ projects:
     description: >
       Selective calendar mirroring across Google Calendar, Microsoft 365 and iCloud, one detail level per connection.
       Under construction.
+    name: calbridge
+    links:
+      - {type: repository, url: "https://github.com/ostendorf-cloud/calbridge"}
   - id: solobill
     github_repo: ostendorf-cloud/solobill
     category: Apps
     emoji: 🧾
     description: >
       Planned accounting for a sole trader: offers, invoices, expenses, EÜR and the numbers for Elster. Not built yet.
-  - id: homebrew-tap
-    github_repo: ostendorf-cloud/homebrew-tap
-    category: Tools
-    emoji: 🍺
-    description: >
-      Homebrew formulae for ostendorf-cloud tools.
+    name: solobill
+    links:
+      - {type: repository, url: "https://github.com/ostendorf-cloud/solobill"}
   - id: ostendorf-dev
     github_repo: ostendorf-cloud/ostendorf.dev
     category: Websites
     emoji: 💻
     description: >
       The developer site of Simon Ostendorf in English and German, prerendered with Nuxt.
+    name: ostendorf.dev
+    links:
+      - {type: repository, url: "https://github.com/ostendorf-cloud/ostendorf.dev"}
+      - {type: website, url: "https://ostendorf.dev"}
   - id: ostendorf-tech
     github_repo: ostendorf-cloud/ostendorf.tech
     category: Websites
@@ -931,12 +903,20 @@ projects:
     description: >
       The business website of Simon Ostendorf Veranstaltungstechnik: German and English, light and dark themed, prerendered
       at build time.
+    name: ostendorf.tech
+    links:
+      - {type: repository, url: "https://github.com/ostendorf-cloud/ostendorf.tech"}
+      - {type: website, url: "https://ostendorf.tech"}
   - id: simon-ostendorf-de
     github_repo: ostendorf-cloud/simon-ostendorf.de
     category: Websites
     emoji: 🏠
     description: >
       The personal hub of Simon Ostendorf: the way to development or event technology, plus the CV.
+    name: simon-ostendorf.de
+    links:
+      - {type: repository, url: "https://github.com/ostendorf-cloud/simon-ostendorf.de"}
+      - {type: website, url: "https://simon-ostendorf.de"}
 
 references: []
 
