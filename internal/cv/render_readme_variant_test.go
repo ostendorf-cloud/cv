@@ -21,9 +21,9 @@ func variantDocument() Document {
 		SkillCategories: []SkillCategoryEntry{{ID: "lang", Name: "Programming"}},
 		Skills:          []SkillEntry{{ID: "go", Name: "Go", Level: LevelExpert, Category: "lang"}},
 		Projects: []ProjectEntry{
-			{ID: "p1", GithubRepo: "example/alpha", Description: "First\n  tool.", Category: "Tools", Emoji: "🧩"},
-			{ID: "p2", GithubRepo: "example/beta", Description: "An [app].", Category: "Apps"},
-			{ID: "p3", GithubRepo: "example/gamma", Description: "Second tool.", Category: "Tools", Emoji: "🚀"},
+			{ID: "p1", GithubRepo: "example/alpha", Description: "First\n  tool.", Category: "Tools", Emoji: "🧩", Name: "One"},
+			{ID: "p2", GithubRepo: "example/beta", Description: "An [app].", Category: "Apps", Name: "Two"},
+			{ID: "p3", GithubRepo: "example/gamma", Description: "Second tool.", Category: "Tools", Emoji: "🚀", Name: "Three"},
 		},
 		Contact: Contact{
 			Email:   "sentinel-email@example.com",
@@ -51,10 +51,10 @@ func TestRenderReadmeProjectsVariant(t *testing.T) {
 		githubBadge + "\n\n" +
 		"## 🚀 Projects\n\n" +
 		"### Tools\n\n" +
-		"- 🧩 **[alpha](https://github.com/example/alpha)** - First tool.\n" +
-		"- 🚀 **[gamma](https://github.com/example/gamma)** - Second tool.\n\n" +
+		"- 🧩 **[One](https://github.com/example/alpha)** - First tool.\n" +
+		"- 🚀 **[Three](https://github.com/example/gamma)** - Second tool.\n\n" +
 		"### Apps\n\n" +
-		"- **[beta](https://github.com/example/beta)** - An \\[app\\].\n" +
+		"- **[Two](https://github.com/example/beta)** - An \\[app\\].\n" +
 		variantEnd
 
 	got, err := RenderReadme(variantDocument(), "en", ReadmeOptions{Variant: ReadmeVariantProjects})
@@ -102,9 +102,9 @@ func TestRenderReadmeSkillsVariant(t *testing.T) {
 		"**Programming**\n\n" +
 		"![Go](https://img.shields.io/badge/Go-%2300ADD8.svg?style=for-the-badge&logo=go&logoColor=white)\n\n" +
 		"## 🚀 Projects\n\n" +
-		"- [example/alpha](https://github.com/example/alpha): First tool.\n" +
-		"- [example/beta](https://github.com/example/beta): An \\[app\\].\n" +
-		"- [example/gamma](https://github.com/example/gamma): Second tool.\n" +
+		"- [One](https://github.com/example/alpha): First tool.\n" +
+		"- [Two](https://github.com/example/beta): An \\[app\\].\n" +
+		"- [Three](https://github.com/example/gamma): Second tool.\n" +
 		variantEnd
 
 	got, err := RenderReadme(variantDocument(), "en", ReadmeOptions{Variant: ReadmeVariantSkills})
@@ -169,12 +169,12 @@ func TestRenderReadmeProjectsVariantEdges(t *testing.T) {
 		"categories keep the order of first appearance": {
 			mutate: func(d *Document) {
 				d.Projects = []ProjectEntry{
-					{ID: "a", GithubRepo: "example/a", Description: "a", Category: "Zeta"},
-					{ID: "b", GithubRepo: "example/b", Description: "b", Category: "Alpha"},
-					{ID: "c", GithubRepo: "example/c", Description: "c", Category: "Zeta"},
+					{ID: "a", Name: "name-a", GithubRepo: "example/a", Description: "a", Category: "Zeta"},
+					{ID: "b", Name: "name-b", GithubRepo: "example/b", Description: "b", Category: "Alpha"},
+					{ID: "c", Name: "name-c", GithubRepo: "example/c", Description: "c", Category: "Zeta"},
 				}
 			},
-			want: []string{"### Zeta\n\n- **[a](https://github.com/example/a)** - a\n- **[c](https://github.com/example/c)** - c\n\n### Alpha\n\n- **[b](https://github.com/example/b)** - b\n"},
+			want: []string{"### Zeta\n\n- **[name-a](https://github.com/example/a)** - a\n- **[name-c](https://github.com/example/c)** - c\n\n### Alpha\n\n- **[name-b](https://github.com/example/b)** - b\n"},
 		},
 		"a category is escaped like other text": {
 			mutate: func(d *Document) { d.Projects[0].Category = "A [b](https://example.org)" },
@@ -246,6 +246,28 @@ func TestRenderReadmeProjectsVariantRefusals(t *testing.T) {
 			got, err := RenderReadme(doc, "en", ReadmeOptions{Variant: ReadmeVariantProjects})
 			if !errors.Is(err, tc.wantErr) {
 				t.Fatalf("RenderReadme() error = %v, want %v", err, tc.wantErr)
+			}
+			if got != nil {
+				t.Errorf("output on error = %q, want none", got)
+			}
+		})
+	}
+}
+
+// TestRenderReadmeBlankProjectName proves that neither variant puts the repository where a name
+// is missing.
+func TestRenderReadmeBlankProjectName(t *testing.T) {
+	t.Parallel()
+
+	for _, variant := range []ReadmeVariant{ReadmeVariantSkills, ReadmeVariantProjects} {
+		t.Run(string(variant), func(t *testing.T) {
+			t.Parallel()
+
+			doc := variantDocument()
+			doc.Projects[1].Name = " \n"
+			got, err := RenderReadme(doc, "en", ReadmeOptions{Variant: variant})
+			if err == nil || !strings.Contains(err.Error(), `project "p2": name is blank`) {
+				t.Fatalf("RenderReadme() error = %v, want one naming the project p2", err)
 			}
 			if got != nil {
 				t.Errorf("output on error = %q, want none", got)

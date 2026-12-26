@@ -37,7 +37,7 @@ bin/cv suggest-skills --dir data     # needs GitHub, writes nothing, exits 0 whe
 
 `data/cv.de.yaml` and `data/cv.en.yaml` are the content, one file per language. `cv validate` checks each file and the pair: the same sections, the same projects, the same dates. Change both files in one commit. The schema and its rules are in `internal/cv`.
 
-A project can carry four optional fields. `name`, `state` and `links` are the same in both files, and `cv validate` reports a difference. `summary` is a short text in the language of the file, and a project that has it in one file has it in the other. `state` is `active`, `maintained` or `archived`. `links` is a list of `type` and `url`, with `type` one of `repository`, `demo` or `docs` and `url` an absolute `https://` address. The JSON document leaves out a field that is not set.
+Every project has a `name`, which the outputs print in place of the repository, and `cv validate` refuses a project without one. A project can carry three optional fields. `name`, `state` and `links` are the same in both files, and `cv validate` reports a difference. `summary` is a short text in the language of the file, and a project that has it in one file has it in the other. `state` is `active`, `maintained` or `archived`. `links` is a list of `type` and `url`, with `type` one of `repository`, `demo`, `docs` or `website` and `url` an absolute `https://` address. `demo` is an instance you can use, and `website` is the landing page of the project. The JSON document leaves out a field that is not set.
 
 ## The API
 

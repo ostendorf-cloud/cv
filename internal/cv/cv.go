@@ -192,7 +192,7 @@ func (e SkillEntry) identity() string { return e.ID }
 
 // ProjectEntry is a hand written project description plus the GitHub
 // repository it enriches from. Required: ID, GithubRepo, Description,
-// Category. Emoji is optional.
+// Category, Name. Emoji is optional.
 // Languages, stars and the latest release of a project are never stored
 // here, so this type carries no field for any of them, and the strict YAML decoder in
 // Parse rejects a data file that tries to set one anyway.
@@ -200,7 +200,8 @@ func (e SkillEntry) identity() string { return e.ID }
 // Category is the heading the project is listed under, free text in English
 // and the same in both files. Emoji is placed before the name and holds no ASCII character.
 //
-// Name, Summary, Links and State are optional. Name, Links and State are the
+// Name is what every output calls the project, in place of the repository.
+// Summary, Links and State are optional. Name, Links and State are the
 // same in both files. Summary is prose in the file's language, so a project
 // that has it in one file has it in the other.
 type ProjectEntry struct {
@@ -209,7 +210,7 @@ type ProjectEntry struct {
 	Description string        `yaml:"description"`
 	Category    string        `yaml:"category"`
 	Emoji       string        `yaml:"emoji,omitempty"`
-	Name        string        `yaml:"name,omitempty"`
+	Name        string        `yaml:"name"`
 	Summary     string        `yaml:"summary,omitempty"`
 	Links       []ProjectLink `yaml:"links,omitempty"`
 	State       ProjectState  `yaml:"state,omitempty"`

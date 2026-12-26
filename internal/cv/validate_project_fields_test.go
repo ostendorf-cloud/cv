@@ -8,8 +8,8 @@ import (
 	"testing"
 )
 
-// TestValidateProjectOptionalFields proves the four optional project fields
-// pass when valid and when unset, and fail with a message that names them.
+// TestValidateProjectOptionalFields proves the name and the optional project
+// fields pass when valid, and fail with a message that names them.
 func TestValidateProjectOptionalFields(t *testing.T) {
 	t.Parallel()
 
@@ -19,12 +19,13 @@ func TestValidateProjectOptionalFields(t *testing.T) {
 		edit    func(*ProjectEntry)
 		wantErr string
 	}{
-		{name: "no new fields", edit: func(*ProjectEntry) {}},
+		{name: "no optional fields", edit: func(*ProjectEntry) {}},
 		{name: "all fields", edit: func(p *ProjectEntry) {
 			p.Name, p.Summary, p.State = "cv", "A text.", StateMaintained
 			p.Links = []ProjectLink{{Type: LinkTypeRepository, URL: "https://github.com/a/b"}, {Type: LinkTypeDocs, URL: "https://example.org/docs"}}
 		}},
 		{name: "website link", edit: func(p *ProjectEntry) { p.Links = link(LinkTypeWebsite, "https://example.org") }},
+		{name: "no name", edit: func(p *ProjectEntry) { p.Name = "" }, wantErr: "name: is required"},
 		{name: "blank name", edit: func(p *ProjectEntry) { p.Name = "  " }, wantErr: "name: is required"},
 		{name: "blank summary", edit: func(p *ProjectEntry) { p.Summary = "\t" }, wantErr: "summary: is required"},
 		{name: "unknown state", edit: func(p *ProjectEntry) { p.State = "idea" }, wantErr: "state:"},

@@ -78,6 +78,7 @@ paths:
                     description: The data of this curriculum vitae and the service that serves it.
                     category: Tools
                     emoji: 📄
+                    name: cv
                 references: []
                 languages: []
                 contact: { email: mail@example.test, address: null, profiles: [] }
@@ -347,7 +348,7 @@ components:
 
     Project:
       type: object
-      required: [id, github_repo, description, category, emoji]
+      required: [id, github_repo, description, category, emoji, name]
       properties:
         id: { type: string }
         github_repo: { type: string, description: "The repository, spelled owner/name.", example: ostendorf-cloud/cv }

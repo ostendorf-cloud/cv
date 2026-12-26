@@ -90,7 +90,8 @@
       "github_repo": "example/repo",
       "description": "Project text en.",
       "category": "Tools",
-      "emoji": "🧩"
+      "emoji": "🧩",
+      "name": "repo"
     }
   ],
   "references": [

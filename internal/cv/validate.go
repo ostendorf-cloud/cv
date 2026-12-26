@@ -146,9 +146,7 @@ func Validate(doc Document, source string) error {
 
 // project checks the optional fields of a project when they are set.
 func (v *validator) project(ref string, e ProjectEntry) {
-	if e.Name != "" {
-		v.required(ref, "name", e.Name)
-	}
+	v.required(ref, "name", e.Name)
 	if e.Summary != "" {
 		v.required(ref, "summary", e.Summary)
 	}

@@ -12,10 +12,12 @@ skills:
 projects:
   - id: alpha
     github_repo: example/alpha
+    name: alpha
     category: Examples
     description: Das erste Projekt.
   - id: beta
     github_repo: example/beta
+    name: beta
     category: Examples
     description: Das zweite Projekt.
 contact:
