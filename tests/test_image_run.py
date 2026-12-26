@@ -126,6 +126,25 @@ class CheckImageTest(unittest.TestCase):
             self.assertEqual(fake.calls[-1], "down")
 
 
+class CheckBothTest(unittest.TestCase):
+    def test_runs_without_and_with_skill_levels(self) -> None:
+        runs: list[bool] = []
+
+        def run(skill_levels: bool) -> int:
+            runs.append(skill_levels)
+            return 0
+
+        self.assertEqual(image_run.check_both(run), 0)
+        self.assertEqual(runs, [False, True])
+
+    def test_one_failed_run_fails_the_check(self) -> None:
+        for codes in ((1, 0), (0, 1)):
+            answers = iter(codes)
+            code = image_run.check_both(lambda _, answers=answers: next(answers))
+            self.assertEqual(code, 1, codes)
+            self.assertIsNone(next(answers, None), codes)
+
+
 class ComposeCommandTest(unittest.TestCase):
     def test_adds_the_project_and_the_profile(self) -> None:
         self.assertEqual(

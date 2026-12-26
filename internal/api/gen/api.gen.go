@@ -120,6 +120,7 @@ const (
 	Demo       ProjectLinksType = "demo"
 	Docs       ProjectLinksType = "docs"
 	Repository ProjectLinksType = "repository"
+	Website    ProjectLinksType = "website"
 )
 
 // Valid indicates whether the value is a known member of the ProjectLinksType enum.
@@ -130,6 +131,8 @@ func (e ProjectLinksType) Valid() bool {
 	case Docs:
 		return true
 	case Repository:
+		return true
+	case Website:
 		return true
 	default:
 		return false
@@ -483,7 +486,7 @@ type Project struct {
 	} `json:"links,omitempty"`
 
 	// Name The display name of the project. The same in every language.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name"`
 
 	// State How far the project is. The same in every language.
 	State *ProjectState `json:"state,omitempty"`
@@ -1190,35 +1193,36 @@ var swaggerSpec = []string{
 	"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",
-	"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",
+	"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",
+	"S5kmraxW8Bpz/3vYXk768M8BAA==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

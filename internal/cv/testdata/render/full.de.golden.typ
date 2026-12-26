@@ -96,12 +96,18 @@
   text(size: 8.5pt, values.map(v => [#v]).join(linebreak())),
 ))
 
-// One skill category of the sidebar: the label in the warm accent, then the
-// skill names, comma separated, highest level first. The level is not printed.
-#let side-skills(name, skills) = block(below: 9pt, breakable: false, stack(
+// One skill category of the sidebar: the label in the warm accent, then one
+// paragraph per group of skill names, comma separated, highest level first. A
+// group with a level names it before its skills, in smaller text so the page
+// budget holds.
+#let side-skills(name, ..groups) = block(below: 9pt, breakable: false, stack(
   spacing: 3.5pt,
   caps(name, fill: warm, size: 7pt),
-  par(leading: 0.45em, text(size: 7.8pt, skills.join(", "))),
+  ..groups.pos().map(((level, skills)) => if level == "" {
+    par(leading: 0.45em, text(size: 7.8pt, skills.join(", ")))
+  } else {
+    par(leading: 0.45em, text(size: 7.2pt, text(fill: muted, level + ": ") + skills.join(", ")))
+  }),
 ))
 
 // The sidebar is a flow of separate blocks, not one stack: if it is taller
@@ -125,8 +131,8 @@
   side-block("Profile", (link("https://github.com/example", "GitHub"), ))
   side-block("Sprachen", ("English de (Fließend)", "German de (Muttersprache)", ))
   block(above: 6pt, below: 9pt, sticky: true, caps("Kenntnisse", fill: ink))
-  side-skills("Programming de", ("Go de", ))
-  side-skills("Cloud de", ("Kubernetes de", ))
+  side-skills("Programming de", ("", ("Go de", )))
+  side-skills("Cloud de", ("", ("Kubernetes de", )))
 })
 
 #grid(

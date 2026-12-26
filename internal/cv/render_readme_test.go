@@ -39,7 +39,7 @@ func readmeDocument() Document {
 			{ID: "no-badge", Name: "Plain Skill", Level: LevelProficient, Category: "first"},
 		},
 		Projects: []ProjectEntry{
-			{ID: "p1", GithubRepo: "example/repo", Description: "A folded\n  description.\n"},
+			{ID: "p1", GithubRepo: "example/repo", Description: "A folded\n  description.\n", Name: "Folded Tool"},
 		},
 		Languages: []LanguageEntry{
 			{ID: "l1", Name: "English", Level: LevelProficient},
@@ -112,7 +112,7 @@ func TestRenderReadme(t *testing.T) {
 
 		for _, want := range []string{
 			"# 💫 About Me\n",
-			"## 🚀 Projects\n\n- [example/repo](https://github.com/example/repo): A folded description.\n",
+			"## 🚀 Projects\n\n- [Folded Tool](https://github.com/example/repo): A folded description.\n",
 		} {
 			if !strings.Contains(text, want) {
 				t.Errorf("block lacks %q:\n%s", want, text)
@@ -471,7 +471,7 @@ func TestRenderReadmeRefusals(t *testing.T) {
 		{name: "unknown language", doc: Document{}, lang: "fr"},
 		{
 			name:    "text carrying the end marker",
-			doc:     Document{Projects: []ProjectEntry{{ID: "p", GithubRepo: "example/repo", Description: "A " + ReadmeEndMarker}}},
+			doc:     Document{Projects: []ProjectEntry{{ID: "p", GithubRepo: "example/repo", Description: "A " + ReadmeEndMarker, Name: "repo"}}},
 			lang:    "en",
 			wantErr: ErrReadmeMarkerInContent,
 		},
@@ -483,7 +483,7 @@ func TestRenderReadmeRefusals(t *testing.T) {
 		},
 		{
 			name:    "an unclosed comment opener in a project description",
-			doc:     Document{Projects: []ProjectEntry{{ID: "p", GithubRepo: "example/repo", Description: "Fine <!-- hides the rest"}}},
+			doc:     Document{Projects: []ProjectEntry{{ID: "p", GithubRepo: "example/repo", Description: "Fine <!-- hides the rest", Name: "repo"}}},
 			lang:    "en",
 			wantErr: ErrReadmeUnsafeContent,
 		},

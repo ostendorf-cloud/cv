@@ -146,9 +146,7 @@ func Validate(doc Document, source string) error {
 
 // project checks the optional fields of a project when they are set.
 func (v *validator) project(ref string, e ProjectEntry) {
-	if e.Name != "" {
-		v.required(ref, "name", e.Name)
-	}
+	v.required(ref, "name", e.Name)
 	if e.Summary != "" {
 		v.required(ref, "summary", e.Summary)
 	}
@@ -157,7 +155,7 @@ func (v *validator) project(ref string, e ProjectEntry) {
 	}
 	for i, l := range e.Links {
 		if !slices.Contains(linkTypes, l.Type) {
-			v.fail(ref, "links[%d].type: %q is not one of repository, demo, docs", i, l.Type)
+			v.fail(ref, "links[%d].type: %q is not one of repository, demo, docs, website", i, l.Type)
 		}
 		if u, err := url.Parse(l.URL); err != nil || u.Scheme != "https" || u.Host == "" {
 			v.fail(ref, "links[%d].url: %q is not an absolute https URL", i, l.URL)

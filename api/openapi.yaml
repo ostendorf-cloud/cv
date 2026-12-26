@@ -78,6 +78,7 @@ paths:
                     description: The data of this curriculum vitae and the service that serves it.
                     category: Tools
                     emoji: 📄
+                    name: cv
                 references: []
                 languages: []
                 contact: { email: mail@example.test, address: null, profiles: [] }
@@ -119,7 +120,8 @@ paths:
       summary: Get the curriculum vitae as a PDF
       description: |
         Returns the PDF of one language. `lang` is `de` or `en` and defaults to `de`.
-        The PDF is rendered when the image is built, never at request time. The answer
+        The PDF is rendered when the image is built, never at request time. It prints the
+        level of each skill only when the service is configured to. The answer
         carries a strong `ETag`. A request with a matching `If-None-Match` is answered
         with 304 and no body. `lang` may be given once. A second `lang` and a parameter
         the contract does not name are answered with `invalid_query`. When the service
@@ -347,7 +349,7 @@ components:
 
     Project:
       type: object
-      required: [id, github_repo, description, category, emoji]
+      required: [id, github_repo, description, category, emoji, name]
       properties:
         id: { type: string }
         github_repo: { type: string, description: "The repository, spelled owner/name.", example: ostendorf-cloud/cv }
@@ -363,7 +365,7 @@ components:
             type: object
             required: [type, url]
             properties:
-              type: { type: string, enum: [repository, demo, docs] }
+              type: { type: string, enum: [repository, demo, docs, website] }
               url: { type: string, format: uri }
         state:
           type: string

@@ -176,7 +176,11 @@ func skillsSections(doc Document, opts ReadmeOptions) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		fmt.Fprintf(&lines, "- [%s](https://github.com/%s): %s\n", repo, repo, mdText(e.Description))
+		name, err := projectName(e)
+		if err != nil {
+			return nil, err
+		}
+		fmt.Fprintf(&lines, "- [%s](https://github.com/%s): %s\n", name, repo, mdText(e.Description))
 	}
 	sections = append(sections, section("## 🚀 Projects", lines.String())...)
 
@@ -256,7 +260,10 @@ func projectsSections(doc Document) ([]string, error) {
 		if em := oneLine(e.Emoji); em != "" {
 			emoji = em + " "
 		}
-		_, name, _ := strings.Cut(repo, "/")
+		name, err := projectName(e)
+		if err != nil {
+			return nil, err
+		}
 		fmt.Fprintf(b, "- %s**[%s](https://github.com/%s)** - %s\n", emoji, name, repo, mdText(e.Description))
 	}
 	if len(order) > 0 {
@@ -276,6 +283,16 @@ func projectRepo(e ProjectEntry) (string, error) {
 		return "", fmt.Errorf("project %q: github_repo is not owner/name: %w", e.ID, ErrReadmeUnsafeContent)
 	}
 	return repo, nil
+}
+
+// projectName returns the name of e as the text of its link. A blank name is
+// an error: the repository path never stands in for it.
+func projectName(e ProjectEntry) (string, error) {
+	name := mdText(e.Name)
+	if name == "" {
+		return "", fmt.Errorf("project %q: name is blank", e.ID)
+	}
+	return name, nil
 }
 
 // oneLine collapses every run of whitespace, newlines included, to one space,
