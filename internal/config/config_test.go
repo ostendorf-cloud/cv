@@ -45,7 +45,9 @@ func TestLoad(t *testing.T) {
 				"CVD_METRICS_ADDR": "127.0.0.1:9091",
 				"CVD_DATA_DIR":     "data",
 				"CVD_PDF_DIR":      "pdf",
-				"CVD_LOG_LEVEL":    "debug",
+
+				"CVD_SHOW_SKILL_LEVELS": "true",
+				"CVD_LOG_LEVEL":         "debug",
 
 				"CVD_GITHUB_ENABLED":          "false",
 				"CVD_GITHUB_REFRESH_INTERVAL": "90m",
@@ -53,8 +55,14 @@ func TestLoad(t *testing.T) {
 			},
 			want: config.Config{ //nolint:gosec // A path of a file, not a credential.
 				ListenAddr: "127.0.0.1:8081", MetricsAddr: "127.0.0.1:9091", DataDir: "data", PDFDir: "pdf", LogLevel: slog.LevelDebug,
-				GitHubEnabled: false, GitHubRefreshInterval: 90 * time.Minute, GitHubTokenFile: "/var/run/secrets/cv/github/token",
+				ShowSkillLevels: true,
+				GitHubEnabled:   false, GitHubRefreshInterval: 90 * time.Minute, GitHubTokenFile: "/var/run/secrets/cv/github/token",
 			},
+		},
+		{
+			name:    "skill levels that are neither true nor false",
+			env:     map[string]string{"CVD_SHOW_SKILL_LEVELS": "yes"},
+			wantErr: []string{"CVD_SHOW_SKILL_LEVELS: must be true or false"},
 		},
 		{
 			name: "the ends of the interval range",

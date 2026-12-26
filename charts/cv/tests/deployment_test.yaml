@@ -77,6 +77,15 @@ tests:
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_PDF_DIR, value: "/pdf" } }
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_LOG_LEVEL, value: debug } }
 
+  - it: serves the PDF without skill levels by default
+    asserts:
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_SHOW_SKILL_LEVELS, value: "false" } }
+
+  - it: serves the PDF with skill levels when asked
+    set: { showSkillLevels: true }
+    asserts:
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_SHOW_SKILL_LEVELS, value: "true" } }
+
   - it: turns GitHub on, refreshes every hour and mounts no token by default
     asserts:
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_GITHUB_ENABLED, value: "true" } }

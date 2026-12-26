@@ -34,6 +34,8 @@ type Config struct {
 	DataDir string
 	// PDFDir is the directory that holds cv.de.pdf and cv.en.pdf, rendered when the image was built.
 	PDFDir string
+	// ShowSkillLevels serves the PDFs that print the level of every skill.
+	ShowSkillLevels bool
 	// LogLevel is the minimum level of the log.
 	LogLevel slog.Level
 	// GitHubEnabled turns the enrichment of the projects with GitHub data on or off.
@@ -57,6 +59,8 @@ func Load(lookup Lookup) (Config, error) {
 		MetricsAddr: r.value("METRICS_ADDR", ":9090"),
 		DataDir:     r.value("DATA_DIR", "/data"),
 		PDFDir:      r.value("PDF_DIR", "/pdf"),
+
+		ShowSkillLevels: r.boolean("SHOW_SKILL_LEVELS", false),
 
 		GitHubEnabled:         r.boolean("GITHUB_ENABLED", true),
 		GitHubRefreshInterval: r.interval("GITHUB_REFRESH_INTERVAL", time.Hour, MinGitHubRefreshInterval, MaxGitHubRefreshInterval),

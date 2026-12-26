@@ -16,7 +16,7 @@ GET http://<release>-cv-api.<namespace>.svc:8080/v1/cv?lang=en
 
 `lang` is `de` or `en`, and `de` is the default. The answer carries an `ETag`, and a request with a matching `If-None-Match` is answered with 304.
 
-The PDF of the same data is at `/v1/cv.pdf?lang=en`, with the same rules for `lang` and `ETag`. The image holds the PDFs and the chart sets `CVD_PDF_DIR=/pdf`. Without a PDF of a language the route answers 503 with the code `pdf_unavailable`.
+The PDF of the same data is at `/v1/cv.pdf?lang=en`, with the same rules for `lang` and `ETag`. The image holds the PDFs and the chart sets `CVD_PDF_DIR=/pdf`. With `showSkillLevels: true` the route answers with the PDF that prints the level of every skill. Without a PDF of a language the route answers 503 with the code `pdf_unavailable`.
 
 ## Hosts and paths
 
@@ -83,4 +83,5 @@ Kubernetes: `>=1.30.0-0`
 | serviceMonitorInterval | string | `"30s"` | Scrape interval. |
 | serviceMonitorLabels | object | `{}` | Extra labels of the ServiceMonitor, for example the release label the operator selects on. |
 | serviceType | string | `"ClusterIP"` | Service type of the Service that carries the HTTP port. The metrics port has a Service of its own, always of type ClusterIP. |
+| showSkillLevels | bool | `false` | Serve the PDF that prints the level of every skill (`CVD_SHOW_SKILL_LEVELS`). It changes the PDF only. The levels of languages always show. |
 | tolerations | list | `[]` | Tolerations of the pods. |

@@ -6,6 +6,8 @@ check of the image succeeds inside the container and `/readyz` answers on the ho
 `/v1/cv` and `/v1/cv.pdf` in both languages, checks the ETag and the answer to a matching
 `If-None-Match`, and reads the metrics. Then it sends SIGTERM and requires that the container
 exits with code 0. It stops everything at the end. It runs next to `task dev` and `task up`.
+It does all of this twice, with `SHOW_SKILL_LEVELS` set to `false` and to `true`, and fails when
+one run fails.
 
 Usage:
     python scripts/image_run.py "<compose command>"
@@ -206,7 +208,13 @@ def check_image(
         steps.down()
 
 
-def real_steps(compose: str) -> Steps:
+def check_both(run: Callable[[bool], int]) -> int:
+    """Runs the check without and with skill levels. Fails when one of the two fails."""
+    codes = [run(skill_levels) for skill_levels in (False, True)]
+    return 1 if any(codes) else 0
+
+
+def real_steps(compose: str, skill_levels: bool) -> Steps:
     """The steps against a real container engine, on free ports."""
     import os
 
@@ -214,7 +222,12 @@ def real_steps(compose: str) -> Steps:
     engine = shlex.split(compose)[0]
     api_port = free_port()
     metrics_port = free_port()
-    env = {**os.environ, "API_PORT": str(api_port), "METRICS_PORT": str(metrics_port)}
+    env = {
+        **os.environ,
+        "API_PORT": str(api_port),
+        "METRICS_PORT": str(metrics_port),
+        "SHOW_SKILL_LEVELS": "true" if skill_levels else "false",
+    }
 
     def run(arguments: list[str]) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
@@ -292,7 +305,7 @@ def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print("usage: image_run.py <compose command>", file=sys.stderr)
         return 2
-    return check_image(real_steps(argv[1]))
+    return check_both(lambda skill_levels: check_image(real_steps(argv[1], skill_levels)))
 
 
 if __name__ == "__main__":

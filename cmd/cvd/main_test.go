@@ -412,7 +412,11 @@ func writePDFDir(t *testing.T, files map[string]string) string {
 	t.Helper()
 	dir := t.TempDir()
 	for name, body := range files {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600); err != nil { //nolint:gosec // A temporary directory.
+		path := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o600); err != nil { //nolint:gosec // A temporary directory.
 			t.Fatal(err)
 		}
 	}
@@ -432,6 +436,43 @@ func TestServesThePDFs(t *testing.T) {
 	}
 	if lines := logLines(t, p.stdout.String()); hasMessage(lines, "pdf missing, its route answers 503") {
 		t.Errorf("the log warns about a missing PDF although both exist: %s", p.stdout)
+	}
+}
+
+func TestSkillLevelsSettingPicksThePDFs(t *testing.T) {
+	t.Parallel()
+	dir := writePDFDir(t, map[string]string{
+		"cv.de.pdf": "%PDF-1.7 de", "cv.en.pdf": "%PDF-1.7 en",
+		"skill-levels/cv.de.pdf": "%PDF-1.7 de levels", "skill-levels/cv.en.pdf": "%PDF-1.7 en levels",
+	})
+
+	tests := map[string]struct {
+		env  []string
+		want string
+	}{
+		"unset": {want: "%PDF-1.7 en"},
+		"false": {env: []string{"CVD_SHOW_SKILL_LEVELS=false"}, want: "%PDF-1.7 en"},
+		"true":  {env: []string{"CVD_SHOW_SKILL_LEVELS=true"}, want: "%PDF-1.7 en levels"},
+	}
+	for name, tc := range tests {
+		// One process at a time: each one needs two free ports.
+		t.Run(name, func(t *testing.T) {
+			p := start(t, append(tc.env, "CVD_PDF_DIR="+dir)...)
+
+			resp := p.get(t, p.api, "/v1/cv.pdf?lang=en")
+			body, _ := io.ReadAll(resp.Body)
+			_ = resp.Body.Close()
+			if string(body) != tc.want {
+				t.Errorf("GET /v1/cv.pdf?lang=en = %d %q, want %q", resp.StatusCode, body, tc.want)
+			}
+			// The setting changes the PDF only.
+			resp = p.get(t, p.api, "/v1/cv?lang=en")
+			body, _ = io.ReadAll(resp.Body)
+			_ = resp.Body.Close()
+			if !bytes.Contains(body, []byte(`"level": "`)) {
+				t.Errorf("GET /v1/cv?lang=en carries no level: %.200s", body)
+			}
+		})
 	}
 }
 

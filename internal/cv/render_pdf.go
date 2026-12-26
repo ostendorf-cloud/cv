@@ -47,6 +47,11 @@ func PDFFileName(lang string) string {
 	return "cv." + lang + ".pdf"
 }
 
+// SkillLevelsDir is the directory beside the PDFs that holds the same PDFs
+// with skill levels. The image build renders both, since the service has no
+// typst.
+const SkillLevelsDir = "skill-levels"
+
 // labels holds the fixed texts of one language. They are template data, not
 // code: the German texts are what the German PDF prints.
 type labels struct {

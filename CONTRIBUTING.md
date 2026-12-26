@@ -21,7 +21,7 @@ task down    # stop
 task dev     # run cvd on the host with reload
 ```
 
-The service has no backing service. It needs no secret: the GitHub token is optional. The settings are the environment variables `CVD_LISTEN_ADDR` (default `:8080`), `CVD_METRICS_ADDR` (`:9090`), `CVD_DATA_DIR` (`/data`), `CVD_PDF_DIR` (`/pdf`), `CVD_LOG_LEVEL` (`info`), `CVD_GITHUB_ENABLED` (`true`), `CVD_GITHUB_REFRESH_INTERVAL` (`1h`, from `1m` to `168h`) and `CVD_GITHUB_TOKEN_FILE` (unset, so the calls are anonymous). `CVD_GITHUB_TOKEN_FILE` is the path of a file that holds the token, and a file that is set but unreadable or empty stops the start. `CVD_PDF_DIR` holds `cv.de.pdf` and `cv.en.pdf`, which the image build renders. A missing file is logged as a warning and `GET /v1/cv.pdf` answers 503 with the code `pdf_unavailable` for its language. A file that is not a PDF stops the start. `task dev` sets the settings for the data in `data/` and the PDFs in `rendered/`, which `task render:pdf` writes. `task dev` and `task up` turn GitHub off, so local runs stay offline.
+The service has no backing service. It needs no secret: the GitHub token is optional. The settings are the environment variables `CVD_LISTEN_ADDR` (default `:8080`), `CVD_METRICS_ADDR` (`:9090`), `CVD_DATA_DIR` (`/data`), `CVD_PDF_DIR` (`/pdf`), `CVD_SHOW_SKILL_LEVELS` (`false`), `CVD_LOG_LEVEL` (`info`), `CVD_GITHUB_ENABLED` (`true`), `CVD_GITHUB_REFRESH_INTERVAL` (`1h`, from `1m` to `168h`) and `CVD_GITHUB_TOKEN_FILE` (unset, so the calls are anonymous). `CVD_GITHUB_TOKEN_FILE` is the path of a file that holds the token, and a file that is set but unreadable or empty stops the start. `CVD_PDF_DIR` holds `cv.de.pdf` and `cv.en.pdf`, which the image build renders. With `CVD_SHOW_SKILL_LEVELS=true`, `cvd` reads the two files from its directory `skill-levels`, which holds the PDFs that print skill levels. `SHOW_SKILL_LEVELS=true task up` sets it for the local container. A missing file is logged as a warning and `GET /v1/cv.pdf` answers 503 with the code `pdf_unavailable` for its language. A file that is not a PDF stops the start. `task dev` sets the settings for the data in `data/` and the PDFs in `rendered/`, which `task render:pdf` writes. `task dev` and `task up` turn GitHub off, so local runs stay offline.
 
 The command `cv` works on the data without a server:
 
@@ -30,6 +30,7 @@ task build:cv
 bin/cv validate --dir data           # exit 1 and the problems on stderr when the data is invalid
 bin/cv render json --dir data --out rendered
 bin/cv render pdf --dir data --out rendered   # cv.de.pdf and cv.en.pdf, needs typst from mise
+bin/cv render pdf --skill-levels --out rendered/skill-levels   # the same with skill levels
 bin/cv suggest-skills --dir data     # needs GitHub, writes nothing, exits 0 when GitHub cannot be reached
 ```
 

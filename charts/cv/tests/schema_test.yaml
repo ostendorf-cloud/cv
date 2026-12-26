@@ -18,6 +18,10 @@ tests:
     set: { logLevel: loud }
     asserts:
       - failedTemplate: {}
+  - it: refuses skill levels that are not a boolean
+    set: { showSkillLevels: "yes" }
+    asserts:
+      - failedTemplate: {}
   - it: refuses a digest that is not a sha256 digest
     set: { imageDigest: "latest" }
     asserts:

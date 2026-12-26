@@ -176,7 +176,7 @@ tasks:
       - task: image
 
   check:image-run:
-    desc: Starts the built image as it ships, waits until it is healthy, calls the API, sends SIGTERM and checks exit code 0. Uses free ports and its own project, so it runs next to task up.
+    desc: Starts the built image as it ships, waits until it is healthy, calls the API, sends SIGTERM and checks exit code 0, once without and once with skill levels. Uses free ports and its own project, so it runs next to task up.
     cmds:
       - python scripts/image_run.py "{{.COMPOSE}}"
 
@@ -246,9 +246,10 @@ tasks:
       - go run ./cmd/cv render json --dir data --out rendered
 
   render:pdf:
-    desc: Validate the data and write cv.de.pdf and cv.en.pdf into rendered/. Needs typst from mise
+    desc: Validate the data and write cv.de.pdf and cv.en.pdf into rendered/, and with skill levels into rendered/skill-levels/. Needs typst from mise
     cmds:
       - go run ./cmd/cv render pdf --out rendered
+      - go run ./cmd/cv render pdf --skill-levels --out rendered/skill-levels
 
   image:
     desc: Build the container image through Compose

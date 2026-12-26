@@ -63,6 +63,8 @@ spec:
               value: "/pdf"
             - name: CVD_LOG_LEVEL
               value: {{ .Values.logLevel | quote }}
+            - name: CVD_SHOW_SKILL_LEVELS
+              value: {{ .Values.showSkillLevels | quote }}
             - name: CVD_GITHUB_ENABLED
               value: {{ .Values.githubEnabled | quote }}
             - name: CVD_GITHUB_REFRESH_INTERVAL
