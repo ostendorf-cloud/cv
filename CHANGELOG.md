@@ -1,5 +1,22 @@
 # Changelog
 
+## [v0.2.0](https://github.com/ostendorf-cloud/cv/compare/v0.1.0...v0.2.0) (2026-12-26)
+
+### Breaking Changes
+
+- **chart:** fail on an HTTPRoute without parent refs ([#15](https://github.com/ostendorf-cloud/cv/pull/15))
+
+### Features
+
+- **cv:** name and link every project, add skill levels to the PDF ([#16](https://github.com/ostendorf-cloud/cv/pull/16))
+- **cv:** add the projects of ostendorf.dev to the CV data ([#10](https://github.com/ostendorf-cloud/cv/pull/10))
+
+### Bug Fixes
+
+- stop when the image lookup or the signature check is unclear ([#14](https://github.com/ostendorf-cloud/cv/pull/14))
+- **cv:** drop solobill as evidence of skills until it is built ([#13](https://github.com/ostendorf-cloud/cv/pull/13))
+- **cv:** write the German CV texts again from the facts ([#12](https://github.com/ostendorf-cloud/cv/pull/12))
+
 ## v0.1.0 (2026-12-20)
 
 ### Features
