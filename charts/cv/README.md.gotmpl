@@ -22,7 +22,7 @@ The PDF of the same data is at `/v1/cv.pdf?lang=en`, with the same rules for `la
 
 ## Hosts and paths
 
-With `ingressHost` set, `ingressEnabled` creates an Ingress and `httpRouteEnabled` creates a Gateway API HTTPRoute. The service answers only `/v1`. With `ingressPath: /api` the public path is `/api/v1/cv`, and the route removes its prefix:
+With `ingressHost` set, `ingressEnabled` creates an Ingress and `httpRouteEnabled` creates a Gateway API HTTPRoute. The HTTPRoute needs `httpRouteParentRefs`, the Gateway it attaches to: without one the installation fails. The chart does not create the Gateway. The service answers only `/v1`. With `ingressPath: /api` the public path is `/api/v1/cv`, and the route removes its prefix:
 
 - The HTTPRoute of the chart has a `URLRewrite` filter with `ReplacePrefixMatch: /`.
 - An Ingress needs the rewrite of its controller, set in `ingressAnnotations`. For ingress-nginx set `ingressRulePath: /api(/|$)(.*)` and the annotations `nginx.ingress.kubernetes.io/use-regex: "true"` and `nginx.ingress.kubernetes.io/rewrite-target: /$2`. For Traefik create a `StripPrefix` middleware and name it in `traefik.ingress.kubernetes.io/router.middlewares`.
