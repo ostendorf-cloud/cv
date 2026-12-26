@@ -8,10 +8,12 @@ metadata:
   labels:
     {{- include "cv.labels" $ctx | nindent 4 }}
 spec:
-  {{- with .Values.httpRouteParentRefs }}
-  parentRefs:
-    {{- toYaml . | nindent 4 }}
+  {{- /* A route without parentRefs attaches to no Gateway. */}}
+  {{- if not .Values.httpRouteParentRefs }}
+  {{- fail "set httpRouteParentRefs for the HTTPRoute, or set httpRouteEnabled to false" }}
   {{- end }}
+  parentRefs:
+    {{- toYaml .Values.httpRouteParentRefs | nindent 4 }}
   hostnames:
     - {{ .Values.ingressHost | quote }}
   rules:

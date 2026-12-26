@@ -20,7 +20,7 @@ The PDF of the same data is at `/v1/cv.pdf?lang=en`, with the same rules for `la
 
 ## Hosts and paths
 
-With `ingressHost` set, `ingressEnabled` creates an Ingress and `httpRouteEnabled` creates a Gateway API HTTPRoute. The service answers only `/v1`. With `ingressPath: /api` the public path is `/api/v1/cv`, and the route removes its prefix:
+With `ingressHost` set, `ingressEnabled` creates an Ingress and `httpRouteEnabled` creates a Gateway API HTTPRoute. The HTTPRoute needs `httpRouteParentRefs`, the Gateway it attaches to: without one the installation fails. The chart does not create the Gateway. The service answers only `/v1`. With `ingressPath: /api` the public path is `/api/v1/cv`, and the route removes its prefix:
 
 - The HTTPRoute of the chart has a `URLRewrite` filter with `ReplacePrefixMatch: /`.
 - An Ingress needs the rewrite of its controller, set in `ingressAnnotations`. For ingress-nginx set `ingressRulePath: /api(/|$)(.*)` and the annotations `nginx.ingress.kubernetes.io/use-regex: "true"` and `nginx.ingress.kubernetes.io/rewrite-target: /$2`. For Traefik create a `StripPrefix` middleware and name it in `traefik.ingress.kubernetes.io/router.middlewares`.
@@ -48,7 +48,7 @@ Kubernetes: `>=1.30.0-0`
 | githubTokenSecretName | string | `""` | Name of an existing Secret that holds a GitHub token. The chart mounts it as a file and sets `CVD_GITHUB_TOKEN_FILE`. Empty means anonymous calls. The token needs no scope: the service reads public repositories only. |
 | hardeningEnabled | bool | `true` | Harden the pod and the container: non-root user 65532, read-only root file system, no privilege escalation, all capabilities dropped, seccomp `RuntimeDefault`. With `false` the chart sets only `podSecurityContext` and `securityContext`. The test pod follows it. |
 | httpRouteEnabled | bool | `false` | Create a Gateway API HTTPRoute for the host. The chart does not create the Gateway. |
-| httpRouteParentRefs | list | `[]` | Parent references of the HTTPRoute, for example `[{name: gateway, namespace: infra}]`. |
+| httpRouteParentRefs | list | `[]` | Parent references of the HTTPRoute, for example `[{name: gateway, namespace: infra}]`. Required while `httpRouteEnabled` is on and `ingressHost` is set: the chart fails without one, because such a route attaches to no Gateway. |
 | imageDigest | string | `""` | Digest of the image, for example `sha256:...`. It replaces the tag. |
 | imagePullPolicy | string | `"IfNotPresent"` | Pull policy of the image. |
 | imagePullSecrets | list | `[]` | Names of existing image pull Secrets, for example `[{name: registry-pull}]`. |

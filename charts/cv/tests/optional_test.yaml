@@ -89,6 +89,21 @@ tests:
       - equal: { path: 'spec.rules[0].backendRefs[0].port', value: 8080 }
         template: templates/httproute.yaml
 
+  - it: fails the HTTPRoute without parent references
+    set: { httpRouteParentRefs: [] }
+    template: templates/httproute.yaml
+    asserts:
+      - failedTemplate:
+          errorMessage: set httpRouteParentRefs for the HTTPRoute, or set httpRouteEnabled to false
+
+  - it: needs no parent references without a host
+    set:
+      ingressHost: ""
+      httpRouteParentRefs: []
+    template: templates/httproute.yaml
+    asserts:
+      - hasDocuments: { count: 0 }
+
   - it: creates a PodDisruptionBudget
     asserts:
       - equal: { path: spec.maxUnavailable, value: 1 }

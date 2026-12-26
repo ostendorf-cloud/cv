@@ -54,7 +54,7 @@ ingressClassName: ""
 
 # -- Create a Gateway API HTTPRoute for the host. The chart does not create the Gateway.
 httpRouteEnabled: false
-# -- Parent references of the HTTPRoute, for example `[{name: gateway, namespace: infra}]`.
+# -- Parent references of the HTTPRoute, for example `[{name: gateway, namespace: infra}]`. Required while `httpRouteEnabled` is on and `ingressHost` is set: the chart fails without one, because such a route attaches to no Gateway.
 httpRouteParentRefs: []
 
 # -- Service type of the Service that carries the HTTP port. The metrics port has a Service of its own, always of type ClusterIP.
