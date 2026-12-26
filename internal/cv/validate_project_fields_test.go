@@ -24,6 +24,7 @@ func TestValidateProjectOptionalFields(t *testing.T) {
 			p.Name, p.Summary, p.State = "cv", "A text.", StateMaintained
 			p.Links = []ProjectLink{{Type: LinkTypeRepository, URL: "https://github.com/a/b"}, {Type: LinkTypeDocs, URL: "https://example.org/docs"}}
 		}},
+		{name: "website link", edit: func(p *ProjectEntry) { p.Links = link(LinkTypeWebsite, "https://example.org") }},
 		{name: "blank name", edit: func(p *ProjectEntry) { p.Name = "  " }, wantErr: "name: is required"},
 		{name: "blank summary", edit: func(p *ProjectEntry) { p.Summary = "\t" }, wantErr: "summary: is required"},
 		{name: "unknown state", edit: func(p *ProjectEntry) { p.State = "idea" }, wantErr: "state:"},

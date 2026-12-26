@@ -231,15 +231,17 @@ var projectStates = []ProjectState{StateActive, StateMaintained, StateArchived}
 // LinkType is what a project link points at.
 type LinkType string
 
-// The three link types of a project.
+// The four link types of a project. A demo is a usable instance, a website is
+// the landing page.
 const (
 	LinkTypeRepository LinkType = "repository"
 	LinkTypeDemo       LinkType = "demo"
 	LinkTypeDocs       LinkType = "docs"
+	LinkTypeWebsite    LinkType = "website"
 )
 
 // linkTypes is every value LinkType accepts.
-var linkTypes = []LinkType{LinkTypeRepository, LinkTypeDemo, LinkTypeDocs}
+var linkTypes = []LinkType{LinkTypeRepository, LinkTypeDemo, LinkTypeDocs, LinkTypeWebsite}
 
 // ProjectLink is one typed link of a project. Required: Type, URL. The URL is
 // absolute and uses https.
