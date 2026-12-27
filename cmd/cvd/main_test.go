@@ -12,6 +12,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/netip"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -49,33 +50,30 @@ func buildAndRun(m *testing.M) int {
 	return m.Run()
 }
 
-func freeAddr(t *testing.T) string {
-	t.Helper()
-	var lc net.ListenConfig
-	ln, err := lc.Listen(context.Background(), "tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = ln.Close() }()
-	return ln.Addr().String()
-}
+// Both ports are zero so the child binds them directly. The config requires
+// different address strings, so spell the second port as 00.
+const (
+	apiSetting     = "CVD_LISTEN_ADDR=127.0.0.1:0"
+	metricsSetting = "CVD_METRICS_ADDR=127.0.0.1:00"
+)
 
 // process is a running cvd.
 type process struct {
-	cmd    *exec.Cmd
-	stdout *syncBuffer
-	done   chan error
-	api    string
-	ops    string
+	cmd     *exec.Cmd
+	stdout  *syncBuffer
+	done    chan struct{}
+	waitErr error
+	api     string
+	ops     string
 }
 
 func start(t *testing.T, env ...string) *process {
 	t.Helper()
-	p := &process{stdout: &syncBuffer{}, done: make(chan error, 1), api: freeAddr(t), ops: freeAddr(t)}
+	p := &process{stdout: &syncBuffer{}, done: make(chan struct{})}
 	p.cmd = exec.CommandContext(context.Background(), binary, "serve")
 	p.cmd.Env = append(
 		// The tests stay offline: a test that wants GitHub on says so after these.
-		[]string{"CVD_DATA_DIR=" + filepath.Join("..", "..", "data"), "CVD_LISTEN_ADDR=" + p.api, "CVD_METRICS_ADDR=" + p.ops, "CVD_GITHUB_ENABLED=false"},
+		[]string{"CVD_DATA_DIR=" + filepath.Join("..", "..", "data"), apiSetting, metricsSetting, "CVD_GITHUB_ENABLED=false"},
 		env...,
 	)
 	p.cmd.Stdout = p.stdout
@@ -83,19 +81,96 @@ func start(t *testing.T, env ...string) *process {
 	if err := p.cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
-	go func() { p.done <- p.cmd.Wait() }()
+	go func() {
+		p.waitErr = p.cmd.Wait()
+		close(p.done)
+	}()
 	t.Cleanup(func() {
 		_ = p.cmd.Process.Kill()
+		_ = p.wait(t)
 	})
+	p.waitForListeners(t)
 	return p
+}
+
+func (p *process) waitForListeners(t *testing.T) {
+	t.Helper()
+	poll := time.NewTicker(10 * time.Millisecond)
+	defer poll.Stop()
+	timeout := time.After(waitLimit)
+	offset := 0
+	for {
+		select {
+		case <-p.done:
+			t.Fatalf("cvd exited during startup: %v\n%s", p.waitErr, p.stdout)
+		case <-timeout:
+			t.Fatalf("timed out waiting for both listeners\n%s", p.stdout)
+		case <-poll.C:
+			offset += p.readListeners(t, p.stdout.String()[offset:])
+			if p.ops != "" {
+				return
+			}
+		}
+	}
+}
+
+// readListeners consumes complete lines only. Run logs the services in the
+// order cvd passes them, first the API and then metrics.
+func (p *process) readListeners(t *testing.T, text string) int {
+	t.Helper()
+	consumed := 0
+	for {
+		line, rest, ok := strings.Cut(text, "\n")
+		if !ok {
+			return consumed
+		}
+		consumed += len(line) + 1
+		text = rest
+		var record struct {
+			Msg  string `json:"msg"`
+			Addr string `json:"addr"`
+		}
+		if err := json.Unmarshal([]byte(line), &record); err != nil {
+			t.Fatalf("invalid log record: %v\n%s", err, p.stdout)
+		}
+		if record.Msg != "listening" {
+			continue
+		}
+		addr, err := netip.ParseAddrPort(record.Addr)
+		if err != nil || !addr.Addr().IsLoopback() || addr.Port() == 0 || addr.String() == p.api {
+			t.Fatalf("invalid or duplicate listener %q\n%s", record.Addr, p.stdout)
+		}
+		if p.api == "" {
+			p.api = addr.String()
+			continue
+		}
+		p.ops = addr.String()
+		return consumed
+	}
+}
+
+func TestListenerDiscoveryWaitsForCompleteLines(t *testing.T) {
+	t.Parallel()
+	const first = `{"msg":"starting"}` + "\n" + `{"msg":"listening","addr":"127.0.0.1:1234"}` + "\n"
+	const second = `{"msg":"listening","addr":"127.0.0.1:5678"}`
+	p := &process{}
+	n := p.readListeners(t, first+second)
+	if n != len(first) || p.api != "127.0.0.1:1234" || p.ops != "" {
+		t.Fatalf("consumed %d bytes, API %q, metrics %q", n, p.api, p.ops)
+	}
+	p.readListeners(t, (first + second + "\n")[n:])
+	if p.ops != "127.0.0.1:5678" {
+		t.Errorf("metrics address = %q", p.ops)
+	}
 }
 
 // get calls the address until it answers, within the limit.
 func (p *process) get(t *testing.T, addr, path string) *http.Response {
 	t.Helper()
-	deadline := time.Now().Add(waitLimit)
+	ctx, cancel := context.WithTimeout(t.Context(), waitLimit)
+	t.Cleanup(cancel)
 	for {
-		req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, "http://"+addr+path, nil)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+addr+path, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -104,22 +179,20 @@ func (p *process) get(t *testing.T, addr, path string) *http.Response {
 			return resp
 		}
 		select {
-		case err := <-p.done:
-			t.Fatalf("the process ended before it answered: %v\n%s", err, p.stdout)
-		default:
-		}
-		if time.Now().After(deadline) {
+		case <-p.done:
+			t.Fatalf("the process ended before it answered: %v\n%s", p.waitErr, p.stdout)
+		case <-ctx.Done():
 			t.Fatalf("no answer from %s%s: %v\n%s", addr, path, err, p.stdout)
+		case <-time.After(50 * time.Millisecond):
 		}
-		time.Sleep(50 * time.Millisecond)
 	}
 }
 
 func (p *process) wait(t *testing.T) error {
 	t.Helper()
 	select {
-	case err := <-p.done:
-		return err
+	case <-p.done:
+		return p.waitErr
 	case <-time.After(waitLimit):
 		t.Fatalf("the process did not end\n%s", p.stdout)
 		return nil
@@ -186,6 +259,9 @@ func TestHealthcheck(t *testing.T) {
 	p := start(t)
 	resp := p.get(t, p.api, "/healthz")
 	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("GET /healthz = %d", resp.StatusCode)
+	}
 
 	cmd := exec.CommandContext(context.Background(), binary, "healthcheck")
 	cmd.Env = []string{"CVD_LISTEN_ADDR=" + p.api}
@@ -193,12 +269,36 @@ func TestHealthcheck(t *testing.T) {
 		t.Errorf("healthcheck against a running server: %v\n%s", err, out)
 	}
 
+	// Hold the port through child exit and drop every connection before HTTP.
+	var lc net.ListenConfig
+	ln, err := lc.Listen(t.Context(), "tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stopped := make(chan struct{})
+	go func() {
+		defer close(stopped)
+		for {
+			conn, err := ln.Accept()
+			if err != nil {
+				if !errors.Is(err, net.ErrClosed) {
+					t.Errorf("accept: %v", err)
+				}
+				return
+			}
+			_ = conn.Close()
+		}
+	}()
+	t.Cleanup(func() {
+		_ = ln.Close()
+		<-stopped
+	})
 	cmd = exec.CommandContext(context.Background(), binary, "healthcheck")
-	cmd.Env = []string{"CVD_LISTEN_ADDR=" + freeAddr(t)}
-	err := cmd.Run()
+	cmd.Env = []string{"CVD_LISTEN_ADDR=" + ln.Addr().String()}
+	out, err := cmd.CombinedOutput()
 	var exit *exec.ExitError
-	if !errors.As(err, &exit) || exit.ExitCode() != 1 {
-		t.Errorf("healthcheck against nothing: %v, want exit code 1", err)
+	if !errors.As(err, &exit) || exit.ExitCode() != 1 || !bytes.Contains(out, []byte("call healthz")) {
+		t.Errorf("healthcheck after dropped connection: %v, want exit code 1 and call healthz\n%s", err, out)
 	}
 }
 
@@ -218,7 +318,7 @@ func TestInvalidDataStopsTheStart(t *testing.T) {
 		}
 	}
 	cmd := exec.CommandContext(context.Background(), binary, "serve")
-	cmd.Env = []string{"CVD_DATA_DIR=" + dir, "CVD_LISTEN_ADDR=" + freeAddr(t), "CVD_METRICS_ADDR=" + freeAddr(t)}
+	cmd.Env = []string{"CVD_DATA_DIR=" + dir, apiSetting, metricsSetting}
 	out, err := cmd.CombinedOutput()
 	var exit *exec.ExitError
 	if !errors.As(err, &exit) || exit.ExitCode() != 1 {
@@ -238,7 +338,7 @@ func runServe(t *testing.T, env ...string) (string, int) {
 	cmd := exec.CommandContext(context.Background(), binary, "serve")
 	cmd.Env = append([]string{
 		"CVD_DATA_DIR=" + filepath.Join("..", "..", "data"),
-		"CVD_LISTEN_ADDR=" + freeAddr(t), "CVD_METRICS_ADDR=" + freeAddr(t),
+		apiSetting, metricsSetting,
 	}, env...)
 	out, err := cmd.CombinedOutput()
 	var exit *exec.ExitError
@@ -455,7 +555,6 @@ func TestSkillLevelsSettingPicksThePDFs(t *testing.T) {
 		"true":  {env: []string{"CVD_SHOW_SKILL_LEVELS=true"}, want: "%PDF-1.7 en levels"},
 	}
 	for name, tc := range tests {
-		// One process at a time: each one needs two free ports.
 		t.Run(name, func(t *testing.T) {
 			p := start(t, append(tc.env, "CVD_PDF_DIR="+dir)...)
 
@@ -513,7 +612,7 @@ func TestAFileThatIsNotAPDFStopsTheStart(t *testing.T) {
 	cmd := exec.CommandContext(context.Background(), binary, "serve")
 	cmd.Env = []string{
 		"CVD_DATA_DIR=" + filepath.Join("..", "..", "data"), "CVD_PDF_DIR=" + dir,
-		"CVD_LISTEN_ADDR=" + freeAddr(t), "CVD_METRICS_ADDR=" + freeAddr(t),
+		apiSetting, metricsSetting,
 	}
 	out, err := cmd.CombinedOutput()
 	var exit *exec.ExitError
