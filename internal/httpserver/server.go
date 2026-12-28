@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/ostendorf-cloud/cv/internal/api/gen"
@@ -24,6 +25,7 @@ const (
 
 // Options are the inputs of the router.
 type Options struct {
+	Verify  func(string) bool
 	Logger  *slog.Logger
 	Metrics *metrics.Metrics
 	// API answers the operations of the contract. Required.
@@ -95,6 +97,7 @@ func New(opts Options) (http.Handler, error) {
 		requestIDMiddleware(opts.Logger, opts.NewID),
 		observeMiddleware(opts.Metrics, route),
 		recoverMiddleware(),
+		authorize(opts.Verify),
 		bodyLimitMiddleware(bodyReadTimeout),
 	), nil
 }
@@ -150,4 +153,29 @@ func notMatched(mux *http.ServeMux, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	WriteProblem(w, r, ErrNotFound)
+}
+
+type headersOnly struct{ http.ResponseWriter }
+
+func (headersOnly) Write(p []byte) (int, error) { return len(p), nil }
+
+func authorize(verify func(string) bool) Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == http.MethodHead {
+				w = headersOnly{w}
+			}
+			if r.URL.Path == "/v1" || strings.HasPrefix(r.URL.Path, "/v1/") {
+				w.Header().Set("Cache-Control", "private, no-cache")
+				w.Header().Add("Vary", "Authorization")
+				scheme, value, _ := strings.Cut(r.Header.Get("Authorization"), " ")
+				if verify == nil || len(r.Header.Values("Authorization")) != 1 || !strings.EqualFold(scheme, "Bearer") || value == "" || !verify(value) {
+					w.Header().Set("WWW-Authenticate", "Bearer")
+					WriteProblem(w, r, &Error{Code: gen.Unauthorized, Title: "Unauthorized"})
+					return
+				}
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
 }

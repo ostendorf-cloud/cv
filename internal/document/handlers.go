@@ -65,8 +65,7 @@ func (h *Handlers) GetCv(_ context.Context, request gen.GetCvRequestObject) (gen
 	return bytesResponse{doc: doc}, nil
 }
 
-// pdfCacheControl lets a client or a proxy reuse a PDF for a minute, then ask again.
-const pdfCacheControl = "public, max-age=60"
+const pdfCacheControl = "private, no-cache"
 
 // GetCvPdf serves the PDF of one language, 304 when the client holds it, or 503 when the
 // service holds no PDF of the language.
@@ -120,4 +119,28 @@ func matches(header, etag string) bool {
 		}
 	}
 	return false
+}
+
+// headResponse reuses the GET visitor so conditional responses have identical headers.
+type headResponse func(http.ResponseWriter) error
+
+func (f headResponse) VisitHeadCvResponse(w http.ResponseWriter) error    { return f(w) }
+func (f headResponse) VisitHeadCvPdfResponse(w http.ResponseWriter) error { return f(w) }
+
+// HeadCv selects the JSON representation without sending its bytes.
+func (h *Handlers) HeadCv(ctx context.Context, r gen.HeadCvRequestObject) (gen.HeadCvResponseObject, error) {
+	v, err := h.GetCv(ctx, gen.GetCvRequestObject{Params: gen.GetCvParams{Lang: (*gen.GetCvParamsLang)(r.Params.Lang), IfNoneMatch: r.Params.IfNoneMatch}})
+	if err != nil {
+		return nil, err
+	}
+	return headResponse(v.VisitGetCvResponse), nil
+}
+
+// HeadCvPdf selects the PDF variant without sending its bytes.
+func (h *Handlers) HeadCvPdf(ctx context.Context, r gen.HeadCvPdfRequestObject) (gen.HeadCvPdfResponseObject, error) {
+	v, err := h.GetCvPdf(ctx, gen.GetCvPdfRequestObject{Params: gen.GetCvPdfParams{Lang: (*gen.GetCvPdfParamsLang)(r.Params.Lang), Contact: r.Params.Contact, SkillLevels: r.Params.SkillLevels, IfNoneMatch: r.Params.IfNoneMatch}})
+	if err != nil {
+		return nil, err
+	}
+	return headResponse(v.VisitGetCvPdfResponse), nil
 }

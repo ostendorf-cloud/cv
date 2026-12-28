@@ -15,15 +15,19 @@ Usage:
 
 from __future__ import annotations
 
+import hashlib
 import json
+import secrets
 import shlex
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 
 TIMEOUT_SECONDS = 120.0
 INTERVAL_SECONDS = 2.0
@@ -222,8 +226,14 @@ def real_steps(compose: str, skill_levels: bool) -> Steps:
     engine = shlex.split(compose)[0]
     api_port = free_port()
     metrics_port = free_port()
+    reader = secrets.token_urlsafe()
+    directory = tempfile.TemporaryDirectory()
+    digest = hashlib.sha256(reader.encode()).hexdigest()
+    Path(directory.name, "readers").write_text(f"smoke cv:read 2099-01-01T00:00:00Z {digest}\n")
     env = {
         **os.environ,
+        "API_TOKENS_DIR": directory.name,
+        "API_TOKENS_FILE": "/readers/readers",
         "API_PORT": str(api_port),
         "METRICS_PORT": str(metrics_port),
         "SHOW_SKILL_LEVELS": "true" if skill_levels else "false",
@@ -236,6 +246,8 @@ def real_steps(compose: str, skill_levels: bool) -> Steps:
 
     def fetch_from(port: int) -> Fetch:
         def fetch(path: str, headers: dict[str, str]) -> tuple[int, dict[str, str], str]:
+            if path.startswith("/v1/"):
+                headers = {**headers, "Authorization": f"Bearer {reader}"}
             request = urllib.request.Request(f"http://127.0.0.1:{port}{path}", headers=headers)
             try:
                 with urllib.request.urlopen(request, timeout=3) as response:  # noqa: S310
@@ -287,6 +299,12 @@ def real_steps(compose: str, skill_levels: bool) -> Steps:
             time.sleep(0.5)
         return None
 
+    def down() -> None:
+        try:
+            subprocess.run([*base, "down", "--volumes"], check=False, env=env)
+        finally:
+            directory.cleanup()
+
     return Steps(
         up=lambda: (
             subprocess.run([*base, "up", "--build", "--detach"], check=False, env=env).returncode
@@ -297,7 +315,7 @@ def real_steps(compose: str, skill_levels: bool) -> Steps:
         api=api,
         terminate=terminate,
         logs=lambda: subprocess.run([*base, "logs"], check=False, env=env),
-        down=lambda: subprocess.run([*base, "down", "--volumes"], check=False, env=env),
+        down=down,
     )
 
 

@@ -12,22 +12,55 @@ info:
 
     ## Conventions
 
-    - The service serves `/v1/...`. The `servers` entry names the prefix `/api` that the
-      shared origin proxies to it, so the public path is `/api/v1/cv`.
-    - The document is rendered once, when the service starts. It changes with a new
-      release of the service.
-    - An error is `application/problem+json` with a stable `code`.
-    - A client tolerates unknown fields and unknown enum values.
-    - The API needs no sign-in. The data is public.
+    - Servers read the private service inside the VPN. Keep reader tokens on the server.
+    - Responses are private and must be revalidated. HEAD returns GET headers without a body.
+    - Errors use application/problem+json with a stable code.
+    - Clients tolerate unknown fields and enum values.
+security:
+  - bearer: []
 servers:
-  - url: /api
-    description: The path prefix of the shared origin.
+  - url: /
+    description: Private service root.
 tags:
   - name: cv
     description: The curriculum vitae.
 
 paths:
   /v1/cv:
+    head:
+      tags: [cv]
+      operationId: headCv
+      summary: Check the headers of /v1/cv
+      description: Returns the same status and headers as GET without the body.
+      parameters:
+        - name: lang
+          in: query
+          required: false
+          description: The language of the document.
+          schema:
+            type: string
+            enum: [de, en]
+            default: de
+          example: en
+        - name: If-None-Match
+          in: header
+          required: false
+          description: The `ETag` of a copy the client holds.
+          schema: { type: string }
+          example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+      responses:
+        "200":
+          description: The selected representation is available.
+          headers:
+            ETag:
+              description: Strong entity tag of this representation.
+              schema: { type: string }
+              example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+        "304":
+          description: The cached copy is current.
+        "401": { $ref: "#/components/responses/AccessDenied" }
+        default:
+          description: Error without a body.
     get:
       tags: [cv]
       operationId: getCv
@@ -54,6 +87,7 @@ paths:
           schema: { type: string }
           example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
       responses:
+        "401": { $ref: "#/components/responses/AccessDenied" }
         "200":
           description: The document.
           headers:
@@ -114,6 +148,50 @@ paths:
         default: { $ref: "#/components/responses/Problem" }
 
   /v1/cv.pdf:
+    head:
+      tags: [cv]
+      operationId: headCvPdf
+      summary: Check the headers of /v1/cv.pdf
+      description: Returns the same status and headers as GET without the body.
+      parameters:
+        - name: contact
+          in: query
+          description: Include the contact block. A missing contact-free file returns 503.
+          schema: { type: boolean, default: true }
+          example: false
+        - name: skill_levels
+          in: query
+          description: Print skill levels. Defaults to CVD_SHOW_SKILL_LEVELS.
+          schema: { type: boolean }
+          example: true
+        - name: lang
+          in: query
+          required: false
+          description: The language of the PDF.
+          schema:
+            type: string
+            enum: [de, en]
+            default: de
+          example: en
+        - name: If-None-Match
+          in: header
+          required: false
+          description: The `ETag` of a copy the client holds.
+          schema: { type: string }
+          example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+      responses:
+        "200":
+          description: The selected representation is available.
+          headers:
+            ETag:
+              description: Strong entity tag of this representation.
+              schema: { type: string }
+              example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+        "304":
+          description: The cached copy is current.
+        "401": { $ref: "#/components/responses/AccessDenied" }
+        default:
+          description: Error without a body.
     get:
       tags: [cv]
       operationId: getCvPdf
@@ -154,6 +232,7 @@ paths:
           schema: { type: string }
           example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
       responses:
+        "401": { $ref: "#/components/responses/AccessDenied" }
         "200":
           description: The PDF.
           headers:
@@ -163,10 +242,10 @@ paths:
               schema: { type: string }
               example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
             Cache-Control:
-              description: A client or a proxy may reuse the PDF for a minute.
+              description: Revalidate the private copy before reuse.
               required: true
               schema: { type: string }
-              example: public, max-age=60
+              example: private, no-cache
             Content-Disposition:
               description: Shows the PDF inline and names the file `cv.<lang>.pdf`.
               required: true
@@ -207,7 +286,23 @@ paths:
         default: { $ref: "#/components/responses/Problem" }
 
 components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: An unexpired server token with cv:read scope.
   responses:
+    AccessDenied:
+      description: Missing or invalid reader credentials.
+      headers:
+        WWW-Authenticate:
+          description: Required authorization scheme.
+          schema: { type: string }
+          example: Bearer
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          example: { type: "about:blank", title: Unauthorized, status: 401, code: unauthorized }
     Problem:
       description: An error.
       content:
@@ -233,6 +328,7 @@ components:
       type: string
       description: Stable and machine readable.
       enum:
+        - unauthorized
         - invalid_language
         - invalid_query
         - not_found

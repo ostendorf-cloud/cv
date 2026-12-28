@@ -62,7 +62,7 @@ func TestGetCvPdf(t *testing.T) {
 			headers := map[string]string{
 				"Content-Type":        "application/pdf",
 				"ETag":                want.ETag,
-				"Cache-Control":       "public, max-age=60",
+				"Cache-Control":       "private, no-cache",
 				"Content-Disposition": `inline; filename="cv.` + tc.wantLang + `.pdf"`,
 			}
 			for k, v := range headers {

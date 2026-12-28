@@ -356,6 +356,7 @@ func TestBodyIsLimited(t *testing.T) {
 	f := newFixture(t, nil)
 
 	req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/v1/cv", strings.NewReader(strings.Repeat("x", 4096)))
+	req.Header.Set("Authorization", "Bearer fixture")
 	rec := httptest.NewRecorder()
 	f.handler.ServeHTTP(rec, req)
 	if rec.Code != http.StatusBadRequest {
@@ -375,5 +376,34 @@ func TestServerTimeouts(t *testing.T) {
 	srv := httpserver.NewServer(":0", http.NotFoundHandler())
 	if srv.ReadHeaderTimeout != 10*time.Second || srv.IdleTimeout != 2*time.Minute {
 		t.Errorf("timeouts = %s and %s, want 10s and 2m", srv.ReadHeaderTimeout, srv.IdleTimeout)
+	}
+}
+
+func TestReaderAccess(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t, nil)
+	for _, path := range []string{"/v1", "/v1/unknown", "/v1/cv", "/v1/cv.pdf", "/v1/projects"} {
+		for _, method := range []string{"GET", "HEAD", "POST"} {
+			rec := f.do(method, path, http.Header{"Authorization": nil, "If-None-Match": {"*"}})
+			if rec.Code != 401 || rec.Header().Get("WWW-Authenticate") != "Bearer" || rec.Header().Get("ETag") != "" || method == "HEAD" && rec.Body.Len() != 0 {
+				t.Errorf("%s %s: %d", method, path, rec.Code)
+			}
+		}
+	}
+	off := newFixture(t, func(o *httpserver.Options) { o.Verify = nil })
+	if rec := off.do("GET", "/v1/cv", nil); rec.Code != 401 || decodeProblem(t, rec).Code != gen.Unauthorized {
+		t.Error("expected unauthorized without verifier")
+	}
+	pdf := newPDFFixture(t, "de")
+	for _, path := range []string{"/v1/cv", "/v1/cv.pdf?skill_levels=false"} {
+		rec := pdf.do("HEAD", path, nil)
+		tag := rec.Header().Get("ETag")
+		if rec.Code != 200 || rec.Body.Len() != 0 || tag == "" || rec.Header().Get("Cache-Control") != "private, no-cache" {
+			t.Errorf("HEAD %s: %d", path, rec.Code)
+		}
+		rec = pdf.do("HEAD", path, http.Header{"If-None-Match": {tag}})
+		if rec.Code != 304 || rec.Body.Len() != 0 || rec.Header().Get("ETag") != tag {
+			t.Errorf("conditional HEAD %s: %d", path, rec.Code)
+		}
 	}
 }

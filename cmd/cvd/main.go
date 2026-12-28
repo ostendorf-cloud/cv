@@ -120,7 +120,12 @@ func serve(ctx context.Context, logger *slog.Logger, cfg config.Config) error {
 
 	lifecycle := httpserver.NewLifecycle()
 	m := metrics.New()
+	verify, err := config.LoadReaders(cfg.APITokensFile)
+	if err != nil {
+		return err
+	}
 	handler, err := httpserver.New(httpserver.Options{
+		Verify:    verify,
 		Logger:    logger,
 		Metrics:   m,
 		API:       document.NewHandlers(store, m),

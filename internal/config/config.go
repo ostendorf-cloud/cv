@@ -26,6 +26,7 @@ const (
 // Config holds every setting of cvd. It is read once at start. There is no secret in it: the
 // token of GitHub is read from the file GitHubTokenFile names, by the caller.
 type Config struct {
+	APITokensFile string
 	// ListenAddr is the address of the API.
 	ListenAddr string
 	// MetricsAddr is the address of the metrics endpoint.
@@ -55,10 +56,11 @@ func Load(lookup Lookup) (Config, error) {
 	r := reader{lookup: lookup}
 
 	cfg := Config{
-		ListenAddr:  r.value("LISTEN_ADDR", ":8080"),
-		MetricsAddr: r.value("METRICS_ADDR", ":9090"),
-		DataDir:     r.value("DATA_DIR", "/data"),
-		PDFDir:      r.value("PDF_DIR", "/pdf"),
+		ListenAddr:    r.value("LISTEN_ADDR", ":8080"),
+		MetricsAddr:   r.value("METRICS_ADDR", ":9090"),
+		DataDir:       r.value("DATA_DIR", "/data"),
+		APITokensFile: r.value("API_TOKENS_FILE", ""),
+		PDFDir:        r.value("PDF_DIR", "/pdf"),
 
 		ShowSkillLevels: r.boolean("SHOW_SKILL_LEVELS", false),
 

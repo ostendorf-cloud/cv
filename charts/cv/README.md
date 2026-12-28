@@ -4,14 +4,17 @@ The service cvd, which serves the curriculum vitae of Simon Ostendorf as JSON.
 
 **Homepage:** <https://github.com/ostendorf-cloud/cv>
 
-The image holds the data of the curriculum vitae, so a new release of the chart and the image brings new data. The service has no database. It has no secret unless you name a Secret with a GitHub token, which is optional.
+The image holds the data of the curriculum vitae, so a new release of the chart and the image brings new data. The service has no database. Without a reader verifier file all requests under `/v1` return 401. Probes and metrics work independently.
+
+Set `apiTokensSecretName` and `apiTokensSecretKey` to mount the verifier file read-only. Each line contains `name cv:read expires sha256` with an RFC 3339 expiry and a 64-digit hexadecimal SHA-256 digest. Use separate names and digests for each reader. Restart the pods after rotation. Keep GitHub credentials separate. Use only a private Gateway and allow its dataplane or the reader pods in the ingress peers of the NetworkPolicy.
 
 ## Calling the service
 
 The websites read the data from their server, inside the cluster, so the chart creates no Ingress and no HTTPRoute by default. A website calls the Service:
 
 ```
-GET http://<release>-cv-api.<namespace>.svc:8080/v1/cv?lang=en
+GET /v1/cv?lang=en HTTP/1.1
+Authorization: Bearer <reader-token>
 ```
 
 `lang` is `de` or `en`, and `de` is the default. The answer carries an `ETag`, and a request with a matching `If-None-Match` is answered with 304.
@@ -20,7 +23,7 @@ The PDF of the same data is at `/v1/cv.pdf?lang=en`, with the same rules for `la
 
 ## Hosts and paths
 
-With `ingressHost` set, `ingressEnabled` creates an Ingress and `httpRouteEnabled` creates a Gateway API HTTPRoute. The HTTPRoute needs `httpRouteParentRefs`, the Gateway it attaches to: without one the installation fails. The chart does not create the Gateway. The service answers only `/v1`. With `ingressPath: /api` the public path is `/api/v1/cv`, and the route removes its prefix:
+With `ingressHost` set, `ingressEnabled` creates an Ingress and `httpRouteEnabled` creates a Gateway API HTTPRoute. The HTTPRoute needs `httpRouteParentRefs`, the Gateway it attaches to: without one the installation fails. The chart does not create the Gateway. The service answers only `/v1`. With `ingressPath: /api` the private path is `/api/v1/cv`, and the route removes its prefix:
 
 - The HTTPRoute of the chart has a `URLRewrite` filter with `ReplacePrefixMatch: /`.
 - An Ingress needs the rewrite of its controller, set in `ingressAnnotations`. For ingress-nginx set `ingressRulePath: /api(/|$)(.*)` and the annotations `nginx.ingress.kubernetes.io/use-regex: "true"` and `nginx.ingress.kubernetes.io/rewrite-target: /$2`. For Traefik create a `StripPrefix` middleware and name it in `traefik.ingress.kubernetes.io/router.middlewares`.
@@ -38,6 +41,8 @@ Kubernetes: `>=1.30.0-0`
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | affinity | object | `{}` | Affinity of the pods. |
+| apiTokensSecretKey | string | `"readers"` | Key of the verifier file in the existing Secret. |
+| apiTokensSecretName | string | `""` | Existing Secret with reader verifiers. Empty denies all API requests. |
 | extraEnv | list | `[]` | More environment variables of the service, in the form of a container `env` list. An entry may use `valueFrom`. |
 | extraVolumeMounts | list | `[]` | More volume mounts of the container. |
 | extraVolumes | list | `[]` | More volumes of the pod. |

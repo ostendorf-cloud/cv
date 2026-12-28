@@ -6,6 +6,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -71,9 +72,13 @@ func start(t *testing.T, env ...string) *process {
 	t.Helper()
 	p := &process{stdout: &syncBuffer{}, done: make(chan struct{})}
 	p.cmd = exec.CommandContext(context.Background(), binary, "serve")
+	path := filepath.Join(t.TempDir(), "readers")
+	if err := os.WriteFile(path, fmt.Appendf(nil, "test cv:read 2099-01-01T00:00:00Z %x", sha256.Sum256([]byte("fixture"))), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	p.cmd.Env = append(
 		// The tests stay offline: a test that wants GitHub on says so after these.
-		[]string{"CVD_DATA_DIR=" + filepath.Join("..", "..", "data"), apiSetting, metricsSetting, "CVD_GITHUB_ENABLED=false"},
+		[]string{"CVD_API_TOKENS_FILE=" + path, "CVD_DATA_DIR=" + filepath.Join("..", "..", "data"), apiSetting, metricsSetting, "CVD_GITHUB_ENABLED=false"},
 		env...,
 	)
 	p.cmd.Stdout = p.stdout
@@ -174,6 +179,7 @@ func (p *process) get(t *testing.T, addr, path string) *http.Response {
 		if err != nil {
 			t.Fatal(err)
 		}
+		req.Header.Set("Authorization", "Bearer fixture")
 		resp, err := http.DefaultClient.Do(req)
 		if err == nil {
 			return resp

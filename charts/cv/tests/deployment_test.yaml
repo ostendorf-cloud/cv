@@ -186,3 +186,19 @@ tests:
       - equal: { path: 'spec.template.metadata.annotations["example.com/note"]', value: x }
       - equal: { path: 'spec.template.metadata.labels.example', value: y }
       - equal: { path: 'spec.template.spec.imagePullSecrets[0].name', value: registry-pull }
+
+  - it: mounts the reader file independently of GitHub
+    set: { githubEnabled: false, apiTokensSecretName: readers, apiTokensSecretKey: hashes }
+    asserts:
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_API_TOKENS_FILE, value: /var/run/secrets/cv/api/readers } }
+      - contains:
+          path: 'spec.template.spec.containers[0].volumeMounts'
+          content: { name: api-readers, mountPath: /var/run/secrets/cv/api, readOnly: true }
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: api-readers
+            secret:
+              secretName: readers
+              items:
+                - { key: hashes, path: readers }

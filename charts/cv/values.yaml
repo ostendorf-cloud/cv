@@ -30,6 +30,10 @@ githubRefreshInterval: "1h"
 githubTokenSecretName: ""
 # -- Key of the token in the Secret.
 githubTokenSecretKey: "token"
+# -- Existing Secret with reader verifiers. Empty denies all API requests.
+apiTokensSecretName: ""
+# -- Key of the verifier file in the existing Secret.
+apiTokensSecretKey: "readers"
 # -- More environment variables of the service, in the form of a container `env` list. An entry may use `valueFrom`.
 extraEnv: []
 # -- More volumes of the pod.

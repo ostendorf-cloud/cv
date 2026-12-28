@@ -69,6 +69,10 @@ spec:
               value: {{ .Values.githubEnabled | quote }}
             - name: CVD_GITHUB_REFRESH_INTERVAL
               value: {{ .Values.githubRefreshInterval | quote }}
+            {{- if .Values.apiTokensSecretName }}
+            - name: CVD_API_TOKENS_FILE
+              value: /var/run/secrets/cv/api/readers
+            {{- end }}
             {{- if $githubToken }}
             - name: CVD_GITHUB_TOKEN_FILE
               value: /var/run/secrets/cv/github/token
@@ -98,8 +102,13 @@ spec:
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          {{- if or $githubToken .Values.extraVolumeMounts }}
+          {{- if or $githubToken .Values.apiTokensSecretName .Values.extraVolumeMounts }}
           volumeMounts:
+            {{- if .Values.apiTokensSecretName }}
+            - name: api-readers
+              mountPath: /var/run/secrets/cv/api
+              readOnly: true
+            {{- end }}
             {{- if $githubToken }}
             - name: github-token
               mountPath: /var/run/secrets/cv/github
@@ -109,8 +118,16 @@ spec:
             {{- toYaml . | nindent 12 }}
             {{- end }}
           {{- end }}
-      {{- if or $githubToken .Values.extraVolumes }}
+      {{- if or $githubToken .Values.apiTokensSecretName .Values.extraVolumes }}
       volumes:
+        {{- if .Values.apiTokensSecretName }}
+        - name: api-readers
+          secret:
+            secretName: {{ .Values.apiTokensSecretName | quote }}
+            items:
+              - key: {{ .Values.apiTokensSecretKey | quote }}
+                path: readers
+        {{- end }}
         {{- if $githubToken }}
         - name: github-token
           secret:

@@ -33,13 +33,21 @@ The websites `ostendorf.dev` and `simon-ostendorf.de` copy the rendered JSON at 
 - [mise](https://mise.jdx.dev) for the pinned tools.
 - A container engine and Compose for `task up`: Podman by default, Docker with `COMPOSE="docker compose"`.
 
+## Reader access
+
+All `/v1` requests require a bearer token. Before upgrading anonymous clients, give each server its own token and mount the verifier file on cvd. Without a file cvd denies all API requests. Health and metrics are unchanged. Keep cvd behind the VPN and keep tokens out of browsers.
+
+Set `CVD_API_TOKENS_FILE` to a file with one line per reader. Each line contains a unique name, the scope `cv:read`, an RFC 3339 expiry and the 64 hexadecimal digits of the SHA-256 digest of the token. Blank lines and lines beginning with `#` are ignored. Replace or remove a line and restart cvd to rotate or revoke one reader. GET and HEAD require authentication even for a matching ETag. Private caches must revalidate.
+
 ## 🚀 Quick start
+
+For Compose, set `API_TOKENS_DIR` to a directory containing only the verifier file and `API_TOKENS_FILE` to its path inside the mount, for example `/readers/readers`.
 
 ```sh
 mise install
 task up
-curl '127.0.0.1:8080/v1/cv?lang=en'
-curl --output cv.en.pdf '127.0.0.1:8080/v1/cv.pdf?lang=en'
+curl -H 'Authorization: Bearer <reader-token>' '127.0.0.1:8080/v1/cv?lang=en'
+curl -H 'Authorization: Bearer <reader-token>' --output cv.en.pdf '127.0.0.1:8080/v1/cv.pdf?lang=en'
 task down
 ```
 
