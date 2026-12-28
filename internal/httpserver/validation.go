@@ -5,6 +5,7 @@ package httpserver
 import (
 	"errors"
 	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 
@@ -65,7 +66,11 @@ func queryProblem(op *openapi3.Operation, r *http.Request) *Error {
 			known = append(known, p.Value.Name)
 		}
 	}
-	for name, values := range r.URL.Query() {
+	query, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return ErrInvalidQuery.WithCause(errors.New("validation: malformed query"))
+	}
+	for name, values := range query {
 		switch {
 		case !slices.Contains(known, name):
 			return ErrInvalidQuery.WithCause(errors.New("validation: unknown query parameter " + quoteName(name)))
