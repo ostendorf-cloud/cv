@@ -765,7 +765,7 @@ projects:
       Sobald du ein Konzept freigibst, planen, bauen, prüfen und mergen Coding-Agenten die Änderung auf deinen eigenen
       Rechnern. Server und Web-App laufen in Kubernetes, und auf jedem Rechner startet ein Runner Claude Code oder
       Codex.
-    name: windkraft
+    name: Windkraft
     summary: >
       Sobald du ein Konzept freigibst, planen, bauen, prüfen und mergen Coding-Agenten die Änderung auf deinen eigenen
       Rechnern.
@@ -781,7 +781,7 @@ projects:
       Gehärteter Server für statische Websites und Single-Page-Apps, der als Basis-Image für die eigene Website dient.
       Das Image enthält ein einziges Binary und keine Shell. Basispfad, öffentliche URL und eigene Werte setzt der
       Server beim Start ein, sodass dasselbe Image in jeder Umgebung läuft.
-    name: static-server
+    name: Static Server
     summary: >
       Gehärteter Server für statische Websites und Single-Page-Apps, der als Basis-Image für die eigene Website dient.
     links:
@@ -806,7 +806,7 @@ projects:
       Release-Automatisierung für GitHub und GitLab. Aus den Conventional Commits seit dem letzten Tag entstehen die
       nächste Version, ein Changelog in einem von vier Modi und ein Release-Pull-Request. Nach dem Merge werden Tag und
       Release angelegt.
-    name: release-me
+    name: Release Me
     summary: >
       Ermittelt aus der Commit-Historie die nächste Version, schreibt den Changelog und öffnet einen
       Release-Pull-Request auf GitHub oder GitLab.
@@ -821,7 +821,7 @@ projects:
     description: >
       Legt geklonte Repositories nach einem festen Schema ab, verwendet für jedes Remote das passende Profil mit der
       Git-Identität und wechselt in der Shell direkt in das gewünschte Repository.
-    name: gitcd
+    name: GitCD
     links:
       - {type: repository, url: "https://github.com/ostendorf-cloud/gitcd"}
   - id: skills
@@ -849,7 +849,6 @@ projects:
       Erzeugt QR-Codes im Browser, mit eigenen Farben und Logo, als PNG, SVG oder PDF-Bogen.
     links:
       - {type: repository, url: "https://github.com/ostendorf-cloud/qarr"}
-      - {type: demo, url: "https://qarr.de"}
   - id: burnlink
     github_repo: ostendorf-cloud/burnlink
     category: Apps
@@ -857,24 +856,23 @@ projects:
     description: >
       Geheimnisse einmalig teilen: Der Browser verschlüsselt sie, und der Server gibt sie genau einmal heraus, ohne den
       Schlüssel je zu kennen.
-    name: burnlink
+    name: Burnlink
     summary: >
       Teilt ein Geheimnis über einen Link, der nur einmal funktioniert, und verschlüsselt es im Browser, sodass der
       Server es nicht lesen kann.
     links:
       - {type: repository, url: "https://github.com/ostendorf-cloud/burnlink"}
-      - {type: demo, url: "https://burnlink.de"}
       - {type: docs, url: "https://docs.burnlink.de"}
   - id: wishlist
-    github_repo: ostendorf-cloud/wishlist
+    github_repo: ostendorf-cloud/my-wishes
     category: Apps
     emoji: 🎁
     description: >
       Wunschlisten zum Teilen, auf denen andere etwas reservieren können, ohne dass der Besitzer es sieht. Go-API mit
       einer Nuxt-App.
-    name: wishlist
+    name: My Wishes
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/wishlist"}
+      - {type: repository, url: "https://github.com/ostendorf-cloud/my-wishes"}
   - id: calbridge
     github_repo: ostendorf-cloud/calbridge
     category: Apps
@@ -882,7 +880,7 @@ projects:
     description: >
       Überträgt Termine aus ausgewählten Kalendern zwischen Google Calendar, Microsoft 365 und iCloud. Für jede
       Verbindung lässt sich festlegen, wie viele Details im Zielkalender ankommen. Noch im Aufbau.
-    name: calbridge
+    name: Calbridge
     links:
       - {type: repository, url: "https://github.com/ostendorf-cloud/calbridge"}
   - id: solobill
@@ -892,7 +890,7 @@ projects:
     description: >
       Buchhaltung für Einzelunternehmer mit Angeboten, Rechnungen, Ausgaben, EÜR und den Zahlen für Elster. Sie ist
       geplant, aber noch nicht umgesetzt.
-    name: solobill
+    name: Solobill
     links:
       - {type: repository, url: "https://github.com/ostendorf-cloud/solobill"}
   - id: ostendorf-dev

@@ -22,6 +22,14 @@ func TestRealDataProjects(t *testing.T) {
 		t.Run(lang, func(t *testing.T) {
 			t.Parallel()
 
+			i := slices.IndexFunc(doc.Projects, func(p ProjectEntry) bool { return p.ID == "wishlist" })
+			if i < 0 {
+				t.Fatal("missing stable project ID wishlist")
+			}
+			if p := doc.Projects[i]; p.GithubRepo != "ostendorf-cloud/my-wishes" || p.Name != "My Wishes" {
+				t.Errorf("wishlist points to %q as %q, want ostendorf-cloud/my-wishes as My Wishes", p.GithubRepo, p.Name)
+			}
+
 			for _, p := range doc.Projects {
 				if strings.TrimSpace(p.Name) == "" || strings.Contains(p.Name, "/") {
 					t.Errorf("project %q: name %q is empty or holds a slash", p.ID, p.Name)

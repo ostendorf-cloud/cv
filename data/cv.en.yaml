@@ -762,7 +762,7 @@ projects:
     description: >
       You approve a concept, and coding agents on your own hosts plan, build, review and merge the change. The server
       and the web app run in Kubernetes, and a runner on each host starts Claude Code or Codex.
-    name: windkraft
+    name: Windkraft
     summary: >
       You approve a concept, and coding agents on your own hosts plan, build, review and merge the change.
     links:
@@ -777,7 +777,7 @@ projects:
       A hardened server for static sites and single page apps, built to be the base image of a site. The image holds one
       binary and no shell. The server fills in the base path, the public URL and your own values at start, so the same
       image runs in every environment.
-    name: static-server
+    name: Static Server
     summary: >
       A hardened server for static sites and single page apps, built to be the base image of a site.
     links:
@@ -801,7 +801,7 @@ projects:
       Release automation for GitHub and GitLab. It takes the next version from the Conventional Commits since the last
       tag, writes the changelog in one of four modes and opens a release pull request. After the merge it creates the
       tag and the release.
-    name: release-me
+    name: Release Me
     summary: >
       Takes the next version and the changelog from the commit history and opens a release pull request on GitHub or
       GitLab.
@@ -816,7 +816,7 @@ projects:
     description: >
       Clones repositories into a predictable path layout, applies a git identity profile per remote and jumps to any of them
       from the shell.
-    name: gitcd
+    name: GitCD
     links:
       - {type: repository, url: "https://github.com/ostendorf-cloud/gitcd"}
   - id: skills
@@ -844,29 +844,27 @@ projects:
       Makes QR codes in your browser, with your own colours and logo, as PNG, SVG or a PDF sheet.
     links:
       - {type: repository, url: "https://github.com/ostendorf-cloud/qarr"}
-      - {type: demo, url: "https://qarr.de"}
   - id: burnlink
     github_repo: ostendorf-cloud/burnlink
     category: Apps
     emoji: 🔥
     description: >
       One time secret sharing: the browser encrypts, the server hands the secret out exactly once and never sees a key.
-    name: burnlink
+    name: Burnlink
     summary: >
       Shares a secret through a link that works once, encrypted in the browser so that the server cannot read it.
     links:
       - {type: repository, url: "https://github.com/ostendorf-cloud/burnlink"}
-      - {type: demo, url: "https://burnlink.de"}
       - {type: docs, url: "https://docs.burnlink.de"}
   - id: wishlist
-    github_repo: ostendorf-cloud/wishlist
+    github_repo: ostendorf-cloud/my-wishes
     category: Apps
     emoji: 🎁
     description: >
       Shared wish lists with reservations the owner never sees. A Go API with a Nuxt app.
-    name: wishlist
+    name: My Wishes
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/wishlist"}
+      - {type: repository, url: "https://github.com/ostendorf-cloud/my-wishes"}
   - id: calbridge
     github_repo: ostendorf-cloud/calbridge
     category: Apps
@@ -874,7 +872,7 @@ projects:
     description: >
       Selective calendar mirroring across Google Calendar, Microsoft 365 and iCloud, one detail level per connection.
       Under construction.
-    name: calbridge
+    name: Calbridge
     links:
       - {type: repository, url: "https://github.com/ostendorf-cloud/calbridge"}
   - id: solobill
@@ -883,7 +881,7 @@ projects:
     emoji: 🧾
     description: >
       Planned accounting for a sole trader: offers, invoices, expenses, EÜR and the numbers for Elster. Not built yet.
-    name: solobill
+    name: Solobill
     links:
       - {type: repository, url: "https://github.com/ostendorf-cloud/solobill"}
   - id: ostendorf-dev
