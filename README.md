@@ -47,6 +47,31 @@ All `/v1` requests require a bearer token. Before upgrading anonymous clients, g
 
 Set `CVD_API_TOKENS_FILE` to a file with one line per reader. Each line contains a unique name, the scope `cv:read`, an RFC 3339 expiry and the 64 hexadecimal digits of the SHA-256 digest of the token. Blank lines and lines beginning with `#` are ignored. Replace or remove a line and restart cvd to rotate or revoke one reader. GET and HEAD require authentication even for a matching ETag. Private caches must revalidate.
 
+## Reading from a site server
+
+Import `github.com/ostendorf-cloud/cv`. Keep the plaintext reader token in a file on the site server. The server starts the polling loop and cancels its context at shutdown.
+
+```go
+levels := false
+reader, err := cv.NewReader(cv.Config{
+    BaseURL: "https://cvd.ostendorf.cloud",
+    TokenFile: "/run/secrets/cv-reader",
+    RefreshInterval: 15 * time.Minute,
+    Sections: []string{"language", "experience", "education", "skills"},
+    PDF: true,
+    SkillLevels: &levels,
+})
+if err != nil {
+    return err
+}
+go reader.Run(ctx, func(err error) { log.Print(err) })
+mux.Handle("/portfolio/", http.StripPrefix("/portfolio", reader.Handler()))
+```
+
+The mount serves `/projects`, `/cv` and the enabled `/cv.pdf`. The browser may select only `lang=de` or `lang=en`. Leave `SkillLevels` nil for the service default. Set `Contact: true` only if the entire PDF may include contact details. JSON also requires `"contact"` in `Sections`. A missing safe PDF never triggers a full PDF request.
+
+`reader.Snapshot("en")` returns the parsed CV and project snapshot plus a readiness flag. This server-side copy contains the full upstream CV. Select individual fields before publishing. The handler returns 503 until the first complete refresh, retains the previous data on errors, and derives its own ETags from the selected output.
+
 ## 🚀 Quick start
 
 For Compose, set `API_TOKENS_DIR` to a directory containing only the verifier file and `API_TOKENS_FILE` to its path inside the mount, for example `/readers/readers`.

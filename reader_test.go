@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package cv_test
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/ostendorf-cloud/cv"
+)
+
+func ExampleReader_Handler() {
+	reader, err := cv.NewReader(cv.Config{
+		BaseURL: "https://cvd.example.test", TokenFile: "/run/secrets/reader", RefreshInterval: time.Hour,
+		Sections: []string{"language", "experience", "skills"}, PDF: true,
+	})
+	if err != nil {
+		return
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go reader.Run(ctx, nil)
+	mux := http.NewServeMux()
+	mux.Handle("/portfolio/", http.StripPrefix("/portfolio", reader.Handler()))
+}
+
+func testConfig(t *testing.T, base string) cv.Config {
+	t.Helper()
+	file := filepath.Join(t.TempDir(), "reader")
+	if err := os.WriteFile(file, []byte("fixture\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return cv.Config{BaseURL: base, TokenFile: file, RefreshInterval: time.Hour, Sections: []string{"language", "skills"}, PDF: true, SkillLevels: new(true)}
+}
+
+func TestReader(t *testing.T) {
+	t.Parallel()
+	var fail, contact atomic.Bool
+	var requests, conditional atomic.Int32
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		if r.Header.Get("Authorization") != "Bearer fixture" {
+			w.WriteHeader(401)
+			return
+		}
+		q := r.URL.Query()
+		if r.URL.Path == "/v1/cv.pdf" {
+			if q.Get("contact") != fmt.Sprint(contact.Load()) || q.Get("skill_levels") != "true" {
+				t.Error("wrong PDF selection")
+			}
+			if fail.Load() {
+				w.WriteHeader(503)
+				return
+			}
+		}
+		if r.Header.Get("If-None-Match") == `"origin"` {
+			conditional.Add(1)
+			w.WriteHeader(304)
+			return
+		}
+		w.Header().Set("ETag", `"origin"`)
+		switch r.URL.Path {
+		case "/v1/cv":
+			lang := "de"
+			if q.Get("lang") == "en" {
+				lang = "en"
+			}
+			_, _ = fmt.Fprintf(w, `{"language":%q,"schema_version":1,"contact":{"email":"private@example.test"},"skills":[],"projects":[{"id":"wishlist","unknown":"hidden"}],"unknown":"hidden"}`, lang)
+		case "/v1/projects":
+			_, _ = fmt.Fprint(w, `{"items":[{"id":"wishlist","unknown":"hidden"}],"refreshed_at":"2026-01-03T00:00:00Z"}`)
+		case "/v1/cv.pdf":
+			_, _ = fmt.Fprint(w, "%PDF-1.7")
+		default:
+			w.WriteHeader(404)
+		}
+	}))
+	defer upstream.Close()
+	cfg := testConfig(t, upstream.URL)
+	r, err := cv.NewReader(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := func(method, path, tag string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequestWithContext(t.Context(), method, path, nil)
+		req.Header.Set("If-None-Match", tag)
+		r.Handler().ServeHTTP(rec, req)
+		return rec
+	}
+	fail.Store(true)
+	if r.Refresh(t.Context()) == nil || request("GET", "/cv.pdf", "").Code != 503 {
+		t.Fatal("missing safe PDF must fail closed")
+	}
+	fail.Store(false)
+	if err := r.Refresh(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	before := requests.Load()
+	for _, path := range []string{"/cv", "/projects", "/cv.pdf?lang=en"} {
+		rec := request("GET", path, "")
+		tag := rec.Header().Get("ETag")
+		if rec.Code != 200 || tag == "" || tag == `"origin"` || strings.Contains(rec.Body.String(), "hidden") || strings.Contains(rec.Body.String(), "private") {
+			t.Errorf("filter or tag for %s", path)
+		}
+		if head := request("HEAD", path, ""); head.Code != 200 || head.Body.Len() != 0 || head.Header().Get("ETag") != tag {
+			t.Errorf("HEAD %s", path)
+		}
+		if cached := request("GET", path, "W/"+tag); cached.Code != 304 || cached.Body.Len() != 0 {
+			t.Errorf("conditional %s", path)
+		}
+	}
+	for _, path := range []string{"/cv?contact=true", "/cv.pdf?skill_levels=false", "/cv.pdf?contact=true", "/projects?lang=fr"} {
+		if request("GET", path, "").Code != 400 {
+			t.Errorf("accepted %s", path)
+		}
+	}
+	if before != requests.Load() {
+		t.Fatal("handler made upstream calls")
+	}
+	var group sync.WaitGroup
+	for _, lang := range []string{"en", "de"} {
+		group.Go(func() {
+			for range 20 {
+				s, ok := r.Snapshot(lang)
+				if !ok || s.Projects.RefreshedAt == nil || s.Projects.Items[0].Id != "wishlist" || string(s.CV.Language) != lang {
+					t.Error("bad snapshot")
+					return
+				}
+				s.Projects.Items[0].Id = "changed"
+			}
+		})
+	}
+	if err := r.Refresh(t.Context()); err != nil || conditional.Load() != 6 {
+		t.Errorf("revalidation: %v", err)
+	}
+	group.Wait()
+	fail.Store(true)
+	if r.Refresh(t.Context()) == nil || request("GET", "/cv.pdf", "").Code != 200 {
+		t.Error("lost last good PDF")
+	}
+	fail.Store(false)
+	contact.Store(true)
+	cfg.Contact = true
+	cfg.Sections = []string{"contact"}
+	r, err = cv.NewReader(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := r.Refresh(t.Context()); err != nil || !strings.Contains(request("GET", "/cv", "").Body.String(), "private@example.test") {
+		t.Errorf("contact opt-in: %v", err)
+	}
+}
+
+func TestOriginAndCancellation(t *testing.T) {
+	t.Parallel()
+	dst := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { t.Error("followed redirect") }))
+	defer dst.Close()
+	src := httptest.NewServer(http.RedirectHandler(dst.URL, http.StatusFound))
+	defer src.Close()
+	cfg := testConfig(t, src.URL)
+	r, err := cv.NewReader(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := r.Refresh(t.Context()); err == nil {
+		t.Error("accepted redirect")
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	r.Run(ctx, nil)
+	if err := r.Refresh(ctx); err == nil {
+		t.Error("expected cancellation")
+	}
+	cfg.Sections = []string{"contact"}
+	if _, err := cv.NewReader(cfg); err == nil {
+		t.Error("expected explicit contact opt-in")
+	}
+}
