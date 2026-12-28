@@ -246,10 +246,12 @@ tasks:
       - go run ./cmd/cv render json --dir data --out rendered
 
   render:pdf:
-    desc: Validate the data and write cv.de.pdf and cv.en.pdf into rendered/, and with skill levels into rendered/skill-levels/. Needs typst from mise
+    desc: Render both languages with and without contact and skill levels. Needs typst from mise
     cmds:
       - go run ./cmd/cv render pdf --out rendered
       - go run ./cmd/cv render pdf --skill-levels --out rendered/skill-levels
+      - go run ./cmd/cv render pdf --omit-contact --out rendered/no-contact
+      - go run ./cmd/cv render pdf --omit-contact --skill-levels --out rendered/no-contact/skill-levels
 
   image:
     desc: Build the container image through Compose

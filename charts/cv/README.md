@@ -19,7 +19,9 @@ Authorization: Bearer <reader-token>
 
 `lang` is `de` or `en`, and `de` is the default. The answer carries an `ETag`, and a request with a matching `If-None-Match` is answered with 304.
 
-The PDF of the same data is at `/v1/cv.pdf?lang=en`, with the same rules for `lang` and `ETag`. The image holds the PDFs and the chart sets `CVD_PDF_DIR=/pdf`. With `showSkillLevels: true` the route answers with the PDF that prints the level of every skill. Without a PDF of a language the route answers 503 with the code `pdf_unavailable`.
+The projects alone are at `/v1/projects?lang=en`. The two-hour refresh interval allows one replica to read 29 projects in 59 anonymous calls per round. Stagger restarts when several pods share an egress IP. Monitor `cvd_github_refresh_age_seconds` for stale data. A value of -1 means no round has completed.
+
+The PDF of the same data is at `/v1/cv.pdf?lang=en`, with the same rules for `lang` and `ETag`. The image holds the PDFs and the chart sets `CVD_PDF_DIR=/pdf`. The service loads all eight variants. Each site can request `contact=false` to omit the contact block and `skill_levels=true` or `false` to override `showSkillLevels`. Omitted options use the full contact block and the configured skill setting. Without a PDF of a language the route answers 503 with the code `pdf_unavailable`.
 
 ## Hosts and paths
 
