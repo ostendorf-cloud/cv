@@ -196,7 +196,14 @@ func TestRunRecoversBeforeFirstInterval(t *testing.T) {
 		}
 		switch r.URL.Path {
 		case "/v1/cv":
-			_, _ = fmt.Fprintf(w, `{"language":%q,"schema_version":1,"projects":[]}`, r.URL.Query().Get("lang"))
+			switch r.URL.Query().Get("lang") {
+			case "de":
+				_, _ = fmt.Fprint(w, `{"language":"de","schema_version":1,"projects":[]}`)
+			case "en":
+				_, _ = fmt.Fprint(w, `{"language":"en","schema_version":1,"projects":[]}`)
+			default:
+				w.WriteHeader(http.StatusBadRequest)
+			}
 		case "/v1/projects":
 			_, _ = fmt.Fprint(w, `{"items":[],"refreshed_at":null}`)
 		default:
