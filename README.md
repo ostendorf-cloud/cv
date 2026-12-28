@@ -33,7 +33,7 @@ The websites `ostendorf.dev` and `simon-ostendorf.de` copy the rendered JSON at 
 - [mise](https://mise.jdx.dev) for the pinned tools.
 - A container engine and Compose for `task up`: Podman by default, Docker with `COMPOSE="docker compose"`.
 
-## Project data
+## 📚 Project data
 
 `cv render json` works offline. It includes the checked-in releases and the same project fields as `GET /v1/projects?lang=en`. The latter returns `items` and `refreshed_at` only. Filter by `category_id` (apps, tools, libraries, automation or sites) and display the translated `category` and `audience`. The curated technologies describe the stack. GitHub languages count bytes. Treat Elastic-2.0 projects as source available.
 
@@ -41,15 +41,15 @@ The websites `ostendorf.dev` and `simon-ostendorf.de` copy the rendered JSON at 
 
 Allow one request per inventory page and two per eligible project, plus language checks for ambiguous entries. For 29 projects on one page that is 59 calls per round, averaging 29.5 per hour for one replica at the two-hour default. The anonymous hourly limit of 60 is shared by replicas, restarts and other traffic on the same egress IP. Avoid simultaneous starts. The client pauses at its call cap or a rate limit. After the reset it reads the inventory again and reuses completed lookups for repositories whose push time has stayed the same.
 
-## Reader access
+## 🔒 Reader access
 
 All `/v1` requests require a bearer token. Before upgrading anonymous clients, give each server its own token and mount the verifier file on cvd. Without a file cvd denies all API requests. Health and metrics are unchanged. Keep cvd behind the VPN and keep tokens out of browsers.
 
 Set `CVD_API_TOKENS_FILE` to a file with one line per reader. Each line contains a unique name, the scope `cv:read`, an RFC 3339 expiry and the 64 hexadecimal digits of the SHA-256 digest of the token. Blank lines and lines beginning with `#` are ignored. Replace or remove a line and restart cvd to rotate or revoke one reader. GET and HEAD require authentication even for a matching ETag. Private caches must revalidate.
 
-## Reading from a site server
+## 🌐 Reading from a site server
 
-Import `github.com/ostendorf-cloud/cv`. Keep the plaintext reader token in a file on the site server. The server starts the polling loop and cancels its context at shutdown.
+Import `github.com/ostendorf-cloud/cv`. The Go reader requires HTTPS except on loopback. Site servers connect through the private Gateway over the VPN. Keep the plaintext reader token in a file on the site server. The server starts the polling loop and cancels its context at shutdown.
 
 ```go
 levels := false
@@ -71,6 +71,8 @@ mux.Handle("/portfolio/", http.StripPrefix("/portfolio", reader.Handler()))
 The mount serves `/projects`, `/cv` and the enabled `/cv.pdf`. The browser may select only `lang=de` or `lang=en`. Leave `SkillLevels` nil for the service default. Set `Contact: true` only if the entire PDF may include contact details. JSON also requires `"contact"` in `Sections`. A missing safe PDF never triggers a full PDF request.
 
 `reader.Snapshot("en")` returns the parsed CV and project snapshot plus a readiness flag. This server-side copy contains the full upstream CV. Select individual fields before publishing. The handler returns 503 until the first complete refresh, retains the previous data on errors, and derives its own ETags from the selected output.
+
+When PDF access is enabled, a missing PDF in either language prevents the entire refresh, including JSON. After a failure the reader retries after one second and doubles the delay up to one minute or the configured interval, whichever is shorter. A successful refresh restores the normal interval.
 
 ## 🚀 Quick start
 

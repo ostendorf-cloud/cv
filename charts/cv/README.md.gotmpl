@@ -12,7 +12,7 @@ Set `apiTokensSecretName` and `apiTokensSecretKey` to mount the verifier file re
 
 ## Calling the service
 
-The websites read the data from their server, inside the cluster, so the chart creates no Ingress and no HTTPRoute by default. A website calls the Service:
+The Go reader requires HTTPS except on loopback. Site servers send requests over the VPN through the private Gateway. The chart creates no Ingress or HTTPRoute by default.
 
 ```
 GET /v1/cv?lang=en HTTP/1.1

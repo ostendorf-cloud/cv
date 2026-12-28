@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Package github is a small client for the two GitHub REST endpoints the CV
-// render enriches a project with: a repository's languages and its latest
-// release. It is bounded in time per call and in the number of calls per
-// client, caches every result for the life of the client, never retries and
-// treats a rate limit as the end of all further calls.
+// Package github lists public repositories and reads their languages,
+// licenses and latest releases. It limits call duration and the number
+// of requests per client.
 package github
 
 import (
@@ -29,7 +27,7 @@ const (
 	// DefaultCallTimeout bounds one HTTP call.
 	DefaultCallTimeout = 10 * time.Second
 	// DefaultMaxCalls bounds the HTTP calls one client makes in its lifetime.
-	// Two calls fetch one repository, so this covers thirty repositories.
+	// One inventory page and two calls per project cost 59 calls for 29 projects.
 	DefaultMaxCalls = 60
 
 	maxBodyBytes = 1 << 20
