@@ -40,6 +40,12 @@ skills:
 projects:
   - id: cv
     github_repo: ostendorf-cloud/cv
+    category_id: tools
+    audience: Teams
+    technologies: [Go]
+    state: active
+    license: Apache-2.0
+    license_kind: open_source
     name: cv
     category: Tools
     description: >

@@ -212,6 +212,11 @@ type jsonProject struct {
 	// The two keys below come from GitHub and are left out when there is no data.
 	Languages     []jsonProjectLanguage `json:"languages,omitempty"`
 	LatestRelease *jsonProjectRelease   `json:"latest_release,omitempty"`
+	CategoryID    string                `json:"category_id,omitempty"`
+	Audience      string                `json:"audience,omitempty"`
+	Technologies  []string              `json:"technologies,omitempty"`
+	License       string                `json:"license,omitempty"`
+	LicenseKind   string                `json:"license_kind,omitempty"`
 }
 
 type jsonProjectLanguage struct {
@@ -393,6 +398,7 @@ func RenderJSONEnriched(doc Document, lang string, enr Enrichment) ([]byte, erro
 	}
 	for _, e := range doc.Projects {
 		p := jsonProject{
+			CategoryID: e.CategoryID, Audience: e.Audience, Technologies: e.Technologies, License: e.License, LicenseKind: e.LicenseKind,
 			ID: e.ID, GithubRepo: e.GithubRepo, Description: e.Description,
 			Category: e.Category, Emoji: optional(e.Emoji),
 			Name: e.Name, Summary: e.Summary, State: string(e.State),
@@ -400,7 +406,11 @@ func RenderJSONEnriched(doc Document, lang string, enr Enrichment) ([]byte, erro
 		for _, l := range e.Links {
 			p.Links = append(p.Links, jsonProjectLink{Type: string(l.Type), URL: l.URL})
 		}
+		if r := e.LatestRelease; r != nil {
+			p.LatestRelease = &jsonProjectRelease{Tag: r.Tag, Name: optional(r.Name), URL: optional(r.URL), PublishedAt: optional(r.PublishedAt)}
+		}
 		if info, ok := enr.For(e); ok {
+			p.LatestRelease = nil
 			for _, l := range info.Languages {
 				p.Languages = append(p.Languages, jsonProjectLanguage{Name: l.Name, Bytes: l.Bytes})
 			}

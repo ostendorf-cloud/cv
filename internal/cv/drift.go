@@ -5,6 +5,7 @@ package cv
 import (
 	"errors"
 	"fmt"
+	"reflect"
 	"slices"
 	"sort"
 	"strconv"
@@ -42,6 +43,9 @@ func Drift(de, en Document) error {
 	}
 	problems = append(problems, groupingDrift(de, en)...)
 	problems = append(problems, toolGroupDrift(de, en)...)
+	if !slices.Equal(ids(de.Projects), ids(en.Projects)) {
+		problems = append(problems, errors.New("cv: drift: project order differs"))
+	}
 	problems = append(problems, projectGroupingDrift(de, en)...)
 	return errors.Join(problems...)
 }
@@ -60,10 +64,13 @@ func projectGroupingDrift(de, en Document) []error {
 		if !ok {
 			continue
 		}
-		if p.Category != other.Category {
+		if p.GithubRepo != other.GithubRepo || p.License != other.License || p.LicenseKind != other.LicenseKind || !slices.Equal(p.Technologies, other.Technologies) || !reflect.DeepEqual(p.LatestRelease, other.LatestRelease) {
+			problems = append(problems, fmt.Errorf("cv: drift: project %q has different repository, technologies, license or release", p.ID))
+		}
+		if p.CategoryID != other.CategoryID {
 			problems = append(problems, fmt.Errorf(
 				"cv: drift: projects %q has category %q in the German file but %q in the English one",
-				p.ID, p.Category, other.Category))
+				p.ID, p.CategoryID, other.CategoryID))
 		}
 		if p.Emoji != other.Emoji {
 			problems = append(problems, fmt.Errorf(

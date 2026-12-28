@@ -111,6 +111,12 @@ paths:
                     github_repo: ostendorf-cloud/cv
                     description: The data of this curriculum vitae and the service that serves it.
                     category: Tools
+                    category_id: tools
+                    audience: CV maintainers
+                    technologies: [Go, Typst]
+                    license: Apache-2.0
+                    license_kind: open_source
+                    state: active
                     emoji: 📄
                     name: cv
                 references: []
@@ -455,9 +461,17 @@ components:
 
     Project:
       type: object
-      required: [id, github_repo, description, category, emoji, name]
+      required: [id, github_repo, description, category, category_id, audience, technologies, license, license_kind, state, emoji, name]
       properties:
         id: { type: string }
+        category_id: { type: string, example: tools }
+        audience: { type: string, example: CV maintainers }
+        technologies: { type: array, items: { type: string }, minItems: 1, uniqueItems: true }
+        license: { type: string, description: SPDX license identifier., example: Apache-2.0 }
+        license_kind: { type: string, enum: [open_source, source_available] }
+        topics: { type: array, items: { type: string } }
+        archived: { type: boolean }
+        pushed_at: { type: string, format: date-time }
         github_repo: { type: string, description: "The repository, spelled owner/name.", example: ostendorf-cloud/cv }
         description: { type: string }
         category: { type: string, description: "The heading the project is listed under." }
@@ -471,12 +485,12 @@ components:
             type: object
             required: [type, url]
             properties:
-              type: { type: string, enum: [repository, demo, docs, website] }
+              type: { type: string, enum: [repository, docs, website] }
               url: { type: string, format: uri }
         state:
           type: string
           description: "How far the project is. The same in every language."
-          enum: [active, maintained, archived]
+          enum: [active, maintained, in_development, archived]
         languages:
           type: array
           description: "The languages GitHub reports for the repository, the largest first. Left out when GitHub has no data for the project."

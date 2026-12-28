@@ -746,175 +746,660 @@ skills:
 projects:
   - id: cv
     github_repo: ostendorf-cloud/cv
+    category_id: tools
     category: Tools
     emoji: 📄
-    description: >
-      The one source for this CV: a CLI that validates and renders it, and a service that serves it.
     name: cv
-    summary: >
-      The CV of Simon Ostendorf as data, with a CLI that checks it and a service that serves it as JSON and PDF.
+    description: A CLI and API for people who publish one CV in two languages as JSON and PDF.
+    summary: A CLI and API for people who publish one CV in two languages as JSON and PDF.
+    audience: People maintaining a bilingual CV
+    technologies:
+    - Go
+    - Typst
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.1.0
+      name: v0.1.0
+      url: https://github.com/ostendorf-cloud/cv/releases/tag/v0.1.0
+      published_at: '2026-12-21T07:05:59Z'
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/cv"}
+    - type: repository
+      url: https://github.com/ostendorf-cloud/cv
   - id: windkraft
     github_repo: ostendorf-cloud/windkraft
+    category_id: tools
     category: Tools
     emoji: 🌬️
-    description: >
-      You approve a concept, and coding agents on your own hosts plan, build, review and merge the change. The server
-      and the web app run in Kubernetes, and a runner on each host starts Claude Code or Codex.
     name: Windkraft
-    summary: >
-      You approve a concept, and coding agents on your own hosts plan, build, review and merge the change.
+    description: A task board for teams that review and approve work by coding agents on their own machines.
+    summary: A task board for teams that review and approve work by coding agents on their own machines.
+    audience: Teams working with coding agents
+    technologies:
+    - Go
+    - Nuxt
+    - PostgreSQL
+    license: Elastic-2.0
+    license_kind: source_available
+    state: active
+    latest_release:
+      tag: v0.15.0
+      name: v0.15.0
+      url: https://github.com/ostendorf-cloud/windkraft/releases/tag/v0.15.0
+      published_at: '2026-12-28T07:24:37Z'
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/windkraft"}
-      - {type: docs, url: "https://docs.windkraft.dev"}
-      - {type: website, url: "https://windkraft.dev"}
+    - type: repository
+      url: https://github.com/ostendorf-cloud/windkraft
+    - type: docs
+      url: https://docs.windkraft.dev
+    - type: website
+      url: https://windkraft.dev
   - id: static-server
     github_repo: ostendorf-cloud/static-server
+    category_id: tools
     category: Tools
     emoji: 🧱
-    description: >
-      A hardened server for static sites and single page apps, built to be the base image of a site. The image holds one
-      binary and no shell. The server fills in the base path, the public URL and your own values at start, so the same
-      image runs in every environment.
     name: Static Server
-    summary: >
-      A hardened server for static sites and single page apps, built to be the base image of a site.
+    description: A small web server for teams packaging static sites and single-page apps in containers.
+    summary: A small web server for teams packaging static sites and single-page apps in containers.
+    audience: Teams deploying static sites
+    technologies:
+    - Go
+    - Docker
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.4.2
+      name: v0.4.2
+      url: https://github.com/ostendorf-cloud/static-server/releases/tag/v0.4.2
+      published_at: '2026-12-27T02:56:05Z'
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/static-server"}
-      - {type: docs, url: "https://docs.static-server.dev"}
-      - {type: website, url: "https://static-server.dev"}
+    - type: repository
+      url: https://github.com/ostendorf-cloud/static-server
   - id: ui
     github_repo: ostendorf-cloud/ui
+    category_id: libraries
     category: Libraries
     emoji: 🎨
-    description: >
-      A Nuxt layer with the components of shadcn-vue, own components and colour tokens for light and dark.
     name: ui
+    description: A shared Nuxt layer for teams using the same Vue components across apps.
+    summary: A shared Nuxt layer for teams using the same Vue components across apps.
+    audience: Nuxt developers
+    technologies:
+    - Vue
+    - Nuxt
+    - TypeScript
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.12.0
+      name: v0.12.0
+      url: https://github.com/ostendorf-cloud/ui/releases/tag/v0.12.0
+      published_at: '2026-12-28T18:21:38Z'
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/ui"}
+    - type: repository
+      url: https://github.com/ostendorf-cloud/ui
   - id: release-me
     github_repo: ostendorf-cloud/release-me
-    category: CI and Automation
+    category_id: automation
+    category: Automation
     emoji: 🚀
-    description: >
-      Release automation for GitHub and GitLab. It takes the next version from the Conventional Commits since the last
-      tag, writes the changelog in one of four modes and opens a release pull request. After the merge it creates the
-      tag and the release.
     name: Release Me
-    summary: >
-      Takes the next version and the changelog from the commit history and opens a release pull request on GitHub or
-      GitLab.
+    description: A release tool for maintainers that calculates versions and prepares changelogs from commits.
+    summary: A release tool for maintainers that calculates versions and prepares changelogs from commits.
+    audience: Project maintainers
+    technologies:
+    - Go
+    - GitHub Actions
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.10.1
+      name: v0.10.1
+      url: https://github.com/ostendorf-cloud/release-me/releases/tag/v0.10.1
+      published_at: '2026-12-26T22:53:20Z'
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/release-me"}
-      - {type: docs, url: "https://docs.release-me.dev"}
-      - {type: website, url: "https://release-me.dev"}
+    - type: repository
+      url: https://github.com/ostendorf-cloud/release-me
   - id: gitcd
     github_repo: ostendorf-cloud/gitcd
+    category_id: tools
     category: Tools
     emoji: 🌿
-    description: >
-      Clones repositories into a predictable path layout, applies a git identity profile per remote and jumps to any of them
-      from the shell.
     name: GitCD
+    description: A command-line tool for developers who want to organize and switch between Git clones.
+    summary: A command-line tool for developers who want to organize and switch between Git clones.
+    audience: Developers with many Git repositories
+    technologies:
+    - Go
+    - Git
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.3.1
+      name: v0.3.1
+      url: https://github.com/ostendorf-cloud/gitcd/releases/tag/v0.3.1
+      published_at: '2026-12-28T08:48:22Z'
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/gitcd"}
+    - type: repository
+      url: https://github.com/ostendorf-cloud/gitcd
   - id: skills
     github_repo: ostendorf-cloud/skills
-    category: Tools
+    category_id: automation
+    category: Automation
     emoji: 🧠
-    description: >
-      Convention skills for Claude Code, Codex and Antigravity, one per topic. A second plugin blocks, among other
-      things, commits with secrets and pushes to the default branch.
     name: skills
-    summary: >
-      Convention skills for Claude Code, Codex and Antigravity, one short skill per topic.
+    description: Shared instructions and automated checks for teams using coding assistants.
+    summary: Shared instructions and automated checks for teams using coding assistants.
+    audience: Teams using coding assistants
+    technologies:
+    - Python
+    - TypeScript
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.5.1
+      name: v0.5.1
+      url: https://github.com/ostendorf-cloud/skills/releases/tag/v0.5.1
+      published_at: '2026-12-26T22:03:41Z'
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/skills"}
-      - {type: docs, url: "https://skills.ostendorf.cloud/docs/"}
-      - {type: website, url: "https://skills.ostendorf.cloud"}
+    - type: repository
+      url: https://github.com/ostendorf-cloud/skills
   - id: qarr
     github_repo: ostendorf-cloud/qarr
+    category_id: apps
     category: Apps
     emoji: 🔳
-    description: >
-      QR codes with your own content, colours and logo, generated in your browser.
     name: qarr
-    summary: >
-      Makes QR codes in your browser, with your own colours and logo, as PNG, SVG or a PDF sheet.
+    description: A browser tool for people who want QR codes in their own colors and with their logo.
+    summary: A browser tool for people who want QR codes in their own colors and with their logo.
+    audience: People designing QR codes
+    technologies:
+    - TypeScript
+    - Nuxt
+    - Go
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.2.1
+      name: v0.2.1
+      url: https://github.com/ostendorf-cloud/qarr/releases/tag/v0.2.1
+      published_at: '2026-12-26T22:14:30Z'
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/qarr"}
+    - type: repository
+      url: https://github.com/ostendorf-cloud/qarr
   - id: burnlink
     github_repo: ostendorf-cloud/burnlink
+    category_id: apps
     category: Apps
     emoji: 🔥
-    description: >
-      One time secret sharing: the browser encrypts, the server hands the secret out exactly once and never sees a key.
     name: Burnlink
-    summary: >
-      Shares a secret through a link that works once, encrypted in the browser so that the server cannot read it.
+    description: A sharing service for people who want a file or message encrypted in the browser and opened just once.
+    summary: A sharing service for people who want a file or message encrypted in the browser and opened just once.
+    audience: People sharing confidential files or messages
+    technologies:
+    - Go
+    - Nuxt
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.3.1
+      name: v0.3.1
+      url: https://github.com/ostendorf-cloud/burnlink/releases/tag/v0.3.1
+      published_at: '2026-12-26T22:27:11Z'
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/burnlink"}
-      - {type: docs, url: "https://docs.burnlink.de"}
+    - type: repository
+      url: https://github.com/ostendorf-cloud/burnlink
   - id: wishlist
     github_repo: ostendorf-cloud/my-wishes
+    category_id: apps
     category: Apps
     emoji: 🎁
-    description: >
-      Shared wish lists with reservations the owner never sees. A Go API with a Nuxt app.
     name: My Wishes
+    description: Shared wish lists for families and friends who want to reserve gifts without spoiling the surprise.
+    summary: Shared wish lists for families and friends who want to reserve gifts without spoiling the surprise.
+    audience: Families and friends planning gifts
+    technologies:
+    - Go
+    - Nuxt
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.4.0
+      name: v0.4.0
+      url: https://github.com/ostendorf-cloud/my-wishes/releases/tag/v0.4.0
+      published_at: '2026-12-28T05:59:53Z'
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/my-wishes"}
+    - type: repository
+      url: https://github.com/ostendorf-cloud/my-wishes
   - id: calbridge
     github_repo: ostendorf-cloud/calbridge
+    category_id: apps
     category: Apps
     emoji: 📅
-    description: >
-      Selective calendar mirroring across Google Calendar, Microsoft 365 and iCloud, one detail level per connection.
-      Under construction.
     name: Calbridge
+    description: A calendar service for people who want to copy selected event details between providers.
+    summary: A calendar service for people who want to copy selected event details between providers.
+    audience: People using several calendars
+    technologies:
+    - Go
+    - Nuxt
+    license: Elastic-2.0
+    license_kind: source_available
+    state: in_development
+    latest_release:
+      tag: v0.6.0
+      name: v0.6.0
+      url: https://github.com/ostendorf-cloud/calbridge/releases/tag/v0.6.0
+      published_at: '2026-12-28T18:56:09Z'
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/calbridge"}
+    - type: repository
+      url: https://github.com/ostendorf-cloud/calbridge
   - id: solobill
     github_repo: ostendorf-cloud/solobill
+    category_id: apps
     category: Apps
     emoji: 🧾
-    description: >
-      Planned accounting for a sole trader: offers, invoices, expenses, EÜR and the numbers for Elster. Not built yet.
     name: Solobill
+    description: An invoicing app for sole traders in Germany who manage customers and issue invoices on their own server.
+    summary: An invoicing app for sole traders in Germany who manage customers and issue invoices on their own server.
+    audience: Sole traders in Germany
+    technologies:
+    - Go
+    - Nuxt
+    license: Elastic-2.0
+    license_kind: source_available
+    state: in_development
+    latest_release:
+      tag: v0.4.0
+      name: v0.4.0
+      url: https://github.com/ostendorf-cloud/solobill/releases/tag/v0.4.0
+      published_at: '2026-12-28T14:51:35Z'
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/solobill"}
+    - type: repository
+      url: https://github.com/ostendorf-cloud/solobill
   - id: ostendorf-dev
     github_repo: ostendorf-cloud/ostendorf.dev
+    category_id: sites
     category: Websites
     emoji: 💻
-    description: >
-      The developer site of Simon Ostendorf in English and German, prerendered with Nuxt.
     name: ostendorf.dev
+    description: A bilingual portfolio for people exploring Simon Ostendorf’s software projects.
+    summary: A bilingual portfolio for people exploring Simon Ostendorf’s software projects.
+    audience: People exploring software projects
+    technologies:
+    - Nuxt
+    - TypeScript
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.5.0
+      name: v0.5.0
+      url: https://github.com/ostendorf-cloud/ostendorf.dev/releases/tag/v0.5.0
+      published_at: '2026-12-27T11:12:40Z'
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/ostendorf.dev"}
-      - {type: website, url: "https://ostendorf.dev"}
+    - type: repository
+      url: https://github.com/ostendorf-cloud/ostendorf.dev
   - id: ostendorf-tech
     github_repo: ostendorf-cloud/ostendorf.tech
+    category_id: sites
     category: Websites
     emoji: 🎤
-    description: >
-      The business website of Simon Ostendorf Veranstaltungstechnik: German and English, light and dark themed, prerendered
-      at build time.
     name: ostendorf.tech
+    description: A bilingual site for bands and organizers looking for event production services.
+    summary: A bilingual site for bands and organizers looking for event production services.
+    audience: Event organizers and bands
+    technologies:
+    - Nuxt
+    - Go
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.4.1
+      name: v0.4.1
+      url: https://github.com/ostendorf-cloud/ostendorf.tech/releases/tag/v0.4.1
+      published_at: '2026-12-26T22:15:56Z'
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/ostendorf.tech"}
-      - {type: website, url: "https://ostendorf.tech"}
+    - type: repository
+      url: https://github.com/ostendorf-cloud/ostendorf.tech
+    - type: website
+      url: https://ostendorf.tech
   - id: simon-ostendorf-de
     github_repo: ostendorf-cloud/simon-ostendorf.de
+    category_id: sites
     category: Websites
     emoji: 🏠
-    description: >
-      The personal hub of Simon Ostendorf: the way to development or event technology, plus the CV.
     name: simon-ostendorf.de
+    description: A personal site for visitors looking for a CV and work in software or event production.
+    summary: A personal site for visitors looking for a CV and work in software or event production.
+    audience: People looking for a CV or portfolio
+    technologies:
+    - Nuxt
+    - TypeScript
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.3.1
+      name: v0.3.1
+      url: https://github.com/ostendorf-cloud/simon-ostendorf.de/releases/tag/v0.3.1
+      published_at: '2026-12-26T22:17:06Z'
     links:
-      - {type: repository, url: "https://github.com/ostendorf-cloud/simon-ostendorf.de"}
-      - {type: website, url: "https://simon-ostendorf.de"}
+    - type: repository
+      url: https://github.com/ostendorf-cloud/simon-ostendorf.de
+  - id: alert-board
+    github_repo: ostendorf-cloud/alert-board
+    category_id: tools
+    category: Tools
+    emoji: 🛠️
+    name: Alert Board
+    description: An alert dashboard for operations teams using Alertmanager and Uptime Kuma.
+    summary: An alert dashboard for operations teams using Alertmanager and Uptime Kuma.
+    audience: Operations teams
+    technologies:
+    - Go
+    - Nuxt
+    license: Elastic-2.0
+    license_kind: source_available
+    state: active
+    latest_release:
+      tag: v0.5.0
+      name: v0.5.0
+      url: https://github.com/ostendorf-cloud/alert-board/releases/tag/v0.5.0
+      published_at: '2026-12-28T21:39:31Z'
+    links:
+    - type: repository
+      url: https://github.com/ostendorf-cloud/alert-board
+  - id: inbox-agent
+    github_repo: ostendorf-cloud/inbox-agent
+    category_id: apps
+    category: Apps
+    emoji: 📱
+    name: Inbox Agent
+    description: A daily inbox overview for people who need to see which messages require a response.
+    summary: A daily inbox overview for people who need to see which messages require a response.
+    audience: People with busy inboxes
+    technologies:
+    - Go
+    - Nuxt
+    - IMAP
+    license: Elastic-2.0
+    license_kind: source_available
+    state: active
+    latest_release:
+      tag: v0.5.0
+      name: v0.5.0
+      url: https://github.com/ostendorf-cloud/inbox-agent/releases/tag/v0.5.0
+      published_at: '2026-12-28T21:38:41Z'
+    links:
+    - type: repository
+      url: https://github.com/ostendorf-cloud/inbox-agent
+  - id: cve-notifier
+    github_repo: ostendorf-cloud/cve-notifier
+    category_id: tools
+    category: Tools
+    emoji: 🛠️
+    name: CVE Notifier
+    description: A notification service for teams that need vulnerability notices relevant to the software they run.
+    summary: A notification service for teams that need vulnerability notices relevant to the software they run.
+    audience: Teams responsible for software updates
+    technologies:
+    - Go
+    - Nuxt
+    license: Elastic-2.0
+    license_kind: source_available
+    state: active
+    latest_release:
+      tag: v0.5.0
+      name: v0.5.0
+      url: https://github.com/ostendorf-cloud/cve-notifier/releases/tag/v0.5.0
+      published_at: '2026-12-28T20:02:11Z'
+    links:
+    - type: repository
+      url: https://github.com/ostendorf-cloud/cve-notifier
+  - id: cashflut
+    github_repo: ostendorf-cloud/cashflut
+    category_id: apps
+    category: Apps
+    emoji: 📱
+    name: Cashflut
+    description: A self-hosted finance dashboard for people tracking their bank accounts in one place.
+    summary: A self-hosted finance dashboard for people tracking their bank accounts in one place.
+    audience: People managing bank accounts
+    technologies:
+    - Go
+    - Nuxt
+    license: Elastic-2.0
+    license_kind: source_available
+    state: active
+    latest_release:
+      tag: v0.5.0
+      name: v0.5.0
+      url: https://github.com/ostendorf-cloud/cashflut/releases/tag/v0.5.0
+      published_at: '2026-12-28T18:28:49Z'
+    links:
+    - type: repository
+      url: https://github.com/ostendorf-cloud/cashflut
+  - id: audio-router
+    github_repo: ostendorf-cloud/audio-router
+    category_id: apps
+    category: Apps
+    emoji: 📱
+    name: Audio Router
+    description: A macOS utility for people who want to route each app to a different pair of audio channels.
+    summary: A macOS utility for people who want to route each app to a different pair of audio channels.
+    audience: Mac users with multichannel audio devices
+    technologies:
+    - Swift
+    - Core Audio
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.2.0
+      name: v0.2.0
+      url: https://github.com/ostendorf-cloud/audio-router/releases/tag/v0.2.0
+      published_at: '2026-12-27T03:40:50Z'
+    links:
+    - type: repository
+      url: https://github.com/ostendorf-cloud/audio-router
+  - id: decisions
+    github_repo: ostendorf-cloud/decisions
+    category_id: automation
+    category: Automation
+    emoji: ⚙️
+    name: decisions
+    description: A collection of decision records and checks for teams coordinating work across repositories.
+    summary: A collection of decision records and checks for teams coordinating work across repositories.
+    audience: Maintainers of related repositories
+    technologies:
+    - Python
+    - Markdown
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    links:
+    - type: repository
+      url: https://github.com/ostendorf-cloud/decisions
+  - id: homebrew-tap
+    github_repo: ostendorf-cloud/homebrew-tap
+    category_id: automation
+    category: Automation
+    emoji: ⚙️
+    name: homebrew-tap
+    description: A Homebrew tap for people installing command-line tools from ostendorf-cloud.
+    summary: A Homebrew tap for people installing command-line tools from ostendorf-cloud.
+    audience: Homebrew users
+    technologies:
+    - Ruby
+    - Python
+    - Homebrew
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    links:
+    - type: repository
+      url: https://github.com/ostendorf-cloud/homebrew-tap
+  - id: accounts-go
+    github_repo: ostendorf-cloud/accounts-go
+    category_id: libraries
+    category: Libraries
+    emoji: 📚
+    name: accounts-go
+    description: An account library for Go developers adding sign-in and browser sessions to PostgreSQL applications.
+    summary: An account library for Go developers adding sign-in and browser sessions to PostgreSQL applications.
+    audience: Go developers
+    technologies:
+    - Go
+    - PostgreSQL
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.4.0
+      name: v0.4.0
+      url: https://github.com/ostendorf-cloud/accounts-go/releases/tag/v0.4.0
+      published_at: '2026-12-28T19:54:08Z'
+    links:
+    - type: repository
+      url: https://github.com/ostendorf-cloud/accounts-go
+  - id: ai-go
+    github_repo: ostendorf-cloud/ai-go
+    category_id: libraries
+    category: Libraries
+    emoji: 📚
+    name: ai-go
+    description: A Go library for developers using Claude and OpenAI-compatible services through one interface.
+    summary: A Go library for developers using Claude and OpenAI-compatible services through one interface.
+    audience: Go developers
+    technologies:
+    - Go
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.3.0
+      name: v0.3.0
+      url: https://github.com/ostendorf-cloud/ai-go/releases/tag/v0.3.0
+      published_at: '2026-12-28T18:22:16Z'
+    links:
+    - type: repository
+      url: https://github.com/ostendorf-cloud/ai-go
+  - id: me-ostendorf-link
+    github_repo: ostendorf-cloud/me.ostendorf.link
+    category_id: sites
+    category: Websites
+    emoji: 🌐
+    name: me.ostendorf.link
+    description: A link page for visitors interested in software development or event technology.
+    summary: A link page for visitors interested in software development or event technology.
+    audience: Visitors looking for profile links
+    technologies:
+    - Nuxt
+    - TypeScript
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.2.1
+      name: v0.2.1
+      url: https://github.com/ostendorf-cloud/me.ostendorf.link/releases/tag/v0.2.1
+      published_at: '2026-12-26T21:54:21Z'
+    links:
+    - type: repository
+      url: https://github.com/ostendorf-cloud/me.ostendorf.link
+  - id: scaffold
+    github_repo: ostendorf-cloud/scaffold
+    category_id: automation
+    category: Automation
+    emoji: ⚙️
+    name: scaffold
+    description: A repository template with setup scripts for teams starting a new project.
+    summary: A repository template with setup scripts for teams starting a new project.
+    audience: Teams starting a repository
+    technologies:
+    - Python
+    - GitHub Actions
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    links:
+    - type: repository
+      url: https://github.com/ostendorf-cloud/scaffold
+  - id: skills-ostendorf-cloud
+    github_repo: ostendorf-cloud/skills-ostendorf-cloud
+    category_id: automation
+    category: Automation
+    emoji: ⚙️
+    name: skills-ostendorf-cloud
+    description: Project-specific guidance for contributors who use coding agents at ostendorf-cloud.
+    summary: Project-specific guidance for contributors who use coding agents at ostendorf-cloud.
+    audience: Contributors to ostendorf-cloud
+    technologies:
+    - Python
+    - Markdown
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.1.0
+      name: v0.1.0
+      url: https://github.com/ostendorf-cloud/skills-ostendorf-cloud/releases/tag/v0.1.0
+      published_at: '2026-12-25T14:07:10Z'
+    links:
+    - type: repository
+      url: https://github.com/ostendorf-cloud/skills-ostendorf-cloud
+  - id: enablebanking-go
+    github_repo: ostendorf-cloud/enablebanking-go
+    category_id: libraries
+    category: Libraries
+    emoji: 📚
+    name: enablebanking-go
+    description: A client for Go developers reading account information through Enable Banking.
+    summary: A client for Go developers reading account information through Enable Banking.
+    audience: Go developers building banking integrations
+    technologies:
+    - Go
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    latest_release:
+      tag: v0.2.0
+      name: v0.2.0
+      url: https://github.com/ostendorf-cloud/enablebanking-go/releases/tag/v0.2.0
+      published_at: '2026-12-28T11:43:28Z'
+    links:
+    - type: repository
+      url: https://github.com/ostendorf-cloud/enablebanking-go
+  - id: workflows
+    github_repo: ostendorf-cloud/workflows
+    category_id: automation
+    category: Automation
+    emoji: ⚙️
+    name: workflows
+    description: Reusable GitHub Actions workflows for teams sharing checks and release jobs across projects.
+    summary: Reusable GitHub Actions workflows for teams sharing checks and release jobs across projects.
+    audience: Repository maintainers
+    technologies:
+    - GitHub Actions
+    - Python
+    license: Apache-2.0
+    license_kind: open_source
+    state: active
+    links:
+    - type: repository
+      url: https://github.com/ostendorf-cloud/workflows
 
 references: []
 

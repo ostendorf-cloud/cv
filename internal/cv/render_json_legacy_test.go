@@ -22,7 +22,7 @@ var (
 		"skills":     {"category"},
 		"experience": {"location", "employment_type"},
 		"education":  {"grade"},
-		"projects":   {"category", "emoji", "name"},
+		"projects":   {"category", "emoji", "name", "category_id", "audience", "license", "license_kind", "technologies", "state"},
 	}
 )
 

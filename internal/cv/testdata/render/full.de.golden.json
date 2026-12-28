@@ -91,7 +91,15 @@
       "description": "Project text de.",
       "category": "Tools",
       "emoji": "🧩",
-      "name": "repo"
+      "name": "repo",
+      "state": "active",
+      "category_id": "tools",
+      "audience": "Teams",
+      "technologies": [
+        "Go"
+      ],
+      "license": "Apache-2.0",
+      "license_kind": "open_source"
     }
   ],
   "references": [

@@ -404,8 +404,8 @@ func TestGitHubOffRunsNoGitHubCode(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if bytes.Contains(body, []byte(`"latest_release"`)) || bytes.Contains(body, []byte(`"bytes"`)) {
-		t.Error("the document holds GitHub data with GitHub off")
+	if !bytes.Contains(body, []byte(`"latest_release"`)) || bytes.Contains(body, []byte(`"bytes"`)) {
+		t.Error("expected pinned releases without live language data")
 	}
 
 	m := p.get(t, p.ops, "/metrics")
