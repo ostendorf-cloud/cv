@@ -138,18 +138,28 @@ func (r *Reader) Snapshot(lang string) (Snapshot, bool) {
 }
 
 // Run refreshes immediately and at the configured interval until cancellation.
+// Failures retry after one second, doubling up to a minute or the interval, whichever is shorter.
 // report, when non-nil, receives errors without credentials or response bodies.
 func (r *Reader) Run(ctx context.Context, report func(error)) {
-	ticker := time.NewTicker(r.interval)
-	defer ticker.Stop()
+	backoff := time.Second
 	for ctx.Err() == nil {
-		if err := r.Refresh(ctx); err != nil && ctx.Err() == nil && report != nil {
-			report(err)
+		delay := r.interval
+		if err := r.Refresh(ctx); err != nil {
+			if ctx.Err() != nil {
+				return
+			}
+			if report != nil {
+				report(err)
+			}
+			delay = min(delay, backoff)
+			backoff = min(2*backoff, time.Minute)
+		} else {
+			backoff = time.Second
 		}
 		select {
 		case <-ctx.Done():
 			return
-		case <-ticker.C:
+		case <-time.After(delay):
 		}
 	}
 }

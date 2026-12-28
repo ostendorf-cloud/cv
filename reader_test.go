@@ -185,3 +185,52 @@ func TestOriginAndCancellation(t *testing.T) {
 		t.Error("expected explicit contact opt-in")
 	}
 }
+
+func TestRunRecoversBeforeFirstInterval(t *testing.T) {
+	t.Parallel()
+	var ready atomic.Bool
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !ready.Load() {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		switch r.URL.Path {
+		case "/v1/cv":
+			_, _ = fmt.Fprintf(w, `{"language":%q,"schema_version":1,"projects":[]}`, r.URL.Query().Get("lang"))
+		case "/v1/projects":
+			_, _ = fmt.Fprint(w, `{"items":[],"refreshed_at":null}`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(upstream.Close)
+	cfg := testConfig(t, upstream.URL)
+	cfg.PDF = false
+	reader, err := cv.NewReader(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		reader.Run(ctx, func(err error) {
+			if ready.Swap(true) {
+				t.Errorf("retry failed: %v", err)
+			}
+		})
+	}()
+	defer func() { cancel(); <-done }()
+	poll := time.NewTicker(10 * time.Millisecond)
+	defer poll.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			t.Fatal("no snapshot after upstream recovery")
+		case <-poll.C:
+			if _, ok := reader.Snapshot("en"); ok && ready.Load() {
+				return
+			}
+		}
+	}
+}
