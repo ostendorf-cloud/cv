@@ -89,7 +89,7 @@ tests:
   - it: turns GitHub on, refreshes every hour and mounts no token by default
     asserts:
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_GITHUB_ENABLED, value: "true" } }
-      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_GITHUB_REFRESH_INTERVAL, value: "1h" } }
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_GITHUB_REFRESH_INTERVAL, value: "2h" } }
       - notContains: { path: 'spec.template.spec.containers[0].env', any: true, content: { name: CVD_GITHUB_TOKEN_FILE } }
       - notExists: { path: spec.template.spec.volumes }
       - notExists: { path: 'spec.template.spec.containers[0].volumeMounts' }

@@ -8,6 +8,7 @@ package metrics
 import (
 	"net/http"
 	"strconv"
+	"sync/atomic"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -26,8 +27,12 @@ const (
 	ResultUnavailable = "unavailable"
 )
 
+// Refreshed records the last complete publication.
+func (m *Metrics) Refreshed(at time.Time) { m.last.Store(at.UnixNano()) }
+
 // Metrics holds the registry and the metrics of the process.
 type Metrics struct {
+	last      atomic.Int64
 	registry  *prometheus.Registry
 	requests  *prometheus.CounterVec
 	duration  *prometheus.HistogramVec
@@ -66,6 +71,13 @@ func New() *Metrics {
 		}, []string{"result"}),
 	}
 	m.registry.MustRegister(
+		prometheus.NewGaugeFunc(prometheus.GaugeOpts{Name: "cvd_github_refresh_age_seconds", Help: "Seconds since the last complete GitHub refresh, or -1 before success."}, func() float64 {
+			last := m.last.Load()
+			if last == 0 {
+				return -1
+			}
+			return time.Since(time.Unix(0, last)).Seconds()
+		}),
 		collectors.NewGoCollector(),
 		collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}),
 		m.requests,

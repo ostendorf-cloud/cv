@@ -281,6 +281,42 @@ func (e HeadCvPdfParamsLang) Valid() bool {
 	}
 }
 
+// Defines values for GetProjectsParamsLang.
+const (
+	GetProjectsParamsLangDe GetProjectsParamsLang = "de"
+	GetProjectsParamsLangEn GetProjectsParamsLang = "en"
+)
+
+// Valid indicates whether the value is a known member of the GetProjectsParamsLang enum.
+func (e GetProjectsParamsLang) Valid() bool {
+	switch e {
+	case GetProjectsParamsLangDe:
+		return true
+	case GetProjectsParamsLangEn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HeadProjectsParamsLang.
+const (
+	HeadProjectsParamsLangDe HeadProjectsParamsLang = "de"
+	HeadProjectsParamsLangEn HeadProjectsParamsLang = "en"
+)
+
+// Valid indicates whether the value is a known member of the HeadProjectsParamsLang enum.
+func (e HeadProjectsParamsLang) Valid() bool {
+	switch e {
+	case HeadProjectsParamsLangDe:
+		return true
+	case HeadProjectsParamsLangEn:
+		return true
+	default:
+		return false
+	}
+}
+
 // Address defines model for Address.
 type Address struct {
 	City   *string `json:"city"`
@@ -579,6 +615,16 @@ type ProjectLinksType string
 // ProjectState How far the project is. The same in every language.
 type ProjectState string
 
+// ProjectSnapshot defines model for ProjectSnapshot.
+type ProjectSnapshot struct {
+	Items []Project `json:"items"`
+
+	// RefreshedAt UTC time of the last complete GitHub refresh, null before the first success.
+	//
+	// Example: 2026-01-05T12:00:00Z
+	RefreshedAt *time.Time `json:"refreshed_at"`
+}
+
 // Publication defines model for Publication.
 type Publication struct {
 	// Date YYYY-MM
@@ -705,6 +751,30 @@ type HeadCvPdfParams struct {
 // HeadCvPdfParamsLang defines parameters for HeadCvPdf.
 type HeadCvPdfParamsLang string
 
+// GetProjectsParams defines parameters for GetProjects.
+type GetProjectsParams struct {
+	// Lang The language of the document.
+	Lang *GetProjectsParamsLang `form:"lang,omitempty" json:"lang,omitempty"`
+
+	// IfNoneMatch The `ETag` of a copy the client holds.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
+// GetProjectsParamsLang defines parameters for GetProjects.
+type GetProjectsParamsLang string
+
+// HeadProjectsParams defines parameters for HeadProjects.
+type HeadProjectsParams struct {
+	// Lang The language of the document.
+	Lang *HeadProjectsParamsLang `form:"lang,omitempty" json:"lang,omitempty"`
+
+	// IfNoneMatch The `ETag` of a copy the client holds.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
+// HeadProjectsParamsLang defines parameters for HeadProjects.
+type HeadProjectsParamsLang string
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 	// GetCv Get the curriculum vitae
@@ -719,6 +789,12 @@ type ServerInterface interface {
 	// HeadCvPdf Check the headers of /v1/cv.pdf
 	// (HEAD /v1/cv.pdf)
 	HeadCvPdf(w http.ResponseWriter, r *http.Request, params HeadCvPdfParams)
+	// GetProjects Get the localized project snapshot
+	// (GET /v1/projects)
+	GetProjects(w http.ResponseWriter, r *http.Request, params GetProjectsParams)
+	// HeadProjects Check the headers of /v1/projects
+	// (HEAD /v1/projects)
+	HeadProjects(w http.ResponseWriter, r *http.Request, params HeadProjectsParams)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -998,6 +1074,114 @@ func (siw *ServerInterfaceWrapper) HeadCvPdf(w http.ResponseWriter, r *http.Requ
 	handler.ServeHTTP(w, r)
 }
 
+// GetProjects operation middleware
+func (siw *ServerInterfaceWrapper) GetProjects(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetProjectsParams
+
+	// ------------- Optional query parameter "lang" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "lang", r.URL.Query(), &params.Lang, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "lang"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "lang", Err: err})
+		}
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-None-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-None-Match")]; found {
+		var IfNoneMatch string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-None-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-None-Match", valueList[0], &IfNoneMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-None-Match", Err: err})
+			return
+		}
+
+		params.IfNoneMatch = &IfNoneMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetProjects(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// HeadProjects operation middleware
+func (siw *ServerInterfaceWrapper) HeadProjects(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params HeadProjectsParams
+
+	// ------------- Optional query parameter "lang" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "lang", r.URL.Query(), &params.Lang, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "lang"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "lang", Err: err})
+		}
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-None-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-None-Match")]; found {
+		var IfNoneMatch string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-None-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-None-Match", valueList[0], &IfNoneMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-None-Match", Err: err})
+			return
+		}
+
+		params.IfNoneMatch = &IfNoneMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.HeadProjects(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 type UnescapedCookieParamError struct {
 	ParamName string
 	Err       error
@@ -1120,6 +1304,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/cv", wrapper.GetCv)
 	m.HandleFunc(http.MethodHead+" "+options.BaseURL+"/v1/cv", wrapper.HeadCv)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/projects", wrapper.GetProjects)
+	m.HandleFunc(http.MethodHead+" "+options.BaseURL+"/v1/projects", wrapper.HeadProjects)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/cv.pdf", wrapper.GetCvPdf)
 	m.HandleFunc(http.MethodHead+" "+options.BaseURL+"/v1/cv.pdf", wrapper.HeadCvPdf)
 
@@ -1539,6 +1725,190 @@ func (response HeadCvPdfdefaultResponse) VisitHeadCvPdfResponse(w http.ResponseW
 	return nil
 }
 
+type GetProjectsRequestObject struct {
+	Params GetProjectsParams
+}
+
+type GetProjectsResponseObject interface {
+	VisitGetProjectsResponse(w http.ResponseWriter) error
+}
+
+type GetProjects200ResponseHeaders struct {
+	ETag string
+}
+
+type GetProjects200JSONResponse struct {
+	Body    ProjectSnapshot
+	Headers GetProjects200ResponseHeaders
+}
+
+func (response GetProjects200JSONResponse) VisitGetProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetProjects304ResponseHeaders struct {
+	ETag string
+}
+
+type GetProjects304Response struct {
+	Headers GetProjects304ResponseHeaders
+}
+
+func (response GetProjects304Response) VisitGetProjectsResponse(w http.ResponseWriter) error {
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(304)
+	return nil
+}
+
+type GetProjects400ApplicationProblemPlusJSONResponse Problem
+
+func (response GetProjects400ApplicationProblemPlusJSONResponse) VisitGetProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetProjects401ApplicationProblemPlusJSONResponse struct {
+	AccessDeniedApplicationProblemPlusJSONResponse
+}
+
+func (response GetProjects401ApplicationProblemPlusJSONResponse) VisitGetProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	if response.Headers.WWWAuthenticate != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "WWW-Authenticate", *response.Headers.WWWAuthenticate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header WWW-Authenticate: %w", err)
+			}
+			w.Header().Set("WWW-Authenticate", v)
+		}
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetProjectsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetProjectsdefaultApplicationProblemPlusJSONResponse) VisitGetProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HeadProjectsRequestObject struct {
+	Params HeadProjectsParams
+}
+
+type HeadProjectsResponseObject interface {
+	VisitHeadProjectsResponse(w http.ResponseWriter) error
+}
+
+type HeadProjects200ResponseHeaders struct {
+	ETag *string
+}
+
+type HeadProjects200Response struct {
+	Headers HeadProjects200ResponseHeaders
+}
+
+func (response HeadProjects200Response) VisitHeadProjectsResponse(w http.ResponseWriter) error {
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	return nil
+}
+
+type HeadProjects304Response struct {
+}
+
+func (response HeadProjects304Response) VisitHeadProjectsResponse(w http.ResponseWriter) error {
+	w.WriteHeader(304)
+	return nil
+}
+
+type HeadProjects401ApplicationProblemPlusJSONResponse struct {
+	AccessDeniedApplicationProblemPlusJSONResponse
+}
+
+func (response HeadProjects401ApplicationProblemPlusJSONResponse) VisitHeadProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	if response.Headers.WWWAuthenticate != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "WWW-Authenticate", *response.Headers.WWWAuthenticate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header WWW-Authenticate: %w", err)
+			}
+			w.Header().Set("WWW-Authenticate", v)
+		}
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HeadProjectsdefaultResponse struct {
+	StatusCode int
+}
+
+func (response HeadProjectsdefaultResponse) VisitHeadProjectsResponse(w http.ResponseWriter) error {
+	w.WriteHeader(response.StatusCode)
+	return nil
+}
+
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 	// GetCv Get the curriculum vitae
@@ -1553,6 +1923,12 @@ type StrictServerInterface interface {
 	// HeadCvPdf Check the headers of /v1/cv.pdf
 	// (HEAD /v1/cv.pdf)
 	HeadCvPdf(ctx context.Context, request HeadCvPdfRequestObject) (HeadCvPdfResponseObject, error)
+	// GetProjects Get the localized project snapshot
+	// (GET /v1/projects)
+	GetProjects(ctx context.Context, request GetProjectsRequestObject) (GetProjectsResponseObject, error)
+	// HeadProjects Check the headers of /v1/projects
+	// (HEAD /v1/projects)
+	HeadProjects(ctx context.Context, request HeadProjectsRequestObject) (HeadProjectsResponseObject, error)
 }
 
 // StrictHandlerFunc and StrictMiddlewareFunc are type aliases rather than
@@ -1701,83 +2077,138 @@ func (sh *strictHandler) HeadCvPdf(w http.ResponseWriter, r *http.Request, param
 	}
 }
 
+// GetProjects operation middleware
+func (sh *strictHandler) GetProjects(w http.ResponseWriter, r *http.Request, params GetProjectsParams) {
+	var request GetProjectsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetProjects(ctx, request.(GetProjectsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetProjects")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetProjectsResponseObject); ok {
+		if err := validResponse.VisitGetProjectsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// HeadProjects operation middleware
+func (sh *strictHandler) HeadProjects(w http.ResponseWriter, r *http.Request, params HeadProjectsParams) {
+	var request HeadProjectsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.HeadProjects(ctx, request.(HeadProjectsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "HeadProjects")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(HeadProjectsResponseObject); ok {
+		if err := validResponse.VisitHeadProjectsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // Base64 encoded, compressed with deflate, json marshaled OpenAPI spec.
 // Stored as a slice of fixed-width chunks rather than one concatenated
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
-	"VJV9j+2/XSpXCtKs+z98WnWKx8nj/w4A",
+	"7Dztctu4dq+C4e2/UrIcO9tedzpT13E26c0mnjibdGtrJIg4lLAmAS4AylEz/tc36AP0FfsIHQAECZKQ",
+	"RMXJbu9c/zJNAgcHB+f7HOhLlPC84AyYktHZl0iALDiTYP45TxKQ8gUwCkT/n3CmgCn9iIsiowlWlLOj",
+	"QvBFBvnf/yo509/gM86LDOwMAtFZVDJcqhUX9D+BRHEkFValjM5OJ8dxpKjSY6Of22PUptBv8YKX6myR",
+	"YXYXPcSRTFaQYw357wSk0Vn0p6MG/yP7VR5dWYSih4eHOCIgE0ELjWl0Fv1EpaRsibhAlK1xRgkSgAkI",
+	"lAggwBTFmRxHcbQybw0ZPn36NDov1Up/TbAyG2tDfQ+/lVQAQW4LhjDI4AMaWk2S6F8BCxCRv5Vqq1IJ",
+	"ypYa6Yc4clt4DNUZV7OUl6xN8tOG5B9WgARIXooEEOEgEeMKwWcq1fc7gXOGQAguxtFDDc5yGyECpHks",
+	"BC9AKGrZMKFqo/+yMsvwQmOuRAlxl256kwJADRj6EEeiOrLo7MbNi+1K03o4X/wKidKQz++xIH3MSJAb",
+	"fvnll19GP/0UBTCkJHDgcUSlLEEEP8kyz7EYtv/qXL/s2S4lkRtbLx3bvTTrhahwoXee1jLQpsWurZHD",
+	"iLSdGgznEPxgRHlWMkWzrWuN0dsyy9D9ChhSK0BJsx2f+wsqjMwexkOGqAY9j6bV5tvoBSnLmcKJ6lMV",
+	"N0KBs+xdGp3d7JY8J0UP0+4OHuIIcmzp06NfIXhKs+okFeRygITrCXquUxRC4E2PLnbJuN6It1SYEKWQ",
+	"cLik7ZWNLey5laEKwdeUWDb8ek6ooVTyFdzyur+xdwxQhtmyxEtAPLXsWgpBkzIrc7SmCsMYXa5BbFBG",
+	"pUJUokKABKZiBHmhNjWbC0BU3jLGETAlNm4WN0vhDK1xVoI3H2FG0FxveW5hUANdy4YENUbntyzhTJY5",
+	"CCQgLSVIhNHc8sVsDUJSzuZ6Vi1Td4zfj5G2NnewQVxoc0slSulnIONbFsWdw8Za2w5nRauce4wYR56A",
+	"D4fmK7kQzEZSd0KphpkZmqUPQMCMD60NpLTGfzCsy3pGCBxb4iXkzvUbBrCeE4T4GeczAbLMDgH5Gefv",
+	"zZwwyAIEBZbAAQDrKQGATqw0FGBlrkWWQKTJEU17st2MH76hN26FwOpcLDGj0pzJcIjvvFkhqAVWB53i",
+	"lRkfhCS41ksH2QGnyHqwyoXzVg+A10wKwRSQgtBHOxziezclBK+ttlp+9HE9mjIFSxBm/B3NsplWDksu",
+	"6AFYXOuJF3beJoiJHnAgvBAcxfkBYD5wHoSy5lnJFICRgqHAPvqT9jkGHcp7gtkSel/rdTR6TTOPbVsc",
+	"4gtvo7k7m4uduemor0Zxdzi5EbeuOLdVaoBZ3OmE3IBLX7l3nB9YCgi7KcDIoNBgKTCBQSO3+fFMKqpK",
+	"h2Ag9sJCHeTmD49sQg6Wj0/sKOTQsHRplnD7D9K9sWg97M9RklFgyqYLFAjtMFW8pt0yjAouqR4cIztz",
+	"AQTdU7XipUIYCTDfudgYr6r5kJRSce1BaT9x3HOAqlMNklLjoh+HOL1t49kGp90xSpxz2Yy0bqL23xaQ",
+	"cbaUSPHxIbEsI6VUYmjEvotrDtmqx02PiotbqqcOkt2etjFYkLGE4OKCkwDtr5Xei+GJHCcrysBkofTL",
+	"cRTXbkknbVYlrGaeonSvfivBYOenfHJQK05m+hXOMn5vYBQknZUMrzG15Iwjx9fR1CpAm6YKrNUj66UO",
+	"bSreavOvsRF7GM5ymY3EJSR6kHnWyxixkEGusy8a162Sxu7JeYYi4NV1Dt58NZYjfJCNg/rdMkBb41CZ",
+	"cBFY4aUAQAo+qxgtIMGlBKRVnE5t2qyjRISmKYjxt1e9VWxrMRuUOLps6aGOrsuLjG9soN3w36V9Qpfu",
+	"a2AXdqbW3LOaK2oAL8ssGylqMN2vJxnZnzWiGRgGFTwDtNSxLWft3O6zybPno8kPw9MRzdTqaeSoMQK2",
+	"pAzCG8944yk0IN5DztWg7e611a0tnY4mx49jIk8Deye8dYNBtezxQaWUt5n6mjp9Dgnx5hsvHhyU0cxg",
+	"DdneGNAM2i7YO+TKwg+i6lbuK9aUlwJJBQWSCc5Mzsg6x8bI1G6wb11SnNOMYk3Sey7urC9sknMJBVZr",
+	"VNU2DK0BPdq0AtW+qA90Vg/VkVoiv4G7ER2i/cyabSYMHVkVaX8/u1Hmi0FJym9TSYijUmRfaTac3FYo",
+	"14ZDQ9xtPrxiWKcyVHlXO7NBtRtmSlGqyoA3HP2zBERA+5rAwtayqp15k04nk1B2IKDmtHDWmdwqj2pc",
+	"q53OTT3dr74NdGM8/ahKG8duCX1cDn+o5isyrFIu8l2MMYARajB20hbMzGMPMyySFV2Dj9+C8wywyRbh",
+	"ktReRkPDi48ox5QpTBkIGaJ74vIyQd26AutYaePvgj8qTd4dCCoZ2eJlOaizrrG3SYDAjNbaX0IeD/+V",
+	"Dov3qVqVi5mAgoc31YSmMZIFZBkQxO8ZiCMXkjb4cqmAES7SUZLxkhwl6wM0VCt/2sej/ox+pOpVuTCI",
+	"CSVRygVSHUSVmSCWIBVKqZBqjN5AqpAOqk2tooKxwlrQEMEK13Cqk9M7q5NZbd5abNQ2LM0nbVS1LNmo",
+	"hcoadw1TMzRWVh38cBqFtMMwV6CyLxaZkGz0E9oKpJoJyABL2EZlPQaZPJZcAUHVaBeNNUQ+nKKod1Bu",
+	"dLVIP7/hKLGXjWuEZziUnmHo/csLdHJy8mekXf0Y4R4bUTUe4hIrvPx25k4Dqx0Fa95aGwmdakYTYKHj",
+	"u7568e+o+oqoaVFJKYi2hJ4XOFnB6Nl4EowX7OzZHbUOmPMAeQFsZts/ojiyD7MmNxCshlB2F5KRTQEE",
+	"mY+OpZy8mbqfxLkRG7AVS09utshiN8xvmCuKI8ITqb1WWEiqwnhW51ZLZSnoUPu5zSZ15c4xcV/aCJVF",
+	"hjcmi3EgOQIS4LF/vR2CFbjoNuivBDB7xe9RikXHjO1DyB0AThRd6+VqU2pTUjOigxJe5DYiqO3zdLcH",
+	"2s2zyhUXyiQ0XE6oW/4mPCn1IkEqKUhWjGd82S3J9EbmlL22H487RxpHJaO/lVB9rlomFC9osgfmzjqH",
+	"cXl8c9w2857z0fYYPG+ms79GWXRE2x29cxQqHt3hYF0zXMgVDzha9W4fWwUUkArYqsJ//nBhVLc75QxL",
+	"hfQCGShodLkBESOthtECUi5sKsb4AEiWpk+xl4v5YTQ5Hk2efzh+djaZnE0m/xHFYQk6MJgxBOlsLEhj",
+	"r5T53QJAZ1j+umLABusDwsCmkDs0YNmbMTgw3g9hZQux/dB0Z0hh8+DY5miQGxtUbeBl2Ye1P7gJAWH8",
+	"Q1Na3l48rbeVphdbKXiOloKXRZPkskbMNUJRVltg02vU9z8PZRcDZgfL107+DhpYGKHdmhp8X0HsiQUN",
+	"CXwXSSfxtP6vUp9Ee0sjuYIsMzmAPMeMjDLKNDIrnkOGF6MVFuQeC/9VHZ1PH52Z20ENi33bFIZo87HT",
+	"h9AVslIOCyQemXrknbzmUIXy+9fFW5jWaUpLqOHVS40GJKWganNty0kmQLa966E4rGS2cZYgCWINAil+",
+	"B8xUvFGyPhOACZIJL4xPaStU0ZkDWC+/UqqwPeOUpVsSF+dXr7Xgz5M1mY/Ra2UXlMEWST3wmuacoXcu",
+	"haFDxH+7fvfW5MWxRFcvXsaIM7hlzsFEBYjGBTaapYo0pKnS6tJ4KniuV6Si2m+MKJOUWLckyUqpQIxv",
+	"2S3705/QBWdrYHoLUr8ZoWszpYJm3XG6xgoMLJqAD+vj1dsx+gtA4e4pGMLq2pP5bFcfa6jv3dUNhEUD",
+	"0tSYS6mr+UiAyTxiBWSMXl2ev0ACVCmYRD9efkDVjQevS2HBycaANjlUiXSVcdsVBHvUGElb2k44ATP1",
+	"wjRQSKR4BkIjVDLdDspQSiEjtjyhNZjtQ5W2HdQLhq1qaQe4xv8wzCLPjo6sbz1OeH7UT1QdLTK+ONIx",
+	"y9Gb1xeXb68vPdcmStaanaI4qvu/ouPxZDwxIl8AwwWNzqKT8WR8Ytt+VkYOjtbHOgd29iVaggrdBrFE",
+	"9aMWzYnca+odo7l+nGt7NScw10mUObC5oQeBFOseJKS4+Ti+ZZoLMZP3IFCChaD6lJFUgrMlml9+wMv5",
+	"GJ0jrQ1AKncWOVa6uWCJ5q/T0VvOYPSTfjO/ZVRW0Kp2FXQyOTVLM25P3aGX443mnCVdA0OcJaCXkZBw",
+	"RtwQzMgtw6jAAuegwAaYCWdK4MRrAjbBsObM9sLzVgvD3J6/1vGGxV6T6Cz6EdTF2tC/WkGaLvjtucRQ",
+	"yOiVWpkJXKOzqO6asDymp7cu5lTnEJ25BtF93aIPcQgtez7W4Ut4sal0hGksWvGMdCKX2+gknSTH5Bmc",
+	"4ueLH5J/IP8If04nk+PjZ89OTk5Pnz+/jdwOrMw2W2id885LRtO4fdfr2WSy47JR4JKRa9K+mXYbrW+m",
+	"TbOdf4VBW7P6DoLOI2T/UsEbKzBXjppbCDdTv3P6Zuq3Adp//eblm2m399i+aboO9P9N56/lAS8zfTNt",
+	"W87qVd1Xa/6pW2NvvniVhn55oXH9jWsnO4F9k/8PZI50ftVwL5V9a6YFVK0aM6FWuDZ/Ns9ZFQii//2f",
+	"//6vTtphSxrfIJSsfaXbVrbt5GEnZ1ixnZlfpZ2aTFE7KXMT/cijWGcKpYqmD9MqCEx8evvdvTdTx75N",
+	"d+5xqAH3Zlq9rZ4tdc1ju4vV8NSw+2sX69DVtQ8dneLdEdQiHsxrWRUNTFG1QQove7pJuzC2VUe2PY+v",
+	"UQqNO2gdxt2XDE8mp2Efy2gpnvqKquJHg/HbykgMIcGHFeza/fff5OlOxbb/FmWgE85VkXul4+aW5aR9",
+	"y3JPBfhb37FsG0NrkY2xa60/jgx5jrctVNuHo9ZF4Ie4MYz7JjY4enGNNuhBdz0ydRijK5J1NH2w7LXb",
+	"wTKZa0t3ox+dF4utU+ucWT3U8Wzbu3gFmDy5F7+Te9HHXkIGiTIVyeoCmjkazah1JWqQorkOa1oqO5C/",
+	"ihpfq0e1HSX2VDwF+i3krr2YCdC6kVtH6i5WkNwZ5nAywlNUhTIdwXuIqxhnXJB0UJxz9eLltwhxNBhz",
+	"YozYEMHd1aV5pT0XJc1UjBjoJANWdcijaA7GlhaCmnhzBbfM5B01XoCTVZVsNSCrWUCs7tZMRtBi49Cy",
+	"Ub8NVG7Z4wMu5MVbt+wbBFzIi7du2aMCLvTJ0bhyK2+Z0Roas+pU/XJcbMr/lQDVvcdUIZNa8m4/2PpM",
+	"BjK2CFbRK5Xo+eTEomLxJoDmnbb0uT0ArlYgkOClAomkMqfHxd3WGPGKpPv0+GuWZKVL09gYBS0yntxp",
+	"MufVj0NUH0apALuHOk/yfHLS0h8pziSE1X1z3Sig8VvpvLqBqa/frzQzV4xrmFmO0QtPdC4+vphdv3r3",
+	"aXb9l9dv3szeXH68fHPdwtCuFELQetIWakjF7UArZA2vXrx8MoSPjbMrdduAq+uVC8pse3PPAIWcv+ow",
+	"PKN5YUI6fS1Z8Cyky11qsJWQNGSsCq4CStmJSqphMWJ8ZGzdQd65/dkDYGr0gkp3kSpg2Ff8vjEylGWU",
+	"2VBYn4Ws9YzOCI9vy8nkJNEMZp5A2695G2cL4J/MHA3hn2+jZD0GpoceGF7Eh4d9+mD+JiO+nnp4Cvb+",
+	"SoK955OTR9G0f+XMUe755KRNucr900j7478j4Vwqre/ytPo7v1/MqwNVrFf9A4PfJ7/pyW96SiA8JRC+",
+	"PoFg8gThJIL/iyJP5dLfp1x61fwcxlNW8/9T0bRq4LuZdtpHTW30EJ+m1bz7VKp6KlU9RS/ftVSlL5Vn",
+	"+nc46qsT0knfH+W3Pyn5J8/zb93z9H73q+17eg2sRiRc6+qN6TyxXZMhYbnqdGIKztW4bjk8Mj+rWq0U",
+	"pFr3NzpbPTIP04f/GwA=",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

@@ -17,6 +17,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/ostendorf-cloud/cv/internal/cv"
+	"github.com/ostendorf-cloud/cv/internal/github"
 )
 
 // Set at build time: -ldflags "-X main.version=1.2.3 -X main.revision=<commit>".
@@ -123,7 +124,28 @@ func command(stdout, stderr io.Writer) *cobra.Command {
 	renderPDF.Flags().BoolVar(&skillLevels, "skill-levels", false, "print the level of every skill")
 	render.AddCommand(renderPDF)
 
-	root.AddCommand(validate, render, suggestCommand(stdout, stderr), &cobra.Command{
+	drift := &cobra.Command{
+		Use: "drift", Short: "Compare both catalogs with public GitHub repositories", Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			de, en, err := load(dir)
+			if err != nil {
+				return err
+			}
+			ctx, cancel := context.WithTimeout(cmd.Context(), time.Minute)
+			defer cancel()
+			repos, err := github.New(github.Config{}).Inventory(ctx)
+			if err != nil {
+				return fmt.Errorf("incomplete public inventory: %w", err)
+			}
+			if err := cv.InventoryDrift(repos, de, en); err != nil {
+				return err
+			}
+			_, err = fmt.Fprintf(stdout, "%d public code repositories match both catalogs\n", len(repos))
+			return err
+		},
+	}
+	drift.Flags().StringVar(&dir, "dir", "data", "directory that holds both catalogs")
+	root.AddCommand(validate, drift, render, suggestCommand(stdout, stderr), &cobra.Command{
 		Use:   "version",
 		Short: "Print the version and the revision",
 		Args:  cobra.NoArgs,

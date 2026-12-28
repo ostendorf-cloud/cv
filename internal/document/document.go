@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -15,6 +16,7 @@ import (
 	"regexp"
 	"strings"
 	"sync/atomic"
+	"time"
 
 	"github.com/ostendorf-cloud/cv/internal/cv"
 )
@@ -143,13 +145,31 @@ func (s *Store) GetPDF(lang string) (Document, bool) {
 // error and the previous documents stay. The entity tag is the hash of the body, so it stays
 // the same when the content does not change.
 func (s *Store) Enrich(enr cv.Enrichment) error {
-	docs := make(map[string]Document, len(cv.Languages))
+	return s.publish(enr, nil)
+}
+
+func (s *Store) publish(enr cv.Enrichment, refreshed *time.Time) error {
+	docs := make(map[string]Document, 2*len(cv.Languages))
 	for _, lang := range cv.Languages {
 		body, err := s.render(s.pair[lang], lang, enr)
 		if err != nil {
 			return err
 		}
 		docs[lang] = Document{Body: body, ETag: newETag(body)}
+		var data struct {
+			Projects json.RawMessage `json:"projects"`
+		}
+		if err := json.Unmarshal(body, &data); err != nil {
+			return fmt.Errorf("read rendered projects: %w", err)
+		}
+		snapshot, err := json.Marshal(struct {
+			Items     json.RawMessage `json:"items"`
+			Refreshed *time.Time      `json:"refreshed_at"`
+		}{data.Projects, refreshed})
+		if err != nil {
+			return fmt.Errorf("marshal projects: %w", err)
+		}
+		docs["projects/"+lang] = Document{Body: snapshot, ETag: newETag(snapshot)}
 	}
 	s.docs.Store(&docs)
 	return nil
@@ -161,6 +181,9 @@ func (s *Store) Pair() map[string]cv.Document { return s.pair }
 
 // Get returns the document of lang and whether there is one.
 func (s *Store) Get(lang string) (Document, bool) {
+	if lang != "de" && lang != "en" {
+		return Document{}, false
+	}
 	d, ok := (*s.docs.Load())[lang]
 	return d, ok
 }

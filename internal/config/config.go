@@ -65,7 +65,7 @@ func Load(lookup Lookup) (Config, error) {
 		ShowSkillLevels: r.boolean("SHOW_SKILL_LEVELS", false),
 
 		GitHubEnabled:         r.boolean("GITHUB_ENABLED", true),
-		GitHubRefreshInterval: r.interval("GITHUB_REFRESH_INTERVAL", time.Hour, MinGitHubRefreshInterval, MaxGitHubRefreshInterval),
+		GitHubRefreshInterval: r.interval("GITHUB_REFRESH_INTERVAL", 2*time.Hour, MinGitHubRefreshInterval, MaxGitHubRefreshInterval),
 		GitHubTokenFile:       r.value("GITHUB_TOKEN_FILE", ""),
 	}
 	r.checkAddr("LISTEN_ADDR", cfg.ListenAddr)

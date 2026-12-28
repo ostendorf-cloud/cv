@@ -5,9 +5,11 @@ package httpserver_test
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -404,6 +406,33 @@ func TestReaderAccess(t *testing.T) {
 		rec = pdf.do("HEAD", path, http.Header{"If-None-Match": {tag}})
 		if rec.Code != 304 || rec.Body.Len() != 0 || rec.Header().Get("ETag") != tag {
 			t.Errorf("conditional HEAD %s: %d", path, rec.Code)
+		}
+	}
+}
+
+func TestProjectSnapshot(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t, nil)
+	for _, lang := range []string{"de", "en"} {
+		path := "/v1/projects?lang=" + lang
+		rec := f.do("GET", path, nil)
+		var snapshot gen.ProjectSnapshot
+		if err := json.Unmarshal(rec.Body.Bytes(), &snapshot); err != nil || len(snapshot.Items) == 0 || snapshot.RefreshedAt != nil {
+			t.Fatalf("pinned %s snapshot: %v, status %d", lang, err, rec.Code)
+		}
+		var doc gen.Cv
+		if err := json.Unmarshal(f.do("GET", "/v1/cv?lang="+lang, nil).Body.Bytes(), &doc); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(snapshot.Items, doc.Projects) || snapshot.Items[0].LatestRelease == nil || snapshot.Items[0].Audience == "" {
+			t.Error("pinned project metadata missing or different")
+		}
+		tag := rec.Header().Get("ETag")
+		for _, method := range []string{"GET", "HEAD"} {
+			matched := f.do(method, path, http.Header{"If-None-Match": {tag}})
+			if matched.Code != 304 || matched.Body.Len() != 0 || matched.Header().Get("ETag") != tag {
+				t.Errorf("%s %s: %d", method, path, matched.Code)
+			}
 		}
 	}
 }

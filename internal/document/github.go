@@ -5,7 +5,6 @@ package document
 import (
 	"context"
 	"log/slog"
-	"maps"
 	"sync"
 	"time"
 
@@ -33,7 +32,7 @@ type Refresher struct {
 
 	mu sync.Mutex
 	// enr is the last good enrichment: every repository that was ever looked up successfully.
-	enr cv.Enrichment
+	last, retry time.Time
 }
 
 // NewRefresher returns a refresher of store that looks repositories up through source and
@@ -42,30 +41,57 @@ func NewRefresher(store *Store, source SourceFunc, rec github.Recorder, log *slo
 	return &Refresher{store: store, source: source, rec: rec, log: log}
 }
 
-// Refresh looks up the GitHub data of every project once and renders both documents again with
-// it. A repository whose lookup failed keeps its last good data, and one never looked up
-// successfully renders without the `languages` and `latest_release` keys. A GitHub failure
-// never fails the API: Refresh only logs, through cv.Enrich, and the served documents stay as
-// they were.
+// Refresh publishes only complete rounds. A partial failure changes neither
+// language, its entity tags nor the age reported for the last success.
 func (r *Refresher) Refresh(ctx context.Context) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-
-	ctx, cancel := context.WithTimeout(ctx, refreshTimeout)
-	defer cancel()
-	pair := r.store.Pair()
-	fresh := cv.Enrich(ctx, r.source(r.rec), r.log, pair["de"], pair["en"])
-
-	merged := make(cv.Enrichment, len(r.enr)+len(fresh))
-	maps.Copy(merged, r.enr)
-	maps.Copy(merged, fresh)
-
-	if err := r.store.Enrich(merged); err != nil {
-		r.log.ErrorContext(ctx, "rendering the github data failed, serving the previous documents", "error", err)
+	if time.Now().Before(r.retry) {
 		return
 	}
-	r.enr = merged
-	r.log.InfoContext(ctx, "github data refreshed", "fresh", len(fresh), "kept", len(merged)-len(fresh))
+	ctx, cancel := context.WithTimeout(ctx, refreshTimeout)
+	defer cancel()
+	defer func() {
+		age := -1.0
+		if !r.last.IsZero() {
+			age = time.Since(r.last).Seconds()
+		}
+		r.log.InfoContext(ctx, "github snapshot age", "seconds", age)
+	}()
+	src := r.source(r.rec)
+	if live, ok := src.(interface {
+		Inventory(context.Context) (map[string]github.Repository, error)
+		RetryAt() time.Time
+	}); ok {
+		defer func() { r.retry = live.RetryAt() }()
+		if _, err := live.Inventory(ctx); err != nil {
+			r.log.WarnContext(ctx, "github inventory incomplete", "error", err)
+			return
+		}
+	}
+	pair := r.store.Pair()
+	fresh := cv.Enrich(ctx, src, r.log, pair["de"], pair["en"])
+	for _, doc := range pair {
+		for _, p := range doc.Projects {
+			if _, ok := fresh.For(p); !ok {
+				r.log.WarnContext(ctx, "github refresh incomplete", "fresh", len(fresh))
+				return
+			}
+		}
+	}
+	if ctx.Err() != nil {
+		return
+	}
+	now := time.Now().UTC()
+	if err := r.store.publish(fresh, &now); err != nil {
+		r.log.ErrorContext(ctx, "rendering the github data failed", "error", err)
+		return
+	}
+	r.last = now
+	if m, ok := r.rec.(interface{ Refreshed(time.Time) }); ok {
+		m.Refreshed(now)
+	}
+	r.log.InfoContext(ctx, "github data refreshed", "fresh", len(fresh))
 }
 
 // Run calls Refresh at once and then every interval until ctx is done. cmd/cvd runs it in a

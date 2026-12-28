@@ -217,17 +217,14 @@ func TestClient_Repo(t *testing.T) {
 		}
 	})
 
-	t.Run("a release without a tag keeps the languages", func(t *testing.T) {
+	t.Run("a release without a tag fails the round", func(t *testing.T) {
 		t.Parallel()
 		routes := okRoutes()
 		routes[releasePath] = body(200, `{"name":"x"}`)
 		c, _ := newClient(t, routes, Config{})
-		info, err := c.Repo(context.Background(), "example/alpha")
-		if err != nil {
-			t.Fatal(err)
-		}
-		if info.LatestRelease != nil || len(info.Languages) == 0 {
-			t.Errorf("info = %+v, want languages and no release", info)
+		_, err := c.Repo(context.Background(), "example/alpha")
+		if !errors.Is(err, ErrMalformed) {
+			t.Errorf("want malformed release, got %v", err)
 		}
 	})
 
@@ -443,4 +440,43 @@ func TestClient_Token(t *testing.T) {
 			}
 		}
 	})
+}
+
+func TestPublicInventory(t *testing.T) {
+	t.Parallel()
+	const path = "/orgs/ostendorf-cloud/repos"
+	const project = `{"full_name":"ostendorf-cloud/tool","private":false,"archived":false,"size":1,"language":"Go","topics":[],"pushed_at":"2026-01-01T00:00:00Z","license":{"spdx_id":"NOASSERTION"}}`
+	c, f := newClient(t, map[string]http.HandlerFunc{
+		path: func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Query().Get("type") != "public" {
+				t.Error("expected public inventory")
+			}
+			if r.URL.Query().Get("page") == "1" {
+				w.Header().Set("Link", `<https://api.github.com/next>; rel="next"`)
+				body(200, `[{"full_name":"ostendorf-cloud/empty","private":false,"archived":false,"size":0},{"full_name":"ostendorf-cloud/past","private":false,"archived":true,"size":1},{"full_name":"ostendorf-cloud/app-old","private":false,"archived":false,"size":1}]`)(w, r)
+				return
+			}
+			body(200, "["+project+"]")(w, r)
+		},
+		"/repos/ostendorf-cloud/tool/languages":       body(200, `{"Go":123}`),
+		"/repos/ostendorf-cloud/tool/releases/latest": body(404, ""),
+	}, Config{})
+	inventory, err := c.Inventory(t.Context())
+	if err != nil || len(inventory) != 1 {
+		t.Fatalf("inventory = %v, %v", inventory, err)
+	}
+	info, err := c.Repo(t.Context(), "ostendorf-cloud/tool")
+	if err != nil || info.Metadata == nil || info.Metadata.License.SPDX != "NOASSERTION" || info.LatestRelease != nil {
+		t.Errorf("tool: %+v, %v", info, err)
+	}
+	gone, err := c.Repo(t.Context(), "ostendorf-cloud/past")
+	if err != nil || !gone.Omit || f.count() != 4 {
+		t.Errorf("archived: %+v, %v, calls %d", gone, err, f.count())
+	}
+	for _, bad := range []string{"null", "[{}]", "[]", "[" + project + "] trailing"} {
+		client, _ := newClient(t, map[string]http.HandlerFunc{path: body(200, bad)}, Config{})
+		if _, err := client.Inventory(t.Context()); !errors.Is(err, ErrMalformed) {
+			t.Errorf("incomplete page: %v", err)
+		}
+	}
 }

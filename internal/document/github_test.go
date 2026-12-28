@@ -15,6 +15,7 @@ import (
 	"github.com/ostendorf-cloud/cv/internal/cv"
 	"github.com/ostendorf-cloud/cv/internal/document"
 	"github.com/ostendorf-cloud/cv/internal/github"
+	"github.com/ostendorf-cloud/cv/internal/metrics"
 )
 
 // projectsDir holds a pair with two projects, example/alpha and example/beta.
@@ -199,8 +200,8 @@ func TestRefreshKeepsTheLastGoodDataOfAFailedRepository(t *testing.T) {
 		t.Error("beta lost its data when its lookup failed")
 	}
 	langs := projects["alpha"]["languages"].([]any)
-	if got := langs[0].(map[string]any)["bytes"]; got != float64(901) {
-		t.Errorf("alpha bytes = %v, want the fresh 901", got)
+	if got := langs[0].(map[string]any)["bytes"]; got != float64(900) {
+		t.Errorf("alpha bytes = %v, want the previous 900", got)
 	}
 	if made.Load() != 2 {
 		t.Errorf("the source was made %d times, want once per refresh", made.Load())
@@ -270,8 +271,8 @@ func TestRefreshLogsFreshAndKept(t *testing.T) {
 		})
 		counts = append(counts, c)
 	}
-	if len(counts) != 2 || counts[0] != [2]int64{2, 0} || counts[1] != [2]int64{1, 1} {
-		t.Errorf("fresh and kept = %v, want [[2 0] [1 1]]", counts)
+	if len(counts) != 1 || counts[0] != [2]int64{2, 0} {
+		t.Errorf("fresh and kept = %v, want only the complete refresh [[2 0]]", counts)
 	}
 }
 
@@ -332,3 +333,44 @@ func TestRefreshPassesTheRecorderOn(t *testing.T) {
 type countingRecorder struct{ n atomic.Int32 }
 
 func (c *countingRecorder) Lookup(string) { c.n.Add(1) }
+
+func TestRefreshAgeAndRecovery(t *testing.T) {
+	t.Parallel()
+	store := loadProjects(t)
+	m := metrics.New()
+	age := func() float64 {
+		t.Helper()
+		families, err := m.Registry().Gather()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, family := range families {
+			if family.GetName() == "cvd_github_refresh_age_seconds" {
+				return family.Metric[0].GetGauge().GetValue()
+			}
+		}
+		t.Fatal("missing age")
+		return 0
+	}
+	src := &fakeSource{info: map[string]github.Info{"example/alpha": goInfo(1), "example/beta": goInfo(2)}}
+	r := document.NewRefresher(store, func(github.Recorder) cv.RepoSource { return src }, m, quiet())
+	if age() != -1 {
+		t.Error("expected no prior success")
+	}
+	r.Refresh(t.Context())
+	first, _ := store.Get("de")
+	before := age()
+	src.set("example/alpha", github.Info{})
+	src.set("example/beta", goInfo(3))
+	r.Refresh(t.Context())
+	stale, _ := store.Get("de")
+	if before < 0 || age() < before || first.ETag != stale.ETag {
+		t.Error("failed round changed age or data")
+	}
+	src.set("example/alpha", goInfo(4))
+	r.Refresh(t.Context())
+	fresh, _ := store.Get("de")
+	if fresh.ETag == first.ETag {
+		t.Error("did not recover")
+	}
+}

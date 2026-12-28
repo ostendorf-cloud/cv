@@ -10,6 +10,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/ostendorf-cloud/cv/internal/github"
 )
 
 // Drift compares de (data/cv.de.yaml) and en (data/cv.en.yaml)'s id sets,
@@ -212,4 +214,28 @@ func sortedKeys(set map[string]bool) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// InventoryDrift compares public repository names with each language separately.
+func InventoryDrift(repos map[string]github.Repository, de, en Document) error {
+	var problems []string
+	for lang, doc := range map[string]Document{"de": de, "en": en} {
+		seen := map[string]bool{}
+		for _, p := range doc.Projects {
+			seen[p.GithubRepo] = true
+			if _, ok := repos[p.GithubRepo]; !ok {
+				problems = append(problems, lang+" stale project "+p.ID)
+			}
+		}
+		for name := range repos {
+			if !seen[name] {
+				problems = append(problems, lang+" missing "+name)
+			}
+		}
+	}
+	if len(problems) == 0 {
+		return nil
+	}
+	slices.Sort(problems)
+	return errors.New(strings.Join(problems, "\n"))
 }

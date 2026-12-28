@@ -25,7 +25,7 @@ func TestLoad(t *testing.T) {
 
 	defaults := config.Config{
 		ListenAddr: ":8080", MetricsAddr: ":9090", DataDir: "/data", PDFDir: "/pdf", LogLevel: slog.LevelInfo,
-		GitHubEnabled: true, GitHubRefreshInterval: time.Hour,
+		GitHubEnabled: true, GitHubRefreshInterval: 2 * time.Hour,
 	}
 
 	tests := []struct {

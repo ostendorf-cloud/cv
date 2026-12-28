@@ -153,6 +153,103 @@ paths:
                 detail: Use de or en.
         default: { $ref: "#/components/responses/Problem" }
 
+  /v1/projects:
+    head:
+      tags: [cv]
+      operationId: headProjects
+      summary: Check the headers of /v1/projects
+      description: Returns the same status and headers as GET without the body.
+      parameters:
+        - name: lang
+          in: query
+          required: false
+          description: The language of the document.
+          schema:
+            type: string
+            enum: [de, en]
+            default: de
+          example: en
+        - name: If-None-Match
+          in: header
+          required: false
+          description: The `ETag` of a copy the client holds.
+          schema: { type: string }
+          example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+      responses:
+        "200":
+          description: The selected representation is available.
+          headers:
+            ETag:
+              description: Strong entity tag of this representation.
+              schema: { type: string }
+              example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+        "304":
+          description: The cached copy is current.
+        "401": { $ref: "#/components/responses/AccessDenied" }
+        default:
+          description: Error without a body.
+    get:
+      tags: [cv]
+      operationId: getProjects
+      summary: Get the localized project snapshot
+      description: |
+        Returns the document of one language. `lang` is `de` or `en` and defaults to `de`.
+        The answer carries a strong `ETag`. A request with a matching `If-None-Match`
+        is answered with 304 and no body. `lang` may be given once. A second `lang` and
+        a parameter the contract does not name are answered with `invalid_query`.
+      parameters:
+        - name: lang
+          in: query
+          required: false
+          description: The language of the document.
+          schema:
+            type: string
+            enum: [de, en]
+            default: de
+          example: en
+        - name: If-None-Match
+          in: header
+          required: false
+          description: The `ETag` of a copy the client holds.
+          schema: { type: string }
+          example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+      responses:
+        "401": { $ref: "#/components/responses/AccessDenied" }
+        "200":
+          description: The document.
+          headers:
+            ETag:
+              description: A strong entity tag of the document. It differs per language.
+              required: true
+              schema: { type: string }
+              example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectSnapshot" }
+              example:
+                refreshed_at: null
+                items: []
+        "304":
+          description: The copy of the client is current. No body.
+          headers:
+            ETag:
+              description: The entity tag of the document.
+              required: true
+              schema: { type: string }
+              example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+        "400":
+          description: The language or the query is not valid.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+              example:
+                type: about:blank
+                title: The language is not valid
+                status: 400
+                code: invalid_language
+                detail: Use de or en.
+        default: { $ref: "#/components/responses/Problem" }
+
   /v1/cv.pdf:
     head:
       tags: [cv]
@@ -459,6 +556,17 @@ components:
         name: { type: string }
         order: { type: integer, nullable: true }
 
+    ProjectSnapshot:
+      type: object
+      required: [items, refreshed_at]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Project" } }
+        refreshed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC time of the last complete GitHub refresh, null before the first success.
+          example: "2026-01-05T12:00:00Z"
     Project:
       type: object
       required: [id, github_repo, description, category, category_id, audience, technologies, license, license_kind, state, emoji, name]

@@ -37,6 +37,36 @@ type bytesResponse struct {
 	doc Document
 }
 
+func (r bytesResponse) VisitGetProjectsResponse(w http.ResponseWriter) error {
+	return r.VisitGetCvResponse(w)
+}
+func (f headResponse) VisitHeadProjectsResponse(w http.ResponseWriter) error { return f(w) }
+
+// GetProjects serves the projects from the same publication as the full CV.
+func (h *Handlers) GetProjects(_ context.Context, r gen.GetProjectsRequestObject) (gen.GetProjectsResponseObject, error) {
+	lang := DefaultLanguage
+	if r.Params.Lang != nil {
+		lang = string(*r.Params.Lang)
+	}
+	d, ok := (*h.store.docs.Load())["projects/"+lang]
+	if !ok {
+		return nil, problem.ErrInvalidLanguage
+	}
+	if r.Params.IfNoneMatch != nil && matches(*r.Params.IfNoneMatch, d.ETag) {
+		return gen.GetProjects304Response{Headers: gen.GetProjects304ResponseHeaders{ETag: d.ETag}}, nil
+	}
+	return bytesResponse{doc: d}, nil
+}
+
+// HeadProjects reuses the GET validator and entity tag.
+func (h *Handlers) HeadProjects(ctx context.Context, r gen.HeadProjectsRequestObject) (gen.HeadProjectsResponseObject, error) {
+	v, err := h.GetProjects(ctx, gen.GetProjectsRequestObject{Params: gen.GetProjectsParams{Lang: (*gen.GetProjectsParamsLang)(r.Params.Lang), IfNoneMatch: r.Params.IfNoneMatch}})
+	if err != nil {
+		return nil, err
+	}
+	return headResponse(v.VisitGetProjectsResponse), nil
+}
+
 func (r bytesResponse) VisitGetCvResponse(w http.ResponseWriter) error {
 	h := w.Header()
 	h.Set("Content-Type", "application/json")

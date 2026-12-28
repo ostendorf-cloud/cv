@@ -24,7 +24,7 @@
 The content lives in two YAML files, `data/cv.de.yaml` and `data/cv.en.yaml`. Two programs work on them:
 
 - `cv` checks the files and renders them as JSON and as PDF. `cv validate` reports every problem and fails on an invalid file or a pair that differs in structure. `cv render pdf` needs typst, which mise installs, and prints the level of each skill with `--skill-levels`. Use `--omit-contact` to leave out the contact block. `cv suggest-skills` prints the skills that are missing or stale against the languages GitHub reports for the projects, and writes nothing.
-- `cvd` serves the same JSON from the data in its image: `GET /v1/cv?lang=de|en`. The answer carries an `ETag`, and a request with a matching `If-None-Match` gets 304. It adds each project's languages and latest release from GitHub and refreshes them every hour, and keeps the last good data when GitHub fails. `cvd` calls GitHub only when it is enabled, and the first answer does not wait for it. It serves the PDF of the same data at `GET /v1/cv.pdf?lang=de|en` with the same `ETag` handling. The image build renders the PDFs, and typst is not part of the image. The PDF includes contact details by default. Use `?lang=en&contact=false&skill_levels=true` to omit the contact block and print skill levels. Both options accept `true` or `false`. When omitted, `skill_levels` follows `CVD_SHOW_SKILL_LEVELS`. A missing variant returns 503. The levels of languages always print. When `cvd` holds no PDF of a language, the PDF route answers 503 with the code `pdf_unavailable` and the other routes work. It has health checks, metrics at `/metrics` and logs in JSON.
+- `cvd` serves the same JSON from the data in its image: `GET /v1/cv?lang=de|en`. The answer carries an `ETag`, and a request with a matching `If-None-Match` gets 304. It adds each project's languages and latest release from GitHub and refreshes them every two hours, and keeps the last good data when GitHub fails. `cvd` calls GitHub only when it is enabled, and the first answer does not wait for it. It serves the PDF of the same data at `GET /v1/cv.pdf?lang=de|en` with the same `ETag` handling. The image build renders the PDFs, and typst is not part of the image. The PDF includes contact details by default. Use `?lang=en&contact=false&skill_levels=true` to omit the contact block and print skill levels. Both options accept `true` or `false`. When omitted, `skill_levels` follows `CVD_SHOW_SKILL_LEVELS`. A missing variant returns 503. The levels of languages always print. When `cvd` holds no PDF of a language, the PDF route answers 503 with the code `pdf_unavailable` and the other routes work. It has health checks, metrics at `/metrics` and logs in JSON.
 
 The websites `ostendorf.dev` and `simon-ostendorf.de` copy the rendered JSON at build time, so a change of the data reaches a site when its copy is updated and the site is built again.
 
@@ -32,6 +32,14 @@ The websites `ostendorf.dev` and `simon-ostendorf.de` copy the rendered JSON at 
 
 - [mise](https://mise.jdx.dev) for the pinned tools.
 - A container engine and Compose for `task up`: Podman by default, Docker with `COMPOSE="docker compose"`.
+
+## Project data
+
+`cv render json` works offline. It includes the checked-in releases and the same project fields as `GET /v1/projects?lang=en`. The latter returns `items` and `refreshed_at` only. Filter by `category_id` (apps, tools, libraries, automation or sites) and display the translated `category` and `audience`. The curated technologies describe the stack. GitHub languages count bytes. Treat Elastic-2.0 projects as source available.
+
+`cv drift` checks the public inventory against both files and exits nonzero on differences or incomplete results. Review code and licenses before adding projects. Archived, empty and old repositories are excluded. The service refreshes in the background. Until a complete refresh, `refreshed_at` is null and `cvd_github_refresh_age_seconds` is -1. Failed rounds preserve both languages and the last success time in memory. Restarting restores the pinned data.
+
+Allow one request per inventory page and two per eligible project, plus language checks for ambiguous entries. For 29 projects on one page that is 59 calls per round, averaging 29.5 per hour for one replica at the two-hour default. The anonymous hourly limit of 60 is shared by replicas, restarts and other traffic on the same egress IP. Avoid simultaneous starts. The client stops at its call cap or a rate limit.
 
 ## Reader access
 
