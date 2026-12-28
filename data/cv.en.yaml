@@ -824,6 +824,10 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/static-server
+    - type: docs
+      url: https://docs.static-server.dev
+    - type: website
+      url: https://static-server.dev
   - id: ui
     github_repo: ostendorf-cloud/ui
     category_id: libraries
@@ -875,6 +879,10 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/release-me
+    - type: docs
+      url: https://docs.release-me.dev
+    - type: website
+      url: https://release-me.dev
   - id: gitcd
     github_repo: ostendorf-cloud/gitcd
     category_id: tools
@@ -900,6 +908,10 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/gitcd
+    - type: docs
+      url: https://docs.gitcd.dev
+    - type: website
+      url: https://gitcd.dev
   - id: skills
     github_repo: ostendorf-cloud/skills
     category_id: automation
@@ -925,6 +937,10 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/skills
+    - type: docs
+      url: https://skills.ostendorf.cloud/docs/
+    - type: website
+      url: https://skills.ostendorf.cloud
   - id: qarr
     github_repo: ostendorf-cloud/qarr
     category_id: apps
@@ -976,6 +992,8 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/burnlink
+    - type: docs
+      url: https://docs.burnlink.de
   - id: wishlist
     github_repo: ostendorf-cloud/my-wishes
     category_id: apps
@@ -1000,6 +1018,10 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/my-wishes
+    - type: docs
+      url: https://docs.my-wishes.de
+    - type: website
+      url: https://my-wishes.de
   - id: calbridge
     github_repo: ostendorf-cloud/calbridge
     category_id: apps
@@ -1025,6 +1047,10 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/calbridge
+    - type: docs
+      url: https://docs.calbridge.de
+    - type: website
+      url: https://calbridge.de
   - id: solobill
     github_repo: ostendorf-cloud/solobill
     category_id: apps
@@ -1050,6 +1076,10 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/solobill
+    - type: docs
+      url: https://docs.solobill.de
+    - type: website
+      url: https://solobill.de
   - id: ostendorf-dev
     github_repo: ostendorf-cloud/ostendorf.dev
     category_id: sites
@@ -1074,6 +1104,8 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/ostendorf.dev
+    - type: website
+      url: https://ostendorf.dev
   - id: ostendorf-tech
     github_repo: ostendorf-cloud/ostendorf.tech
     category_id: sites
@@ -1125,6 +1157,8 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/simon-ostendorf.de
+    - type: website
+      url: https://simon-ostendorf.de
   - id: alert-board
     github_repo: ostendorf-cloud/alert-board
     category_id: tools
@@ -1150,6 +1184,10 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/alert-board
+    - type: docs
+      url: https://docs.alert-board.dev
+    - type: website
+      url: https://alert-board.dev
   - id: inbox-agent
     github_repo: ostendorf-cloud/inbox-agent
     category_id: apps
@@ -1176,6 +1214,10 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/inbox-agent
+    - type: docs
+      url: https://docs.inbox-agent.de
+    - type: website
+      url: https://inbox-agent.de
   - id: cve-notifier
     github_repo: ostendorf-cloud/cve-notifier
     category_id: tools
@@ -1201,6 +1243,10 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/cve-notifier
+    - type: docs
+      url: https://docs.cve-notifier.de
+    - type: website
+      url: https://cve-notifier.de
   - id: cashflut
     github_repo: ostendorf-cloud/cashflut
     category_id: apps
@@ -1226,6 +1272,10 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/cashflut
+    - type: docs
+      url: https://docs.cashflut.de
+    - type: website
+      url: https://cashflut.de
   - id: audio-router
     github_repo: ostendorf-cloud/audio-router
     category_id: apps
@@ -1251,6 +1301,10 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/audio-router
+    - type: docs
+      url: https://docs.audio-router.de
+    - type: website
+      url: https://audio-router.de
   - id: decisions
     github_repo: ostendorf-cloud/decisions
     category_id: automation
@@ -1366,6 +1420,8 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/me.ostendorf.link
+    - type: website
+      url: https://me.ostendorf.link
   - id: scaffold
     github_repo: ostendorf-cloud/scaffold
     category_id: automation
@@ -1411,6 +1467,8 @@ projects:
     links:
     - type: repository
       url: https://github.com/ostendorf-cloud/skills-ostendorf-cloud
+    - type: docs
+      url: https://my-skills.ostendorf.cloud
   - id: enablebanking-go
     github_repo: ostendorf-cloud/enablebanking-go
     category_id: libraries
