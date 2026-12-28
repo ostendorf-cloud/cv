@@ -17,6 +17,7 @@ import (
 	"net/url"
 	"path"
 	"strings"
+	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oapi-codegen/runtime"
@@ -48,6 +49,7 @@ const (
 	MethodNotAllowed ErrorCode = "method_not_allowed"
 	NotFound         ErrorCode = "not_found"
 	PdfUnavailable   ErrorCode = "pdf_unavailable"
+	Unauthorized     ErrorCode = "unauthorized"
 )
 
 // Valid indicates whether the value is a known member of the ErrorCode enum.
@@ -64,6 +66,8 @@ func (e ErrorCode) Valid() bool {
 	case NotFound:
 		return true
 	case PdfUnavailable:
+		return true
+	case Unauthorized:
 		return true
 	default:
 		return false
@@ -115,9 +119,26 @@ func (e Level) Valid() bool {
 	}
 }
 
+// Defines values for ProjectLicenseKind.
+const (
+	OpenSource      ProjectLicenseKind = "open_source"
+	SourceAvailable ProjectLicenseKind = "source_available"
+)
+
+// Valid indicates whether the value is a known member of the ProjectLicenseKind enum.
+func (e ProjectLicenseKind) Valid() bool {
+	switch e {
+	case OpenSource:
+		return true
+	case SourceAvailable:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ProjectLinksType.
 const (
-	Demo       ProjectLinksType = "demo"
 	Docs       ProjectLinksType = "docs"
 	Repository ProjectLinksType = "repository"
 	Website    ProjectLinksType = "website"
@@ -126,8 +147,6 @@ const (
 // Valid indicates whether the value is a known member of the ProjectLinksType enum.
 func (e ProjectLinksType) Valid() bool {
 	switch e {
-	case Demo:
-		return true
 	case Docs:
 		return true
 	case Repository:
@@ -141,9 +160,10 @@ func (e ProjectLinksType) Valid() bool {
 
 // Defines values for ProjectState.
 const (
-	Active     ProjectState = "active"
-	Archived   ProjectState = "archived"
-	Maintained ProjectState = "maintained"
+	Active        ProjectState = "active"
+	Archived      ProjectState = "archived"
+	InDevelopment ProjectState = "in_development"
+	Maintained    ProjectState = "maintained"
 )
 
 // Valid indicates whether the value is a known member of the ProjectState enum.
@@ -152,6 +172,8 @@ func (e ProjectState) Valid() bool {
 	case Active:
 		return true
 	case Archived:
+		return true
+	case InDevelopment:
 		return true
 	case Maintained:
 		return true
@@ -205,6 +227,24 @@ func (e GetCvParamsLang) Valid() bool {
 	}
 }
 
+// Defines values for HeadCvParamsLang.
+const (
+	HeadCvParamsLangDe HeadCvParamsLang = "de"
+	HeadCvParamsLangEn HeadCvParamsLang = "en"
+)
+
+// Valid indicates whether the value is a known member of the HeadCvParamsLang enum.
+func (e HeadCvParamsLang) Valid() bool {
+	switch e {
+	case HeadCvParamsLangDe:
+		return true
+	case HeadCvParamsLangEn:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetCvPdfParamsLang.
 const (
 	GetCvPdfParamsLangDe GetCvPdfParamsLang = "de"
@@ -217,6 +257,60 @@ func (e GetCvPdfParamsLang) Valid() bool {
 	case GetCvPdfParamsLangDe:
 		return true
 	case GetCvPdfParamsLangEn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HeadCvPdfParamsLang.
+const (
+	HeadCvPdfParamsLangDe HeadCvPdfParamsLang = "de"
+	HeadCvPdfParamsLangEn HeadCvPdfParamsLang = "en"
+)
+
+// Valid indicates whether the value is a known member of the HeadCvPdfParamsLang enum.
+func (e HeadCvPdfParamsLang) Valid() bool {
+	switch e {
+	case HeadCvPdfParamsLangDe:
+		return true
+	case HeadCvPdfParamsLangEn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetProjectsParamsLang.
+const (
+	GetProjectsParamsLangDe GetProjectsParamsLang = "de"
+	GetProjectsParamsLangEn GetProjectsParamsLang = "en"
+)
+
+// Valid indicates whether the value is a known member of the GetProjectsParamsLang enum.
+func (e GetProjectsParamsLang) Valid() bool {
+	switch e {
+	case GetProjectsParamsLangDe:
+		return true
+	case GetProjectsParamsLangEn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HeadProjectsParamsLang.
+const (
+	HeadProjectsParamsLangDe HeadProjectsParamsLang = "de"
+	HeadProjectsParamsLangEn HeadProjectsParamsLang = "en"
+)
+
+// Valid indicates whether the value is a known member of the HeadProjectsParamsLang enum.
+func (e HeadProjectsParamsLang) Valid() bool {
+	switch e {
+	case HeadProjectsParamsLangDe:
+		return true
+	case HeadProjectsParamsLangEn:
 		return true
 	default:
 		return false
@@ -451,8 +545,16 @@ type Profile struct {
 
 // Project defines model for Project.
 type Project struct {
+	Archived *bool `json:"archived,omitempty"`
+
+	// Audience Example: CV maintainers
+	Audience string `json:"audience"`
+
 	// Category The heading the project is listed under.
-	Category    string  `json:"category"`
+	Category string `json:"category"`
+
+	// CategoryId Example: tools
+	CategoryId  string  `json:"category_id"`
 	Description string  `json:"description"`
 	Emoji       *string `json:"emoji"`
 
@@ -479,6 +581,12 @@ type Project struct {
 		Url         *string `json:"url"`
 	} `json:"latest_release,omitempty"`
 
+	// License SPDX license identifier.
+	//
+	// Example: Apache-2.0
+	License     string             `json:"license"`
+	LicenseKind ProjectLicenseKind `json:"license_kind"`
+
 	// Links Typed links of the project. The same in every language.
 	Links *[]struct {
 		Type ProjectLinksType `json:"type"`
@@ -486,20 +594,36 @@ type Project struct {
 	} `json:"links,omitempty"`
 
 	// Name The display name of the project. The same in every language.
-	Name string `json:"name"`
+	Name     string     `json:"name"`
+	PushedAt *time.Time `json:"pushed_at,omitempty"`
 
 	// State How far the project is. The same in every language.
-	State *ProjectState `json:"state,omitempty"`
+	State ProjectState `json:"state"`
 
 	// Summary A short text in the language of the document.
-	Summary *string `json:"summary,omitempty"`
+	Summary      *string   `json:"summary,omitempty"`
+	Technologies []string  `json:"technologies"`
+	Topics       *[]string `json:"topics,omitempty"`
 }
+
+// ProjectLicenseKind defines model for Project.LicenseKind.
+type ProjectLicenseKind string
 
 // ProjectLinksType defines model for Project.Links.Type.
 type ProjectLinksType string
 
 // ProjectState How far the project is. The same in every language.
 type ProjectState string
+
+// ProjectSnapshot defines model for ProjectSnapshot.
+type ProjectSnapshot struct {
+	Items []Project `json:"items"`
+
+	// RefreshedAt UTC time of the last complete GitHub refresh, null before the first success.
+	//
+	// Example: 2026-01-05T12:00:00Z
+	RefreshedAt *time.Time `json:"refreshed_at"`
+}
 
 // Publication defines model for Publication.
 type Publication struct {
@@ -564,6 +688,9 @@ type Volunteering struct {
 	Summary *string `json:"summary"`
 }
 
+// AccessDenied defines model for AccessDenied.
+type AccessDenied = Problem
+
 // GetCvParams defines parameters for GetCv.
 type GetCvParams struct {
 	// Lang The language of the document.
@@ -576,8 +703,26 @@ type GetCvParams struct {
 // GetCvParamsLang defines parameters for GetCv.
 type GetCvParamsLang string
 
+// HeadCvParams defines parameters for HeadCv.
+type HeadCvParams struct {
+	// Lang The language of the document.
+	Lang *HeadCvParamsLang `form:"lang,omitempty" json:"lang,omitempty"`
+
+	// IfNoneMatch The `ETag` of a copy the client holds.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
+// HeadCvParamsLang defines parameters for HeadCv.
+type HeadCvParamsLang string
+
 // GetCvPdfParams defines parameters for GetCvPdf.
 type GetCvPdfParams struct {
+	// Contact Include the contact block. A missing contact-free file returns 503.
+	Contact *bool `form:"contact,omitempty" json:"contact,omitempty"`
+
+	// SkillLevels Print skill levels. Defaults to CVD_SHOW_SKILL_LEVELS.
+	SkillLevels *bool `form:"skill_levels,omitempty" json:"skill_levels,omitempty"`
+
 	// Lang The language of the PDF.
 	Lang *GetCvPdfParamsLang `form:"lang,omitempty" json:"lang,omitempty"`
 
@@ -588,14 +733,68 @@ type GetCvPdfParams struct {
 // GetCvPdfParamsLang defines parameters for GetCvPdf.
 type GetCvPdfParamsLang string
 
+// HeadCvPdfParams defines parameters for HeadCvPdf.
+type HeadCvPdfParams struct {
+	// Contact Include the contact block. A missing contact-free file returns 503.
+	Contact *bool `form:"contact,omitempty" json:"contact,omitempty"`
+
+	// SkillLevels Print skill levels. Defaults to CVD_SHOW_SKILL_LEVELS.
+	SkillLevels *bool `form:"skill_levels,omitempty" json:"skill_levels,omitempty"`
+
+	// Lang The language of the PDF.
+	Lang *HeadCvPdfParamsLang `form:"lang,omitempty" json:"lang,omitempty"`
+
+	// IfNoneMatch The `ETag` of a copy the client holds.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
+// HeadCvPdfParamsLang defines parameters for HeadCvPdf.
+type HeadCvPdfParamsLang string
+
+// GetProjectsParams defines parameters for GetProjects.
+type GetProjectsParams struct {
+	// Lang The language of the document.
+	Lang *GetProjectsParamsLang `form:"lang,omitempty" json:"lang,omitempty"`
+
+	// IfNoneMatch The `ETag` of a copy the client holds.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
+// GetProjectsParamsLang defines parameters for GetProjects.
+type GetProjectsParamsLang string
+
+// HeadProjectsParams defines parameters for HeadProjects.
+type HeadProjectsParams struct {
+	// Lang The language of the document.
+	Lang *HeadProjectsParamsLang `form:"lang,omitempty" json:"lang,omitempty"`
+
+	// IfNoneMatch The `ETag` of a copy the client holds.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
+// HeadProjectsParamsLang defines parameters for HeadProjects.
+type HeadProjectsParamsLang string
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 	// GetCv Get the curriculum vitae
 	// (GET /v1/cv)
 	GetCv(w http.ResponseWriter, r *http.Request, params GetCvParams)
+	// HeadCv Check the headers of /v1/cv
+	// (HEAD /v1/cv)
+	HeadCv(w http.ResponseWriter, r *http.Request, params HeadCvParams)
 	// GetCvPdf Get the curriculum vitae as a PDF
 	// (GET /v1/cv.pdf)
 	GetCvPdf(w http.ResponseWriter, r *http.Request, params GetCvPdfParams)
+	// HeadCvPdf Check the headers of /v1/cv.pdf
+	// (HEAD /v1/cv.pdf)
+	HeadCvPdf(w http.ResponseWriter, r *http.Request, params HeadCvPdfParams)
+	// GetProjects Get the localized project snapshot
+	// (GET /v1/projects)
+	GetProjects(w http.ResponseWriter, r *http.Request, params GetProjectsParams)
+	// HeadProjects Check the headers of /v1/projects
+	// (HEAD /v1/projects)
+	HeadProjects(w http.ResponseWriter, r *http.Request, params HeadProjectsParams)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -661,6 +860,60 @@ func (siw *ServerInterfaceWrapper) GetCv(w http.ResponseWriter, r *http.Request)
 	handler.ServeHTTP(w, r)
 }
 
+// HeadCv operation middleware
+func (siw *ServerInterfaceWrapper) HeadCv(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params HeadCvParams
+
+	// ------------- Optional query parameter "lang" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "lang", r.URL.Query(), &params.Lang, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "lang"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "lang", Err: err})
+		}
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-None-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-None-Match")]; found {
+		var IfNoneMatch string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-None-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-None-Match", valueList[0], &IfNoneMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-None-Match", Err: err})
+			return
+		}
+
+		params.IfNoneMatch = &IfNoneMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.HeadCv(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetCvPdf operation middleware
 func (siw *ServerInterfaceWrapper) GetCvPdf(w http.ResponseWriter, r *http.Request) {
 
@@ -669,6 +922,32 @@ func (siw *ServerInterfaceWrapper) GetCvPdf(w http.ResponseWriter, r *http.Reque
 
 	// Parameter object where we will unmarshal all parameters from the context
 	var params GetCvPdfParams
+
+	// ------------- Optional query parameter "contact" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "contact", r.URL.Query(), &params.Contact, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "contact"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "contact", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "skill_levels" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "skill_levels", r.URL.Query(), &params.SkillLevels, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "skill_levels"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "skill_levels", Err: err})
+		}
+		return
+	}
 
 	// ------------- Optional query parameter "lang" -------------
 
@@ -706,6 +985,194 @@ func (siw *ServerInterfaceWrapper) GetCvPdf(w http.ResponseWriter, r *http.Reque
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetCvPdf(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// HeadCvPdf operation middleware
+func (siw *ServerInterfaceWrapper) HeadCvPdf(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params HeadCvPdfParams
+
+	// ------------- Optional query parameter "contact" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "contact", r.URL.Query(), &params.Contact, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "contact"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "contact", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "skill_levels" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "skill_levels", r.URL.Query(), &params.SkillLevels, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "skill_levels"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "skill_levels", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "lang" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "lang", r.URL.Query(), &params.Lang, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "lang"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "lang", Err: err})
+		}
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-None-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-None-Match")]; found {
+		var IfNoneMatch string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-None-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-None-Match", valueList[0], &IfNoneMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-None-Match", Err: err})
+			return
+		}
+
+		params.IfNoneMatch = &IfNoneMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.HeadCvPdf(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetProjects operation middleware
+func (siw *ServerInterfaceWrapper) GetProjects(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetProjectsParams
+
+	// ------------- Optional query parameter "lang" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "lang", r.URL.Query(), &params.Lang, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "lang"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "lang", Err: err})
+		}
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-None-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-None-Match")]; found {
+		var IfNoneMatch string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-None-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-None-Match", valueList[0], &IfNoneMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-None-Match", Err: err})
+			return
+		}
+
+		params.IfNoneMatch = &IfNoneMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetProjects(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// HeadProjects operation middleware
+func (siw *ServerInterfaceWrapper) HeadProjects(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params HeadProjectsParams
+
+	// ------------- Optional query parameter "lang" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "lang", r.URL.Query(), &params.Lang, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "lang"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "lang", Err: err})
+		}
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-None-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-None-Match")]; found {
+		var IfNoneMatch string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-None-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-None-Match", valueList[0], &IfNoneMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-None-Match", Err: err})
+			return
+		}
+
+		params.IfNoneMatch = &IfNoneMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.HeadProjects(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -836,9 +1303,22 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	}
 
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/cv", wrapper.GetCv)
+	m.HandleFunc(http.MethodHead+" "+options.BaseURL+"/v1/cv", wrapper.HeadCv)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/projects", wrapper.GetProjects)
+	m.HandleFunc(http.MethodHead+" "+options.BaseURL+"/v1/projects", wrapper.HeadProjects)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/cv.pdf", wrapper.GetCvPdf)
+	m.HandleFunc(http.MethodHead+" "+options.BaseURL+"/v1/cv.pdf", wrapper.HeadCvPdf)
 
 	return m
+}
+
+type AccessDeniedResponseHeaders struct {
+	WWWAuthenticate *string
+}
+type AccessDeniedApplicationProblemPlusJSONResponse struct {
+	Body Problem
+
+	Headers AccessDeniedResponseHeaders
 }
 
 type ProblemApplicationProblemPlusJSONResponse Problem
@@ -913,6 +1393,31 @@ func (response GetCv400ApplicationProblemPlusJSONResponse) VisitGetCvResponse(w 
 	return err
 }
 
+type GetCv401ApplicationProblemPlusJSONResponse struct {
+	AccessDeniedApplicationProblemPlusJSONResponse
+}
+
+func (response GetCv401ApplicationProblemPlusJSONResponse) VisitGetCvResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	if response.Headers.WWWAuthenticate != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "WWW-Authenticate", *response.Headers.WWWAuthenticate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header WWW-Authenticate: %w", err)
+			}
+			w.Header().Set("WWW-Authenticate", v)
+		}
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetCvdefaultApplicationProblemPlusJSONResponse struct {
 	Body       Problem
 	StatusCode int
@@ -928,6 +1433,78 @@ func (response GetCvdefaultApplicationProblemPlusJSONResponse) VisitGetCvRespons
 	w.WriteHeader(response.StatusCode)
 	_, err := buf.WriteTo(w)
 	return err
+}
+
+type HeadCvRequestObject struct {
+	Params HeadCvParams
+}
+
+type HeadCvResponseObject interface {
+	VisitHeadCvResponse(w http.ResponseWriter) error
+}
+
+type HeadCv200ResponseHeaders struct {
+	ETag *string
+}
+
+type HeadCv200Response struct {
+	Headers HeadCv200ResponseHeaders
+}
+
+func (response HeadCv200Response) VisitHeadCvResponse(w http.ResponseWriter) error {
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	return nil
+}
+
+type HeadCv304Response struct {
+}
+
+func (response HeadCv304Response) VisitHeadCvResponse(w http.ResponseWriter) error {
+	w.WriteHeader(304)
+	return nil
+}
+
+type HeadCv401ApplicationProblemPlusJSONResponse struct {
+	AccessDeniedApplicationProblemPlusJSONResponse
+}
+
+func (response HeadCv401ApplicationProblemPlusJSONResponse) VisitHeadCvResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	if response.Headers.WWWAuthenticate != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "WWW-Authenticate", *response.Headers.WWWAuthenticate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header WWW-Authenticate: %w", err)
+			}
+			w.Header().Set("WWW-Authenticate", v)
+		}
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HeadCvdefaultResponse struct {
+	StatusCode int
+}
+
+func (response HeadCvdefaultResponse) VisitHeadCvResponse(w http.ResponseWriter) error {
+	w.WriteHeader(response.StatusCode)
+	return nil
 }
 
 type GetCvPdfRequestObject struct {
@@ -1020,6 +1597,31 @@ func (response GetCvPdf400ApplicationProblemPlusJSONResponse) VisitGetCvPdfRespo
 	return err
 }
 
+type GetCvPdf401ApplicationProblemPlusJSONResponse struct {
+	AccessDeniedApplicationProblemPlusJSONResponse
+}
+
+func (response GetCvPdf401ApplicationProblemPlusJSONResponse) VisitGetCvPdfResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	if response.Headers.WWWAuthenticate != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "WWW-Authenticate", *response.Headers.WWWAuthenticate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header WWW-Authenticate: %w", err)
+			}
+			w.Header().Set("WWW-Authenticate", v)
+		}
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetCvPdf503ApplicationProblemPlusJSONResponse Problem
 
 func (response GetCvPdf503ApplicationProblemPlusJSONResponse) VisitGetCvPdfResponse(w http.ResponseWriter) error {
@@ -1051,14 +1653,282 @@ func (response GetCvPdfdefaultApplicationProblemPlusJSONResponse) VisitGetCvPdfR
 	return err
 }
 
+type HeadCvPdfRequestObject struct {
+	Params HeadCvPdfParams
+}
+
+type HeadCvPdfResponseObject interface {
+	VisitHeadCvPdfResponse(w http.ResponseWriter) error
+}
+
+type HeadCvPdf200ResponseHeaders struct {
+	ETag *string
+}
+
+type HeadCvPdf200Response struct {
+	Headers HeadCvPdf200ResponseHeaders
+}
+
+func (response HeadCvPdf200Response) VisitHeadCvPdfResponse(w http.ResponseWriter) error {
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	return nil
+}
+
+type HeadCvPdf304Response struct {
+}
+
+func (response HeadCvPdf304Response) VisitHeadCvPdfResponse(w http.ResponseWriter) error {
+	w.WriteHeader(304)
+	return nil
+}
+
+type HeadCvPdf401ApplicationProblemPlusJSONResponse struct {
+	AccessDeniedApplicationProblemPlusJSONResponse
+}
+
+func (response HeadCvPdf401ApplicationProblemPlusJSONResponse) VisitHeadCvPdfResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	if response.Headers.WWWAuthenticate != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "WWW-Authenticate", *response.Headers.WWWAuthenticate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header WWW-Authenticate: %w", err)
+			}
+			w.Header().Set("WWW-Authenticate", v)
+		}
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HeadCvPdfdefaultResponse struct {
+	StatusCode int
+}
+
+func (response HeadCvPdfdefaultResponse) VisitHeadCvPdfResponse(w http.ResponseWriter) error {
+	w.WriteHeader(response.StatusCode)
+	return nil
+}
+
+type GetProjectsRequestObject struct {
+	Params GetProjectsParams
+}
+
+type GetProjectsResponseObject interface {
+	VisitGetProjectsResponse(w http.ResponseWriter) error
+}
+
+type GetProjects200ResponseHeaders struct {
+	ETag string
+}
+
+type GetProjects200JSONResponse struct {
+	Body    ProjectSnapshot
+	Headers GetProjects200ResponseHeaders
+}
+
+func (response GetProjects200JSONResponse) VisitGetProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetProjects304ResponseHeaders struct {
+	ETag string
+}
+
+type GetProjects304Response struct {
+	Headers GetProjects304ResponseHeaders
+}
+
+func (response GetProjects304Response) VisitGetProjectsResponse(w http.ResponseWriter) error {
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(304)
+	return nil
+}
+
+type GetProjects400ApplicationProblemPlusJSONResponse Problem
+
+func (response GetProjects400ApplicationProblemPlusJSONResponse) VisitGetProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetProjects401ApplicationProblemPlusJSONResponse struct {
+	AccessDeniedApplicationProblemPlusJSONResponse
+}
+
+func (response GetProjects401ApplicationProblemPlusJSONResponse) VisitGetProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	if response.Headers.WWWAuthenticate != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "WWW-Authenticate", *response.Headers.WWWAuthenticate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header WWW-Authenticate: %w", err)
+			}
+			w.Header().Set("WWW-Authenticate", v)
+		}
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetProjectsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetProjectsdefaultApplicationProblemPlusJSONResponse) VisitGetProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HeadProjectsRequestObject struct {
+	Params HeadProjectsParams
+}
+
+type HeadProjectsResponseObject interface {
+	VisitHeadProjectsResponse(w http.ResponseWriter) error
+}
+
+type HeadProjects200ResponseHeaders struct {
+	ETag *string
+}
+
+type HeadProjects200Response struct {
+	Headers HeadProjects200ResponseHeaders
+}
+
+func (response HeadProjects200Response) VisitHeadProjectsResponse(w http.ResponseWriter) error {
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	return nil
+}
+
+type HeadProjects304Response struct {
+}
+
+func (response HeadProjects304Response) VisitHeadProjectsResponse(w http.ResponseWriter) error {
+	w.WriteHeader(304)
+	return nil
+}
+
+type HeadProjects401ApplicationProblemPlusJSONResponse struct {
+	AccessDeniedApplicationProblemPlusJSONResponse
+}
+
+func (response HeadProjects401ApplicationProblemPlusJSONResponse) VisitHeadProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	if response.Headers.WWWAuthenticate != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "WWW-Authenticate", *response.Headers.WWWAuthenticate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header WWW-Authenticate: %w", err)
+			}
+			w.Header().Set("WWW-Authenticate", v)
+		}
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HeadProjectsdefaultResponse struct {
+	StatusCode int
+}
+
+func (response HeadProjectsdefaultResponse) VisitHeadProjectsResponse(w http.ResponseWriter) error {
+	w.WriteHeader(response.StatusCode)
+	return nil
+}
+
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 	// GetCv Get the curriculum vitae
 	// (GET /v1/cv)
 	GetCv(ctx context.Context, request GetCvRequestObject) (GetCvResponseObject, error)
+	// HeadCv Check the headers of /v1/cv
+	// (HEAD /v1/cv)
+	HeadCv(ctx context.Context, request HeadCvRequestObject) (HeadCvResponseObject, error)
 	// GetCvPdf Get the curriculum vitae as a PDF
 	// (GET /v1/cv.pdf)
 	GetCvPdf(ctx context.Context, request GetCvPdfRequestObject) (GetCvPdfResponseObject, error)
+	// HeadCvPdf Check the headers of /v1/cv.pdf
+	// (HEAD /v1/cv.pdf)
+	HeadCvPdf(ctx context.Context, request HeadCvPdfRequestObject) (HeadCvPdfResponseObject, error)
+	// GetProjects Get the localized project snapshot
+	// (GET /v1/projects)
+	GetProjects(ctx context.Context, request GetProjectsRequestObject) (GetProjectsResponseObject, error)
+	// HeadProjects Check the headers of /v1/projects
+	// (HEAD /v1/projects)
+	HeadProjects(ctx context.Context, request HeadProjectsRequestObject) (HeadProjectsResponseObject, error)
 }
 
 // StrictHandlerFunc and StrictMiddlewareFunc are type aliases rather than
@@ -1129,6 +1999,32 @@ func (sh *strictHandler) GetCv(w http.ResponseWriter, r *http.Request, params Ge
 	}
 }
 
+// HeadCv operation middleware
+func (sh *strictHandler) HeadCv(w http.ResponseWriter, r *http.Request, params HeadCvParams) {
+	var request HeadCvRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.HeadCv(ctx, request.(HeadCvRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "HeadCv")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(HeadCvResponseObject); ok {
+		if err := validResponse.VisitHeadCvResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetCvPdf operation middleware
 func (sh *strictHandler) GetCvPdf(w http.ResponseWriter, r *http.Request, params GetCvPdfParams) {
 	var request GetCvPdfRequestObject
@@ -1155,74 +2051,164 @@ func (sh *strictHandler) GetCvPdf(w http.ResponseWriter, r *http.Request, params
 	}
 }
 
+// HeadCvPdf operation middleware
+func (sh *strictHandler) HeadCvPdf(w http.ResponseWriter, r *http.Request, params HeadCvPdfParams) {
+	var request HeadCvPdfRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.HeadCvPdf(ctx, request.(HeadCvPdfRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "HeadCvPdf")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(HeadCvPdfResponseObject); ok {
+		if err := validResponse.VisitHeadCvPdfResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetProjects operation middleware
+func (sh *strictHandler) GetProjects(w http.ResponseWriter, r *http.Request, params GetProjectsParams) {
+	var request GetProjectsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetProjects(ctx, request.(GetProjectsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetProjects")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetProjectsResponseObject); ok {
+		if err := validResponse.VisitGetProjectsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// HeadProjects operation middleware
+func (sh *strictHandler) HeadProjects(w http.ResponseWriter, r *http.Request, params HeadProjectsParams) {
+	var request HeadProjectsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.HeadProjects(ctx, request.(HeadProjectsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "HeadProjects")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(HeadProjectsResponseObject); ok {
+		if err := validResponse.VisitHeadProjectsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // Base64 encoded, compressed with deflate, json marshaled OpenAPI spec.
 // Stored as a slice of fixed-width chunks rather than one concatenated
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
-	"S5kmraxW8Bpz/3vYXk768M8BAA==",
+	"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",
+	"pFr3NzpbPTIP04f/GwA=",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

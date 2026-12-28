@@ -190,59 +190,60 @@ type SkillEntry struct {
 
 func (e SkillEntry) identity() string { return e.ID }
 
-// ProjectEntry is a hand written project description plus the GitHub
-// repository it enriches from. Required: ID, GithubRepo, Description,
-// Category, Name. Emoji is optional.
-// Languages, stars and the latest release of a project are never stored
-// here, so this type carries no field for any of them, and the strict YAML decoder in
-// Parse rejects a data file that tries to set one anyway.
-//
-// Category is the heading the project is listed under, free text in English
-// and the same in both files. Emoji is placed before the name and holds no ASCII character.
-//
-// Name is what every output calls the project, in place of the repository.
-// Summary, Links and State are optional. Name, Links and State are the
-// same in both files. Summary is prose in the file's language, so a project
-// that has it in one file has it in the other.
+// PinnedRelease preserves the last published release for offline builds.
+type PinnedRelease struct {
+	Tag         string `yaml:"tag"`
+	Name        string `yaml:"name"`
+	URL         string `yaml:"url"`
+	PublishedAt string `yaml:"published_at"`
+}
+
+// ProjectEntry holds localized copy and shared facts for one public repository.
 type ProjectEntry struct {
-	ID          string        `yaml:"id"`
-	GithubRepo  string        `yaml:"github_repo"`
-	Description string        `yaml:"description"`
-	Category    string        `yaml:"category"`
-	Emoji       string        `yaml:"emoji,omitempty"`
-	Name        string        `yaml:"name"`
-	Summary     string        `yaml:"summary,omitempty"`
-	Links       []ProjectLink `yaml:"links,omitempty"`
-	State       ProjectState  `yaml:"state,omitempty"`
+	CategoryID    string         `yaml:"category_id"`
+	Audience      string         `yaml:"audience"`
+	Technologies  []string       `yaml:"technologies"`
+	License       string         `yaml:"license"`
+	LicenseKind   string         `yaml:"license_kind"`
+	LatestRelease *PinnedRelease `yaml:"latest_release,omitempty"`
+	ID            string         `yaml:"id"`
+	GithubRepo    string         `yaml:"github_repo"`
+	Description   string         `yaml:"description"`
+	Category      string         `yaml:"category"`
+	Emoji         string         `yaml:"emoji,omitempty"`
+	Name          string         `yaml:"name"`
+	Summary       string         `yaml:"summary,omitempty"`
+	Links         []ProjectLink  `yaml:"links,omitempty"`
+	State         ProjectState   `yaml:"state,omitempty"`
 }
 
 // ProjectState is how far a project is.
 type ProjectState string
 
-// The three states of a project.
+// The states of a project.
 const (
-	StateActive     ProjectState = "active"
-	StateMaintained ProjectState = "maintained"
-	StateArchived   ProjectState = "archived"
+	StateInDevelopment ProjectState = "in_development"
+	StateActive        ProjectState = "active"
+	StateMaintained    ProjectState = "maintained"
+	StateArchived      ProjectState = "archived"
 )
 
 // projectStates is every value ProjectState accepts.
-var projectStates = []ProjectState{StateActive, StateMaintained, StateArchived}
+var projectStates = []ProjectState{StateInDevelopment, StateActive, StateMaintained, StateArchived}
 
 // LinkType is what a project link points at.
 type LinkType string
 
-// The four link types of a project. A demo is a usable instance, a website is
-// the landing page.
+// The allowed project links.
 const (
 	LinkTypeRepository LinkType = "repository"
-	LinkTypeDemo       LinkType = "demo"
-	LinkTypeDocs       LinkType = "docs"
-	LinkTypeWebsite    LinkType = "website"
+
+	LinkTypeDocs    LinkType = "docs"
+	LinkTypeWebsite LinkType = "website"
 )
 
 // linkTypes is every value LinkType accepts.
-var linkTypes = []LinkType{LinkTypeRepository, LinkTypeDemo, LinkTypeDocs, LinkTypeWebsite}
+var linkTypes = []LinkType{LinkTypeRepository, LinkTypeDocs, LinkTypeWebsite}
 
 // ProjectLink is one typed link of a project. Required: Type, URL. The URL is
 // absolute and uses https.

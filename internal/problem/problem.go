@@ -13,6 +13,7 @@ import (
 // StatusByCode is the one table of HTTP statuses for the error codes of the contract. A test
 // keeps it in step with the contract.
 var StatusByCode = map[gen.ErrorCode]int{
+	gen.Unauthorized:     http.StatusUnauthorized,
 	gen.InvalidLanguage:  http.StatusBadRequest,
 	gen.InvalidQuery:     http.StatusBadRequest,
 	gen.NotFound:         http.StatusNotFound,
@@ -59,7 +60,7 @@ func (e *Error) WithCause(err error) *Error {
 // The errors the edge and the handlers answer with.
 var (
 	ErrInvalidLanguage  = &Error{Code: gen.InvalidLanguage, Title: "The language is not valid", Detail: "Use de or en."}
-	ErrInvalidQuery     = &Error{Code: gen.InvalidQuery, Title: "The query is not valid", Detail: "Give lang once and no other parameter."}
+	ErrInvalidQuery     = &Error{Code: gen.InvalidQuery, Title: "The query is not valid", Detail: "Use each supported parameter only once."}
 	ErrNotFound         = &Error{Code: gen.NotFound, Title: "The resource does not exist"}
 	ErrMethodNotAllowed = &Error{Code: gen.MethodNotAllowed, Title: "The method is not allowed for this resource"}
 	ErrServiceNotReady  = &Error{Code: gen.Internal, Status: http.StatusServiceUnavailable, Title: "The service is not ready"}

@@ -5,6 +5,7 @@ package httpserver
 import (
 	"errors"
 	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 
@@ -65,10 +66,16 @@ func queryProblem(op *openapi3.Operation, r *http.Request) *Error {
 			known = append(known, p.Value.Name)
 		}
 	}
-	for name, values := range r.URL.Query() {
+	query, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return ErrInvalidQuery.WithCause(errors.New("validation: malformed query"))
+	}
+	for name, values := range query {
 		switch {
 		case !slices.Contains(known, name):
 			return ErrInvalidQuery.WithCause(errors.New("validation: unknown query parameter " + quoteName(name)))
+		case (name == "contact" || name == "skill_levels") && !slices.Contains([]string{"true", "false"}, values[0]):
+			return ErrInvalidQuery.WithCause(errors.New("validation: expected true or false"))
 		case len(values) > 1:
 			return ErrInvalidQuery.WithCause(errors.New("validation: query parameter " + quoteName(name) + " is given more than once"))
 		}

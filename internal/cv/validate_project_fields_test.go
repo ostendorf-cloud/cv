@@ -28,11 +28,15 @@ func TestValidateProjectOptionalFields(t *testing.T) {
 		{name: "no name", edit: func(p *ProjectEntry) { p.Name = "" }, wantErr: "name: is required"},
 		{name: "blank name", edit: func(p *ProjectEntry) { p.Name = "  " }, wantErr: "name: is required"},
 		{name: "blank summary", edit: func(p *ProjectEntry) { p.Summary = "\t" }, wantErr: "summary: is required"},
+		{name: "empty audience", edit: func(p *ProjectEntry) { p.Audience = "" }, wantErr: "audience"},
+		{name: "wrong license kind", edit: func(p *ProjectEntry) { p.License = "Elastic-2.0" }, wantErr: "license_kind"},
+		{name: "demo", edit: func(p *ProjectEntry) { p.Links = link("demo", "https://example.org") }, wantErr: "links[0].type"},
+		{name: "app host", edit: func(p *ProjectEntry) { p.Links = link(LinkTypeWebsite, "https://app.example.org") }, wantErr: "links[0].url"},
 		{name: "unknown state", edit: func(p *ProjectEntry) { p.State = "idea" }, wantErr: "state:"},
 		{name: "unknown link type", edit: func(p *ProjectEntry) { p.Links = link("blog", "https://example.org") }, wantErr: "links[0].type"},
-		{name: "http url", edit: func(p *ProjectEntry) { p.Links = link(LinkTypeDemo, "http://example.org") }, wantErr: "links[0].url"},
-		{name: "relative url", edit: func(p *ProjectEntry) { p.Links = link(LinkTypeDemo, "/demo") }, wantErr: "links[0].url"},
-		{name: "url without host", edit: func(p *ProjectEntry) { p.Links = link(LinkTypeDemo, "https://") }, wantErr: "links[0].url"},
+		{name: "http url", edit: func(p *ProjectEntry) { p.Links = link(LinkTypeDocs, "http://example.org") }, wantErr: "links[0].url"},
+		{name: "relative url", edit: func(p *ProjectEntry) { p.Links = link(LinkTypeDocs, "/demo") }, wantErr: "links[0].url"},
+		{name: "url without host", edit: func(p *ProjectEntry) { p.Links = link(LinkTypeDocs, "https://") }, wantErr: "links[0].url"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

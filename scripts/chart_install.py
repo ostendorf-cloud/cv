@@ -24,14 +24,17 @@ The container engine is the first word of the Compose command.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import platform
+import secrets
 import shlex
 import socket
 import subprocess
 import sys
 import tempfile
 import time
+import urllib.request
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -78,6 +81,7 @@ ADDRESSES = (
     ("/v1/cv?lang=en", '"language": "en"'),
     ("/v1/cv?lang=de", '"language": "de"'),
     ("/v1/cv", '"language": "de"'),
+    ("/v1/cv.pdf?lang=en&contact=false&skill_levels=true", "%PDF-"),
     ("/healthz", "ok"),
     ("/readyz", "ready"),
 )
@@ -115,6 +119,8 @@ def install_arguments() -> list[str]:
     NetworkPolicy, a second replica with its PodDisruptionBudget and the Ingress."""
     values = {
         "imageRepository": f"localhost/{BUILT_IMAGE.split(':')[0]}",
+        "apiTokensSecretName": "smoke-readers",
+        "githubEnabled": "false",
         "imageTag": "local",
         "imagePullPolicy": "Never",
         "replicaCount": "2",
@@ -216,11 +222,21 @@ def address_steps(kubeconfig: str) -> list[Step]:
     steps_: list[Step] = []
     for path, text in ADDRESSES:
         service = f"{RELEASE}-api"
-        raw = f"/api/v1/namespaces/{NAMESPACE}/services/{service}:http/proxy{path}"
+        # Forward to the Service because the API server proxy consumes Authorization.
         steps_.append(
             Step(
                 f"load {path}",
-                ["kubectl", "--kubeconfig", kubeconfig, "get", "--raw", raw],
+                [
+                    "kubectl",
+                    "--kubeconfig",
+                    kubeconfig,
+                    "--namespace",
+                    NAMESPACE,
+                    "port-forward",
+                    f"service/{service}",
+                    ":8080",
+                    path,
+                ],
                 contains=text,
             )
         )
@@ -245,6 +261,17 @@ def helm_steps(kubeconfig: str) -> list[Step]:
     ]
     upgrade = ["helm", "upgrade", RELEASE, str(CHART), *base, *wait, "--reuse-values"]
     return [
+        Step(
+            "create the verifier Secret",
+            [
+                *kubectl,
+                "create",
+                "secret",
+                "generic",
+                "smoke-readers",
+                f"--from-file=readers={Path(kubeconfig).parent / 'readers'}",
+            ],
+        ),
         Step(
             "install the chart",
             ["helm", "install", RELEASE, str(CHART), *base, *wait] + install_arguments(),
@@ -351,6 +378,31 @@ def run_install(
         run([engine, "rm", "--force", "--volumes", name])
 
 
+def fetch_service(command: Sequence[str], path: str, reader: str) -> tuple[int, str]:
+    """Read from the loopback port assigned by kubectl."""
+    with subprocess.Popen(
+        [*command, "--address=127.0.0.1"], stdout=subprocess.PIPE, text=True
+    ) as process:
+        try:
+            if process.stdout is None:
+                return 1, ""
+            address = (
+                process.stdout.readline()
+                .split(" -> ")[0]
+                .removeprefix("Forwarding from 127.0.0.1:")
+            )
+            if not address.isdecimal():
+                return 1, ""
+            headers = {"Authorization": f"Bearer {reader}"} if path.startswith("/v1/") else {}
+            request = urllib.request.Request(f"http://127.0.0.1:{address}{path}", headers=headers)
+            with urllib.request.urlopen(request, timeout=10) as response:  # noqa: S310
+                return 0, response.read().decode(errors="replace")
+        except OSError:
+            return 1, ""
+        finally:
+            process.terminate()
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print("usage: chart_install.py <compose command>", file=sys.stderr)
@@ -361,7 +413,11 @@ def main(argv: list[str]) -> int:
         print("+", " ".join(command), flush=True)
         return subprocess.run(list(command), check=False).returncode  # noqa: S603
 
+    reader = secrets.token_urlsafe()
+
     def capture(command: Sequence[str]) -> tuple[int, str]:
+        if "port-forward" in command:
+            return fetch_service(command[:-1], command[-1], reader)
         result = subprocess.run(  # noqa: S603
             list(command), check=False, capture_output=True, text=True
         )
@@ -371,6 +427,8 @@ def main(argv: list[str]) -> int:
         Path(path).write_text(text, encoding="utf-8")
 
     with tempfile.TemporaryDirectory() as archive_dir:
+        digest = hashlib.sha256(reader.encode()).hexdigest()
+        Path(archive_dir, "readers").write_text(f"smoke cv:read 2099-01-01T00:00:00Z {digest}\n")
         return run_install(
             engine, cluster_name(os.getpid()), archive_dir, free_port(), run, capture, write
         )

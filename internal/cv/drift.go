@@ -5,10 +5,13 @@ package cv
 import (
 	"errors"
 	"fmt"
+	"reflect"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/ostendorf-cloud/cv/internal/github"
 )
 
 // Drift compares de (data/cv.de.yaml) and en (data/cv.en.yaml)'s id sets,
@@ -42,6 +45,9 @@ func Drift(de, en Document) error {
 	}
 	problems = append(problems, groupingDrift(de, en)...)
 	problems = append(problems, toolGroupDrift(de, en)...)
+	if !slices.Equal(ids(de.Projects), ids(en.Projects)) {
+		problems = append(problems, errors.New("cv: drift: project order differs"))
+	}
 	problems = append(problems, projectGroupingDrift(de, en)...)
 	return errors.Join(problems...)
 }
@@ -60,10 +66,13 @@ func projectGroupingDrift(de, en Document) []error {
 		if !ok {
 			continue
 		}
-		if p.Category != other.Category {
+		if p.GithubRepo != other.GithubRepo || p.License != other.License || p.LicenseKind != other.LicenseKind || !slices.Equal(p.Technologies, other.Technologies) || !reflect.DeepEqual(p.LatestRelease, other.LatestRelease) {
+			problems = append(problems, fmt.Errorf("cv: drift: project %q has different repository, technologies, license or release", p.ID))
+		}
+		if p.CategoryID != other.CategoryID {
 			problems = append(problems, fmt.Errorf(
 				"cv: drift: projects %q has category %q in the German file but %q in the English one",
-				p.ID, p.Category, other.Category))
+				p.ID, p.CategoryID, other.CategoryID))
 		}
 		if p.Emoji != other.Emoji {
 			problems = append(problems, fmt.Errorf(
@@ -205,4 +214,28 @@ func sortedKeys(set map[string]bool) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// InventoryDrift compares public repository names with each language separately.
+func InventoryDrift(repos map[string]github.Repository, de, en Document) error {
+	var problems []string
+	for lang, doc := range map[string]Document{"de": de, "en": en} {
+		seen := map[string]bool{}
+		for _, p := range doc.Projects {
+			seen[p.GithubRepo] = true
+			if _, ok := repos[p.GithubRepo]; !ok {
+				problems = append(problems, lang+" stale project "+p.ID)
+			}
+		}
+		for name := range repos {
+			if !seen[name] {
+				problems = append(problems, lang+" missing "+name)
+			}
+		}
+	}
+	if len(problems) == 0 {
+		return nil
+	}
+	slices.Sort(problems)
+	return errors.New(strings.Join(problems, "\n"))
 }

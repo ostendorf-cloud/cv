@@ -12,22 +12,55 @@ info:
 
     ## Conventions
 
-    - The service serves `/v1/...`. The `servers` entry names the prefix `/api` that the
-      shared origin proxies to it, so the public path is `/api/v1/cv`.
-    - The document is rendered once, when the service starts. It changes with a new
-      release of the service.
-    - An error is `application/problem+json` with a stable `code`.
-    - A client tolerates unknown fields and unknown enum values.
-    - The API needs no sign-in. The data is public.
+    - Servers read the private service inside the VPN. Keep reader tokens on the server.
+    - Responses are private and must be revalidated. HEAD returns GET headers without a body.
+    - Errors use application/problem+json with a stable code.
+    - Clients tolerate unknown fields and enum values.
+security:
+  - bearer: []
 servers:
-  - url: /api
-    description: The path prefix of the shared origin.
+  - url: /
+    description: Private service root.
 tags:
   - name: cv
     description: The curriculum vitae.
 
 paths:
   /v1/cv:
+    head:
+      tags: [cv]
+      operationId: headCv
+      summary: Check the headers of /v1/cv
+      description: Returns the same status and headers as GET without the body.
+      parameters:
+        - name: lang
+          in: query
+          required: false
+          description: The language of the document.
+          schema:
+            type: string
+            enum: [de, en]
+            default: de
+          example: en
+        - name: If-None-Match
+          in: header
+          required: false
+          description: The `ETag` of a copy the client holds.
+          schema: { type: string }
+          example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+      responses:
+        "200":
+          description: The selected representation is available.
+          headers:
+            ETag:
+              description: Strong entity tag of this representation.
+              schema: { type: string }
+              example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+        "304":
+          description: The cached copy is current.
+        "401": { $ref: "#/components/responses/AccessDenied" }
+        default:
+          description: Error without a body.
     get:
       tags: [cv]
       operationId: getCv
@@ -54,6 +87,7 @@ paths:
           schema: { type: string }
           example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
       responses:
+        "401": { $ref: "#/components/responses/AccessDenied" }
         "200":
           description: The document.
           headers:
@@ -77,6 +111,12 @@ paths:
                     github_repo: ostendorf-cloud/cv
                     description: The data of this curriculum vitae and the service that serves it.
                     category: Tools
+                    category_id: tools
+                    audience: CV maintainers
+                    technologies: [Go, Typst]
+                    license: Apache-2.0
+                    license_kind: open_source
+                    state: active
                     emoji: 📄
                     name: cv
                 references: []
@@ -113,21 +153,120 @@ paths:
                 detail: Use de or en.
         default: { $ref: "#/components/responses/Problem" }
 
-  /v1/cv.pdf:
+  /v1/projects:
+    head:
+      tags: [cv]
+      operationId: headProjects
+      summary: Check the headers of /v1/projects
+      description: Returns the same status and headers as GET without the body.
+      parameters:
+        - name: lang
+          in: query
+          required: false
+          description: The language of the document.
+          schema:
+            type: string
+            enum: [de, en]
+            default: de
+          example: en
+        - name: If-None-Match
+          in: header
+          required: false
+          description: The `ETag` of a copy the client holds.
+          schema: { type: string }
+          example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+      responses:
+        "200":
+          description: The selected representation is available.
+          headers:
+            ETag:
+              description: Strong entity tag of this representation.
+              schema: { type: string }
+              example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+        "304":
+          description: The cached copy is current.
+        "401": { $ref: "#/components/responses/AccessDenied" }
+        default:
+          description: Error without a body.
     get:
       tags: [cv]
-      operationId: getCvPdf
-      summary: Get the curriculum vitae as a PDF
+      operationId: getProjects
+      summary: Get the localized project snapshot
       description: |
-        Returns the PDF of one language. `lang` is `de` or `en` and defaults to `de`.
-        The PDF is rendered when the image is built, never at request time. It prints the
-        level of each skill only when the service is configured to. The answer
-        carries a strong `ETag`. A request with a matching `If-None-Match` is answered
-        with 304 and no body. `lang` may be given once. A second `lang` and a parameter
-        the contract does not name are answered with `invalid_query`. When the service
-        holds no PDF of the language, for example because it started without the files,
-        the answer is 503 with the code `pdf_unavailable`. The other routes still work.
+        Returns the document of one language. `lang` is `de` or `en` and defaults to `de`.
+        The answer carries a strong `ETag`. A request with a matching `If-None-Match`
+        is answered with 304 and no body. `lang` may be given once. A second `lang` and
+        a parameter the contract does not name are answered with `invalid_query`.
       parameters:
+        - name: lang
+          in: query
+          required: false
+          description: The language of the document.
+          schema:
+            type: string
+            enum: [de, en]
+            default: de
+          example: en
+        - name: If-None-Match
+          in: header
+          required: false
+          description: The `ETag` of a copy the client holds.
+          schema: { type: string }
+          example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+      responses:
+        "401": { $ref: "#/components/responses/AccessDenied" }
+        "200":
+          description: The document.
+          headers:
+            ETag:
+              description: A strong entity tag of the document. It differs per language.
+              required: true
+              schema: { type: string }
+              example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectSnapshot" }
+              example:
+                refreshed_at: null
+                items: []
+        "304":
+          description: The copy of the client is current. No body.
+          headers:
+            ETag:
+              description: The entity tag of the document.
+              required: true
+              schema: { type: string }
+              example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+        "400":
+          description: The language or the query is not valid.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+              example:
+                type: about:blank
+                title: The language is not valid
+                status: 400
+                code: invalid_language
+                detail: Use de or en.
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cv.pdf:
+    head:
+      tags: [cv]
+      operationId: headCvPdf
+      summary: Check the headers of /v1/cv.pdf
+      description: Returns the same status and headers as GET without the body.
+      parameters:
+        - name: contact
+          in: query
+          description: Include the contact block. A missing contact-free file returns 503.
+          schema: { type: boolean, default: true }
+          example: false
+        - name: skill_levels
+          in: query
+          description: Print skill levels. Defaults to CVD_SHOW_SKILL_LEVELS.
+          schema: { type: boolean }
+          example: true
         - name: lang
           in: query
           required: false
@@ -145,6 +284,59 @@ paths:
           example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
       responses:
         "200":
+          description: The selected representation is available.
+          headers:
+            ETag:
+              description: Strong entity tag of this representation.
+              schema: { type: string }
+              example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+        "304":
+          description: The cached copy is current.
+        "401": { $ref: "#/components/responses/AccessDenied" }
+        default:
+          description: Error without a body.
+    get:
+      tags: [cv]
+      operationId: getCvPdf
+      summary: Get the curriculum vitae as a PDF
+      description: |
+        Returns the PDF of one language. `lang` is `de` or `en` and defaults to `de`.
+        The PDF is rendered when the image is built, never at request time. It prints the
+        level of each skill when requested or enabled by default. The answer
+        carries a strong `ETag`. A request with a matching `If-None-Match` is answered
+        with 304 and no body. `lang` may be given once. A second `lang` and a parameter
+        the contract does not name are answered with `invalid_query`. When the service
+        holds no PDF of the language, for example because it started without the files,
+        the answer is 503 with the code `pdf_unavailable`. The other routes still work.
+      parameters:
+        - name: contact
+          in: query
+          description: Include the contact block. A missing contact-free file returns 503.
+          schema: { type: boolean, default: true }
+          example: false
+        - name: skill_levels
+          in: query
+          description: Print skill levels. Defaults to CVD_SHOW_SKILL_LEVELS.
+          schema: { type: boolean }
+          example: true
+        - name: lang
+          in: query
+          required: false
+          description: The language of the PDF.
+          schema:
+            type: string
+            enum: [de, en]
+            default: de
+          example: en
+        - name: If-None-Match
+          in: header
+          required: false
+          description: The `ETag` of a copy the client holds.
+          schema: { type: string }
+          example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
+      responses:
+        "401": { $ref: "#/components/responses/AccessDenied" }
+        "200":
           description: The PDF.
           headers:
             ETag:
@@ -153,10 +345,10 @@ paths:
               schema: { type: string }
               example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
             Cache-Control:
-              description: A client or a proxy may reuse the PDF for a minute.
+              description: Revalidate the private copy before reuse.
               required: true
               schema: { type: string }
-              example: public, max-age=60
+              example: private, no-cache
             Content-Disposition:
               description: Shows the PDF inline and names the file `cv.<lang>.pdf`.
               required: true
@@ -197,7 +389,23 @@ paths:
         default: { $ref: "#/components/responses/Problem" }
 
 components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: An unexpired server token with cv:read scope.
   responses:
+    AccessDenied:
+      description: Missing or invalid reader credentials.
+      headers:
+        WWW-Authenticate:
+          description: Required authorization scheme.
+          schema: { type: string }
+          example: Bearer
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          example: { type: "about:blank", title: Unauthorized, status: 401, code: unauthorized }
     Problem:
       description: An error.
       content:
@@ -223,6 +431,7 @@ components:
       type: string
       description: Stable and machine readable.
       enum:
+        - unauthorized
         - invalid_language
         - invalid_query
         - not_found
@@ -347,11 +556,30 @@ components:
         name: { type: string }
         order: { type: integer, nullable: true }
 
+    ProjectSnapshot:
+      type: object
+      required: [items, refreshed_at]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Project" } }
+        refreshed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC time of the last complete GitHub refresh, null before the first success.
+          example: "2026-01-05T12:00:00Z"
     Project:
       type: object
-      required: [id, github_repo, description, category, emoji, name]
+      required: [id, github_repo, description, category, category_id, audience, technologies, license, license_kind, state, emoji, name]
       properties:
         id: { type: string }
+        category_id: { type: string, example: tools }
+        audience: { type: string, example: CV maintainers }
+        technologies: { type: array, items: { type: string }, minItems: 1, uniqueItems: true }
+        license: { type: string, description: SPDX license identifier., example: Apache-2.0 }
+        license_kind: { type: string, enum: [open_source, source_available] }
+        topics: { type: array, items: { type: string } }
+        archived: { type: boolean }
+        pushed_at: { type: string, format: date-time }
         github_repo: { type: string, description: "The repository, spelled owner/name.", example: ostendorf-cloud/cv }
         description: { type: string }
         category: { type: string, description: "The heading the project is listed under." }
@@ -365,12 +593,12 @@ components:
             type: object
             required: [type, url]
             properties:
-              type: { type: string, enum: [repository, demo, docs, website] }
+              type: { type: string, enum: [repository, docs, website] }
               url: { type: string, format: uri }
         state:
           type: string
           description: "How far the project is. The same in every language."
-          enum: [active, maintained, archived]
+          enum: [active, maintained, in_development, archived]
         languages:
           type: array
           description: "The languages GitHub reports for the repository, the largest first. Left out when GitHub has no data for the project."

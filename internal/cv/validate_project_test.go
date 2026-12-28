@@ -56,7 +56,7 @@ func TestDriftProjectCategoryAndEmoji(t *testing.T) {
 	t.Parallel()
 
 	project := func(category, emoji string) Document {
-		return Document{Projects: []ProjectEntry{{ID: "p", GithubRepo: "a/b", Description: "d", Category: category, Emoji: emoji}}}
+		return Document{Projects: []ProjectEntry{{ID: "p", GithubRepo: "a/b", Description: "d", CategoryID: category, Emoji: emoji}}}
 	}
 	if err := Drift(project("Tools", "🧩"), project("Tools", "🧩")); err != nil {
 		t.Errorf("equal files: Drift() = %v, want nil", err)

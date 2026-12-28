@@ -62,7 +62,7 @@ func TestGetCvPdf(t *testing.T) {
 			headers := map[string]string{
 				"Content-Type":        "application/pdf",
 				"ETag":                want.ETag,
-				"Cache-Control":       "public, max-age=60",
+				"Cache-Control":       "private, no-cache",
 				"Content-Disposition": `inline; filename="cv.` + tc.wantLang + `.pdf"`,
 			}
 			for k, v := range headers {
@@ -140,6 +140,9 @@ func TestGetCvPdfInvalidRequests(t *testing.T) {
 		{name: "an unknown language", target: "/v1/cv.pdf?lang=fr", wantCode: gen.InvalidLanguage},
 		{name: "a language in capitals", target: "/v1/cv.pdf?lang=EN", wantCode: gen.InvalidLanguage},
 		{name: "a repeated language", target: "/v1/cv.pdf?lang=de&lang=en", wantCode: gen.InvalidQuery},
+		{name: "malformed contact", target: "/v1/cv.pdf?contact=%zz", wantCode: gen.InvalidQuery},
+		{name: "numeric levels", target: "/v1/cv.pdf?skill_levels=1", wantCode: gen.InvalidQuery},
+		{name: "repeated contact", target: "/v1/cv.pdf?contact=true&contact=false", wantCode: gen.InvalidQuery},
 		{name: "an unknown parameter", target: "/v1/cv.pdf?lang=de&format=json", wantCode: gen.InvalidQuery},
 	}
 	for _, tc := range tests {

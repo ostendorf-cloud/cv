@@ -76,6 +76,15 @@
       "minLength": 1,
       "pattern": "^[-._a-zA-Z0-9]+$"
     },
+    "apiTokensSecretName": {
+      "type": "string",
+      "pattern": "^([a-z0-9]([-a-z0-9.]*[a-z0-9])?)?$"
+    },
+    "apiTokensSecretKey": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[-._a-zA-Z0-9]+$"
+    },
     "extraEnv": {
       "type": "array",
       "items": {

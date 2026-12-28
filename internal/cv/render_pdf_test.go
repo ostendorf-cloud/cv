@@ -300,6 +300,21 @@ func TestRenderTypstHeader(t *testing.T) {
 		Contact: Contact{Email: "a@example.com", Address: &Address{City: "Aachen"}},
 	}
 
+	t.Run("without contact", func(t *testing.T) {
+		t.Parallel()
+		for _, lang := range Languages {
+			src, err := RenderTypst(doc, lang, TypstOptions{OmitContact: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, value := range []string{"mailto:", "example.com", "Aachen"} {
+				if strings.Contains(string(src), value) {
+					t.Errorf("%s still contains %q", lang, value)
+				}
+			}
+		}
+	})
+
 	t.Run("the headline is the first ongoing position", func(t *testing.T) {
 		t.Parallel()
 

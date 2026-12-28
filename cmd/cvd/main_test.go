@@ -6,6 +6,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -71,9 +72,13 @@ func start(t *testing.T, env ...string) *process {
 	t.Helper()
 	p := &process{stdout: &syncBuffer{}, done: make(chan struct{})}
 	p.cmd = exec.CommandContext(context.Background(), binary, "serve")
+	path := filepath.Join(t.TempDir(), "readers")
+	if err := os.WriteFile(path, fmt.Appendf(nil, "test cv:read 2099-01-01T00:00:00Z %x", sha256.Sum256([]byte("fixture"))), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	p.cmd.Env = append(
 		// The tests stay offline: a test that wants GitHub on says so after these.
-		[]string{"CVD_DATA_DIR=" + filepath.Join("..", "..", "data"), apiSetting, metricsSetting, "CVD_GITHUB_ENABLED=false"},
+		[]string{"CVD_API_TOKENS_FILE=" + path, "CVD_DATA_DIR=" + filepath.Join("..", "..", "data"), apiSetting, metricsSetting, "CVD_GITHUB_ENABLED=false"},
 		env...,
 	)
 	p.cmd.Stdout = p.stdout
@@ -174,6 +179,7 @@ func (p *process) get(t *testing.T, addr, path string) *http.Response {
 		if err != nil {
 			t.Fatal(err)
 		}
+		req.Header.Set("Authorization", "Bearer fixture")
 		resp, err := http.DefaultClient.Do(req)
 		if err == nil {
 			return resp
@@ -398,8 +404,8 @@ func TestGitHubOffRunsNoGitHubCode(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if bytes.Contains(body, []byte(`"latest_release"`)) || bytes.Contains(body, []byte(`"bytes"`)) {
-		t.Error("the document holds GitHub data with GitHub off")
+	if !bytes.Contains(body, []byte(`"latest_release"`)) || bytes.Contains(body, []byte(`"bytes"`)) {
+		t.Error("expected pinned releases without live language data")
 	}
 
 	m := p.get(t, p.ops, "/metrics")
@@ -543,7 +549,9 @@ func TestSkillLevelsSettingPicksThePDFs(t *testing.T) {
 	t.Parallel()
 	dir := writePDFDir(t, map[string]string{
 		"cv.de.pdf": "%PDF-1.7 de", "cv.en.pdf": "%PDF-1.7 en",
-		"skill-levels/cv.de.pdf": "%PDF-1.7 de levels", "skill-levels/cv.en.pdf": "%PDF-1.7 en levels",
+		"no-contact/cv.en.pdf":              "%PDF-1.7 safe",
+		"no-contact/skill-levels/cv.en.pdf": "%PDF-1.7 safe levels",
+		"skill-levels/cv.de.pdf":            "%PDF-1.7 de levels", "skill-levels/cv.en.pdf": "%PDF-1.7 en levels",
 	})
 
 	tests := map[string]struct {
@@ -563,6 +571,24 @@ func TestSkillLevelsSettingPicksThePDFs(t *testing.T) {
 			_ = resp.Body.Close()
 			if string(body) != tc.want {
 				t.Errorf("GET /v1/cv.pdf?lang=en = %d %q, want %q", resp.StatusCode, body, tc.want)
+			}
+			for query, want := range map[string]string{
+				"contact=false&skill_levels=false": "%PDF-1.7 safe",
+				"contact=false&skill_levels=true":  "%PDF-1.7 safe levels",
+				"contact=true&skill_levels=false":  "%PDF-1.7 en",
+				"contact=true&skill_levels=true":   "%PDF-1.7 en levels",
+			} {
+				resp = p.get(t, p.api, "/v1/cv.pdf?lang=en&"+query)
+				body, _ = io.ReadAll(resp.Body)
+				_ = resp.Body.Close()
+				if string(body) != want {
+					t.Errorf("%s returned %d, want %q", query, resp.StatusCode, want)
+				}
+			}
+			resp = p.get(t, p.api, "/v1/cv.pdf?lang=de&contact=false")
+			_ = resp.Body.Close()
+			if resp.StatusCode != http.StatusServiceUnavailable {
+				t.Errorf("missing variant returned %d", resp.StatusCode)
 			}
 			// The setting changes the PDF only.
 			resp = p.get(t, p.api, "/v1/cv?lang=en")

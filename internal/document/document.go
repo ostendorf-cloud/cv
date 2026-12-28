@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -15,6 +16,7 @@ import (
 	"regexp"
 	"strings"
 	"sync/atomic"
+	"time"
 
 	"github.com/ostendorf-cloud/cv/internal/cv"
 )
@@ -36,7 +38,9 @@ type Store struct {
 	render func(doc cv.Document, lang string, enr cv.Enrichment) ([]byte, error)
 	// pdfs holds the PDFs that LoadPDFs found. A language without one is missing. LoadPDFs runs
 	// before the store is shared, and nothing writes the map afterwards.
-	pdfs map[string]Document
+	pdfs          map[string]Document
+	variants      map[pdfVariant]map[string]Document
+	defaultLevels bool
 }
 
 // Load reads and validates the two data files in dir and renders both languages without GitHub
@@ -86,6 +90,50 @@ func (s *Store) LoadPDFs(dir string) (missing []string, err error) {
 	return missing, nil
 }
 
+type pdfVariant struct{ contact, levels bool }
+
+// LoadPDFVariants loads the image layout before the store is shared.
+// The returned missing names describe the default download.
+func (s *Store) LoadPDFVariants(dir string, defaultLevels bool) ([]string, error) {
+	variants := make(map[pdfVariant]map[string]Document)
+	var missing []string
+	for variant, subdir := range map[pdfVariant]string{
+		{true, false}:  "",
+		{true, true}:   cv.SkillLevelsDir,
+		{false, false}: "no-contact",
+		{false, true}:  filepath.Join("no-contact", cv.SkillLevelsDir),
+	} {
+		var files Store
+		absent, err := files.LoadPDFs(filepath.Join(dir, subdir))
+		if err != nil {
+			return nil, err
+		}
+		variants[variant] = files.pdfs
+		if variant.contact && variant.levels == defaultLevels {
+			missing = absent
+		}
+	}
+	s.variants = variants
+	s.defaultLevels = defaultLevels
+	s.pdfs = variants[pdfVariant{true, defaultLevels}]
+	return missing, nil
+}
+
+func (s *Store) pdf(lang string, contact, levels *bool) (Document, bool) {
+	variant := pdfVariant{true, s.defaultLevels}
+	if contact != nil {
+		variant.contact = *contact
+	}
+	if levels != nil {
+		variant.levels = *levels
+	}
+	if variant.contact && variant.levels == s.defaultLevels {
+		return s.GetPDF(lang)
+	}
+	d, ok := s.variants[variant][lang]
+	return d, ok
+}
+
 // GetPDF returns the PDF of lang and whether the store holds one.
 func (s *Store) GetPDF(lang string) (Document, bool) {
 	d, ok := s.pdfs[lang]
@@ -97,13 +145,31 @@ func (s *Store) GetPDF(lang string) (Document, bool) {
 // error and the previous documents stay. The entity tag is the hash of the body, so it stays
 // the same when the content does not change.
 func (s *Store) Enrich(enr cv.Enrichment) error {
-	docs := make(map[string]Document, len(cv.Languages))
+	return s.publish(enr, nil)
+}
+
+func (s *Store) publish(enr cv.Enrichment, refreshed *time.Time) error {
+	docs := make(map[string]Document, 2*len(cv.Languages))
 	for _, lang := range cv.Languages {
 		body, err := s.render(s.pair[lang], lang, enr)
 		if err != nil {
 			return err
 		}
 		docs[lang] = Document{Body: body, ETag: newETag(body)}
+		var data struct {
+			Projects json.RawMessage `json:"projects"`
+		}
+		if err := json.Unmarshal(body, &data); err != nil {
+			return fmt.Errorf("read rendered projects: %w", err)
+		}
+		snapshot, err := json.Marshal(struct {
+			Items     json.RawMessage `json:"items"`
+			Refreshed *time.Time      `json:"refreshed_at"`
+		}{data.Projects, refreshed})
+		if err != nil {
+			return fmt.Errorf("marshal projects: %w", err)
+		}
+		docs["projects/"+lang] = Document{Body: snapshot, ETag: newETag(snapshot)}
 	}
 	s.docs.Store(&docs)
 	return nil
@@ -115,6 +181,9 @@ func (s *Store) Pair() map[string]cv.Document { return s.pair }
 
 // Get returns the document of lang and whether there is one.
 func (s *Store) Get(lang string) (Document, bool) {
+	if lang != "de" && lang != "en" {
+		return Document{}, false
+	}
 	d, ok := (*s.docs.Load())[lang]
 	return d, ok
 }

@@ -10,6 +10,7 @@ import (
 	"reflect"
 	"slices"
 	"strings"
+	"time"
 )
 
 // SchemaVersion is the version of the JSON document RenderJSON writes. It is
@@ -197,11 +198,14 @@ type jsonSkill struct {
 // The keys languages and latest_release are left out, not null, for a project without GitHub
 // data: no Enrichment was passed, the lookup failed, or GitHub reports no language or release.
 type jsonProject struct {
-	ID          string  `json:"id"`
-	GithubRepo  string  `json:"github_repo"`
-	Description string  `json:"description"`
-	Category    string  `json:"category"`
-	Emoji       *string `json:"emoji"`
+	Topics      []string `json:"topics,omitempty"`
+	Archived    *bool    `json:"archived,omitempty"`
+	PushedAt    string   `json:"pushed_at,omitempty"`
+	ID          string   `json:"id"`
+	GithubRepo  string   `json:"github_repo"`
+	Description string   `json:"description"`
+	Category    string   `json:"category"`
+	Emoji       *string  `json:"emoji"`
 
 	// The four fields below are optional and left out of the document when unset.
 	Name    string            `json:"name,omitempty"`
@@ -212,6 +216,11 @@ type jsonProject struct {
 	// The two keys below come from GitHub and are left out when there is no data.
 	Languages     []jsonProjectLanguage `json:"languages,omitempty"`
 	LatestRelease *jsonProjectRelease   `json:"latest_release,omitempty"`
+	CategoryID    string                `json:"category_id,omitempty"`
+	Audience      string                `json:"audience,omitempty"`
+	Technologies  []string              `json:"technologies,omitempty"`
+	License       string                `json:"license,omitempty"`
+	LicenseKind   string                `json:"license_kind,omitempty"`
 }
 
 type jsonProjectLanguage struct {
@@ -393,6 +402,7 @@ func RenderJSONEnriched(doc Document, lang string, enr Enrichment) ([]byte, erro
 	}
 	for _, e := range doc.Projects {
 		p := jsonProject{
+			CategoryID: e.CategoryID, Audience: e.Audience, Technologies: e.Technologies, License: e.License, LicenseKind: e.LicenseKind,
 			ID: e.ID, GithubRepo: e.GithubRepo, Description: e.Description,
 			Category: e.Category, Emoji: optional(e.Emoji),
 			Name: e.Name, Summary: e.Summary, State: string(e.State),
@@ -400,7 +410,27 @@ func RenderJSONEnriched(doc Document, lang string, enr Enrichment) ([]byte, erro
 		for _, l := range e.Links {
 			p.Links = append(p.Links, jsonProjectLink{Type: string(l.Type), URL: l.URL})
 		}
+		if r := e.LatestRelease; r != nil {
+			p.LatestRelease = &jsonProjectRelease{Tag: r.Tag, Name: optional(r.Name), URL: optional(r.URL), PublishedAt: optional(r.PublishedAt)}
+		}
 		if info, ok := enr.For(e); ok {
+			if info.Omit {
+				continue
+			}
+			if meta := info.Metadata; meta != nil {
+				p.Topics = slices.Clone(meta.Topics)
+				p.Archived = meta.Archived
+				p.PushedAt = meta.PushedAt.UTC().Format(time.RFC3339)
+				if meta.License != nil {
+					switch meta.License.SPDX {
+					case "Apache-2.0":
+						p.License, p.LicenseKind = "Apache-2.0", "open_source"
+					case "Elastic-2.0":
+						p.License, p.LicenseKind = "Elastic-2.0", "source_available"
+					}
+				}
+			}
+			p.LatestRelease = nil
 			for _, l := range info.Languages {
 				p.Languages = append(p.Languages, jsonProjectLanguage{Name: l.Name, Bytes: l.Bytes})
 			}

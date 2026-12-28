@@ -1,11 +1,23 @@
 projects:
   - id: alpha
     github_repo: example/alpha
+    category_id: tools
+    audience: Teams
+    technologies: [Go]
+    state: active
+    license: Apache-2.0
+    license_kind: open_source
     name: alpha
     category: Examples
     description: Das erste Projekt.
   - id: gone
     github_repo: example/gone
+    category_id: tools
+    audience: Teams
+    technologies: [Go]
+    state: active
+    license: Apache-2.0
+    license_kind: open_source
     name: gone
     category: Examples
     description: Ein Projekt, dessen Repository nicht existiert.

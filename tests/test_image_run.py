@@ -255,7 +255,7 @@ class PdfProblemsTest(unittest.TestCase):
 
     def test_a_503_is_found(self) -> None:
         problems = image_run.pdf_problems(PdfServer(status=503))
-        self.assertEqual(len(problems), 2)
+        self.assertEqual(len(problems), 10)
         self.assertTrue(all("status 503" in p for p in problems))
 
     def test_a_wrong_content_type_is_found(self) -> None:
@@ -270,7 +270,7 @@ class PdfProblemsTest(unittest.TestCase):
         def down(path: str, headers: dict[str, str]) -> tuple[int, dict[str, str], str]:
             raise ConnectionRefusedError("refused")
 
-        self.assertEqual(len(image_run.pdf_problems(down)), 2)
+        self.assertEqual(len(image_run.pdf_problems(down)), 10)
 
 
 if __name__ == "__main__":

@@ -37,6 +37,36 @@ type bytesResponse struct {
 	doc Document
 }
 
+func (r bytesResponse) VisitGetProjectsResponse(w http.ResponseWriter) error {
+	return r.VisitGetCvResponse(w)
+}
+func (f headResponse) VisitHeadProjectsResponse(w http.ResponseWriter) error { return f(w) }
+
+// GetProjects serves the projects from the same publication as the full CV.
+func (h *Handlers) GetProjects(_ context.Context, r gen.GetProjectsRequestObject) (gen.GetProjectsResponseObject, error) {
+	lang := DefaultLanguage
+	if r.Params.Lang != nil {
+		lang = string(*r.Params.Lang)
+	}
+	d, ok := (*h.store.docs.Load())["projects/"+lang]
+	if !ok {
+		return nil, problem.ErrInvalidLanguage
+	}
+	if r.Params.IfNoneMatch != nil && matches(*r.Params.IfNoneMatch, d.ETag) {
+		return gen.GetProjects304Response{Headers: gen.GetProjects304ResponseHeaders{ETag: d.ETag}}, nil
+	}
+	return bytesResponse{doc: d}, nil
+}
+
+// HeadProjects reuses the GET validator and entity tag.
+func (h *Handlers) HeadProjects(ctx context.Context, r gen.HeadProjectsRequestObject) (gen.HeadProjectsResponseObject, error) {
+	v, err := h.GetProjects(ctx, gen.GetProjectsRequestObject{Params: gen.GetProjectsParams{Lang: (*gen.GetProjectsParamsLang)(r.Params.Lang), IfNoneMatch: r.Params.IfNoneMatch}})
+	if err != nil {
+		return nil, err
+	}
+	return headResponse(v.VisitGetProjectsResponse), nil
+}
+
 func (r bytesResponse) VisitGetCvResponse(w http.ResponseWriter) error {
 	h := w.Header()
 	h.Set("Content-Type", "application/json")
@@ -65,8 +95,7 @@ func (h *Handlers) GetCv(_ context.Context, request gen.GetCvRequestObject) (gen
 	return bytesResponse{doc: doc}, nil
 }
 
-// pdfCacheControl lets a client or a proxy reuse a PDF for a minute, then ask again.
-const pdfCacheControl = "public, max-age=60"
+const pdfCacheControl = "private, no-cache"
 
 // GetCvPdf serves the PDF of one language, 304 when the client holds it, or 503 when the
 // service holds no PDF of the language.
@@ -78,7 +107,7 @@ func (h *Handlers) GetCvPdf(_ context.Context, request gen.GetCvPdfRequestObject
 	if !slices.Contains(cv.Languages, lang) {
 		return nil, problem.ErrInvalidLanguage
 	}
-	doc, ok := h.store.GetPDF(lang)
+	doc, ok := h.store.pdf(lang, request.Params.Contact, request.Params.SkillLevels)
 	if !ok {
 		h.observePDF(lang, metrics.ResultUnavailable)
 		return nil, problem.ErrPDFUnavailable
@@ -120,4 +149,28 @@ func matches(header, etag string) bool {
 		}
 	}
 	return false
+}
+
+// headResponse reuses the GET visitor so conditional responses have identical headers.
+type headResponse func(http.ResponseWriter) error
+
+func (f headResponse) VisitHeadCvResponse(w http.ResponseWriter) error    { return f(w) }
+func (f headResponse) VisitHeadCvPdfResponse(w http.ResponseWriter) error { return f(w) }
+
+// HeadCv selects the JSON representation without sending its bytes.
+func (h *Handlers) HeadCv(ctx context.Context, r gen.HeadCvRequestObject) (gen.HeadCvResponseObject, error) {
+	v, err := h.GetCv(ctx, gen.GetCvRequestObject{Params: gen.GetCvParams{Lang: (*gen.GetCvParamsLang)(r.Params.Lang), IfNoneMatch: r.Params.IfNoneMatch}})
+	if err != nil {
+		return nil, err
+	}
+	return headResponse(v.VisitGetCvResponse), nil
+}
+
+// HeadCvPdf selects the PDF variant without sending its bytes.
+func (h *Handlers) HeadCvPdf(ctx context.Context, r gen.HeadCvPdfRequestObject) (gen.HeadCvPdfResponseObject, error) {
+	v, err := h.GetCvPdf(ctx, gen.GetCvPdfRequestObject{Params: gen.GetCvPdfParams{Lang: (*gen.GetCvPdfParamsLang)(r.Params.Lang), Contact: r.Params.Contact, SkillLevels: r.Params.SkillLevels, IfNoneMatch: r.Params.IfNoneMatch}})
+	if err != nil {
+		return nil, err
+	}
+	return headResponse(v.VisitGetCvPdfResponse), nil
 }

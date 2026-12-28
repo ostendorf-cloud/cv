@@ -32,7 +32,7 @@ class Recorder:
 
     def capture(self, command: Sequence[str]) -> tuple[int, str]:
         self.commands.append(list(command))
-        if "--raw" in command:
+        if "port-forward" in command:
             # An answer that holds the text every address is checked for.
             return 0, " ".join(text for _, text in chart_install.ADDRESSES)
         if "cat" in command:
@@ -213,11 +213,11 @@ class AddressesTest(unittest.TestCase):
     def test_loads_every_address_through_the_service(self) -> None:
         run = Recorder()
         run.go()
-        loads = [c for c in run.flat() if "get --raw" in c]
+        loads = [c for c in run.flat() if "port-forward" in c]
         # After the install and again after the last upgrade.
         self.assertEqual(len(loads), 2 * len(chart_install.ADDRESSES))
         for path, _ in chart_install.ADDRESSES:
-            self.assertTrue(any(f"services/cv-api:http/proxy{path}" in c for c in loads), path)
+            self.assertTrue(any("service/cv-api" in c and c.endswith(path) for c in loads), path)
 
     def test_both_languages_are_loaded(self) -> None:
         texts = [text for _, text in chart_install.ADDRESSES]
@@ -227,7 +227,7 @@ class AddressesTest(unittest.TestCase):
     def test_a_page_without_the_text_fails_the_check(self) -> None:
         class Silent(Recorder):
             def capture(self, command: Sequence[str]) -> tuple[int, str]:
-                if "--raw" in command:
+                if "port-forward" in command:
                     self.commands.append(list(command))
                     return 0, ""
                 return super().capture(command)

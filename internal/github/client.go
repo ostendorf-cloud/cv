@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Package github is a small client for the two GitHub REST endpoints the CV
-// render enriches a project with: a repository's languages and its latest
-// release. It is bounded in time per call and in the number of calls per
-// client, caches every result for the life of the client, never retries and
-// treats a rate limit as the end of all further calls.
+// Package github lists public repositories and reads their languages,
+// licenses and latest releases. It limits call duration and the number
+// of requests per client.
 package github
 
 import (
@@ -17,6 +15,7 @@ import (
 	"net/http"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -28,7 +27,7 @@ const (
 	// DefaultCallTimeout bounds one HTTP call.
 	DefaultCallTimeout = 10 * time.Second
 	// DefaultMaxCalls bounds the HTTP calls one client makes in its lifetime.
-	// Two calls fetch one repository, so this covers thirty repositories.
+	// One inventory page and two calls per project cost 59 calls for 29 projects.
 	DefaultMaxCalls = 60
 
 	maxBodyBytes = 1 << 20
@@ -99,6 +98,8 @@ type Release struct {
 // Info is what GitHub knows about one repository. LatestRelease is nil for a
 // repository without a published release.
 type Info struct {
+	Omit     bool
+	Metadata *Repository
 	// Languages is ordered by bytes, largest first, then by name.
 	Languages     []Language
 	LatestRelease *Release
@@ -119,12 +120,15 @@ type Config struct {
 // Client fetches repository facts. It is safe for concurrent use and
 // serializes its calls, so the cache and the call budget stay exact.
 type Client struct {
-	baseURL string
-	token   string
-	http    *http.Client
-	timeout time.Duration
-	max     int
-	rec     Recorder
+	inventory map[string]Repository
+	next      bool
+	retry     time.Time
+	baseURL   string
+	token     string
+	http      *http.Client
+	timeout   time.Duration
+	max       int
+	rec       Recorder
 
 	mu    sync.Mutex
 	calls int
@@ -171,7 +175,23 @@ func (c *Client) Repo(ctx context.Context, repo string) (Info, error) {
 	if r, ok := c.cache[repo]; ok {
 		return r.info, r.err
 	}
+	r, eligible := c.inventory[repo]
+	if c.inventory != nil && !eligible {
+		return Info{Omit: true}, nil
+	}
 	info, err := c.fetch(ctx, repo)
+	if eligible {
+		if err == nil && len(info.Languages) == 0 {
+			info.Omit = true
+		}
+		if err == nil && info.LatestRelease != nil {
+			release := info.LatestRelease
+			if _, dateErr := time.Parse(time.RFC3339, release.PublishedAt); dateErr != nil || !strings.HasPrefix(release.URL, "https://github.com/"+repo+"/releases/tag/") {
+				return Info{}, ErrMalformed
+			}
+		}
+		info.Metadata = &r
+	}
 	c.record(err)
 	if ctx.Err() == nil {
 		c.cache[repo] = result{info: info, err: err}
@@ -200,8 +220,14 @@ func (c *Client) fetch(ctx context.Context, repo string) (Info, error) {
 	if err := c.get(ctx, "/repos/"+repo+"/languages", &raw); err != nil {
 		return Info{}, err
 	}
+	if raw == nil {
+		return Info{}, ErrMalformed
+	}
 	info := Info{}
 	for name, n := range raw {
+		if strings.TrimSpace(name) == "" || n <= 0 {
+			return Info{}, ErrMalformed
+		}
 		info.Languages = append(info.Languages, Language{Name: name, Bytes: n})
 	}
 	slices.SortFunc(info.Languages, func(a, b Language) int {
@@ -223,9 +249,7 @@ func (c *Client) fetch(ctx context.Context, repo string) (Info, error) {
 	case err != nil:
 		return Info{}, err
 	case rel.Tag == "":
-		// A release without a tag is not usable. The languages already
-		// fetched stay, and the project shows no release line.
-		return info, nil
+		return Info{}, ErrMalformed
 	}
 	info.LatestRelease = &Release{Tag: rel.Tag, Name: rel.Name, URL: rel.URL, PublishedAt: rel.PublishedAt}
 	return info, nil
@@ -237,6 +261,9 @@ func (c *Client) get(ctx context.Context, path string, out any) error {
 		return fmt.Errorf("github: get %s: no further calls: %w", path, c.stopped)
 	}
 	if c.calls >= c.max {
+		if c.retry.IsZero() {
+			c.retry = time.Now().Add(time.Hour)
+		}
 		return fmt.Errorf("github: get %s: %w", path, ErrCallBudget)
 	}
 	c.calls++
@@ -268,9 +295,14 @@ func (c *Client) get(ctx context.Context, path string, out any) error {
 	}
 	defer func() { _ = resp.Body.Close() }() // nothing to do about a failed close of a read body
 
+	c.observeHeaders(resp.Header, resp.StatusCode)
 	switch {
 	case resp.StatusCode == http.StatusOK:
-		if err := json.NewDecoder(io.LimitReader(resp.Body, maxBodyBytes)).Decode(out); err != nil {
+		data, err := io.ReadAll(io.LimitReader(resp.Body, maxBodyBytes+1))
+		if err != nil || len(data) > maxBodyBytes {
+			return ErrMalformed
+		}
+		if err := json.Unmarshal(data, out); err != nil {
 			return fmt.Errorf("github: get %s: %w: %w", path, ErrMalformed, err)
 		}
 		return nil
@@ -279,6 +311,9 @@ func (c *Client) get(ctx context.Context, path string, out any) error {
 	case resp.StatusCode == http.StatusTooManyRequests,
 		resp.StatusCode == http.StatusForbidden && (rateLimitHeaders(resp.Header) || bodyNamesRateLimit(resp.Body)):
 		c.stopped = ErrRateLimited
+		if c.retry.IsZero() {
+			c.retry = time.Now().Add(time.Minute)
+		}
 		return fmt.Errorf("github: get %s: %w", path, ErrRateLimited)
 	default:
 		return fmt.Errorf("github: get %s: %w: %d", path, ErrUnexpectedStatus, resp.StatusCode)
@@ -300,4 +335,110 @@ func bodyNamesRateLimit(r io.Reader) bool {
 // is spent, or GitHub asks to wait (the secondary limit).
 func rateLimitHeaders(h http.Header) bool {
 	return h.Get("X-RateLimit-Remaining") == "0" || h.Get("Retry-After") != ""
+}
+
+// Repository contains only the public fields used by the catalog.
+type Repository struct {
+	FullName string    `json:"full_name"`
+	Private  *bool     `json:"private"`
+	Archived *bool     `json:"archived"`
+	Size     *int64    `json:"size"`
+	Language string    `json:"language"`
+	Topics   []string  `json:"topics"`
+	PushedAt time.Time `json:"pushed_at"`
+	License  *struct {
+		SPDX string `json:"spdx_id"`
+	} `json:"license"`
+}
+
+// Inventory follows the public organization listing. It never follows a URL
+// supplied in Link, so a page cannot change the destination of credentials.
+func (c *Client) Inventory(ctx context.Context) (map[string]Repository, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	out := map[string]Repository{}
+	seen := map[string]bool{}
+	for page := 1; ; page++ {
+		var entries []Repository
+		path := fmt.Sprintf("/orgs/ostendorf-cloud/repos?type=public&per_page=100&page=%d", page)
+		if err := c.get(ctx, path, &entries); err != nil {
+			return nil, err
+		}
+		if len(entries) == 0 {
+			return nil, ErrMalformed
+		}
+		next := c.next
+		for _, r := range entries {
+			if r.Private == nil || *r.Private || r.Size == nil || r.Archived == nil || !strings.HasPrefix(r.FullName, "ostendorf-cloud/") || !ValidRepo(r.FullName) || seen[r.FullName] {
+				return nil, ErrMalformed
+			}
+			seen[r.FullName] = true
+			if *r.Archived || *r.Size == 0 || strings.HasSuffix(r.FullName, "-old") {
+				continue
+			}
+			if r.PushedAt.IsZero() || r.Topics == nil {
+				return nil, ErrMalformed
+			}
+			if r.Language == "" {
+				var langs map[string]int64
+				if err := c.get(ctx, "/repos/"+r.FullName+"/languages", &langs); err != nil {
+					return nil, err
+				}
+				if langs == nil {
+					return nil, ErrMalformed
+				}
+				if len(langs) == 0 {
+					continue
+				}
+			}
+			out[r.FullName] = r
+		}
+		if !next {
+			break
+		}
+	}
+	c.inventory = out
+	return out, nil
+}
+
+// RetryAt is the earliest time a new round may start after a rate limit.
+func (c *Client) RetryAt() time.Time {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.retry
+}
+
+func (c *Client) observeHeaders(h http.Header, status int) {
+	c.next = strings.Contains(h.Get("Link"), `rel="next"`)
+	if h.Get("X-RateLimit-Remaining") == "0" || status == 429 || h.Get("Retry-After") != "" {
+		c.stopped = ErrRateLimited
+		c.retry = time.Now().Add(time.Minute)
+		if reset, err := strconv.ParseInt(h.Get("X-RateLimit-Reset"), 10, 64); err == nil {
+			if at := time.Unix(reset, 0); at.After(time.Now()) {
+				c.retry = at
+			}
+		}
+		if seconds, err := strconv.Atoi(h.Get("Retry-After")); err == nil {
+			if after := time.Now().Add(time.Duration(seconds) * time.Second); after.After(c.retry) {
+				c.retry = after
+			}
+		} else if date, err := http.ParseTime(h.Get("Retry-After")); err == nil && date.After(c.retry) {
+			c.retry = date
+		}
+	}
+}
+
+// Resume seeds a new window with successful lookups from a paused round.
+// Always take eligibility, license and topics from the new public listing.
+func (c *Client) Resume(pending map[string]Info) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for repo, info := range pending {
+		current, ok := c.inventory[repo]
+		if !ok || info.Metadata == nil || !current.PushedAt.Equal(info.Metadata.PushedAt) {
+			continue
+		}
+		info.Metadata = &current
+		c.cache[repo] = result{info: info}
+	}
 }

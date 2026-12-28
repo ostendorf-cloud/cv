@@ -86,10 +86,10 @@ tests:
     asserts:
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_SHOW_SKILL_LEVELS, value: "true" } }
 
-  - it: turns GitHub on, refreshes every hour and mounts no token by default
+  - it: turns GitHub on, refreshes every two hours and mounts no token by default
     asserts:
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_GITHUB_ENABLED, value: "true" } }
-      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_GITHUB_REFRESH_INTERVAL, value: "1h" } }
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_GITHUB_REFRESH_INTERVAL, value: "2h" } }
       - notContains: { path: 'spec.template.spec.containers[0].env', any: true, content: { name: CVD_GITHUB_TOKEN_FILE } }
       - notExists: { path: spec.template.spec.volumes }
       - notExists: { path: 'spec.template.spec.containers[0].volumeMounts' }
@@ -186,3 +186,19 @@ tests:
       - equal: { path: 'spec.template.metadata.annotations["example.com/note"]', value: x }
       - equal: { path: 'spec.template.metadata.labels.example', value: y }
       - equal: { path: 'spec.template.spec.imagePullSecrets[0].name', value: registry-pull }
+
+  - it: mounts the reader file independently of GitHub
+    set: { githubEnabled: false, apiTokensSecretName: readers, apiTokensSecretKey: hashes }
+    asserts:
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: CVD_API_TOKENS_FILE, value: /var/run/secrets/cv/api/readers } }
+      - contains:
+          path: 'spec.template.spec.containers[0].volumeMounts'
+          content: { name: api-readers, mountPath: /var/run/secrets/cv/api, readOnly: true }
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: api-readers
+            secret:
+              secretName: readers
+              items:
+                - { key: hashes, path: readers }

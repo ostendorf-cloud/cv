@@ -12,11 +12,23 @@ skills:
 projects:
   - id: alpha
     github_repo: example/alpha
+    category_id: tools
+    audience: Teams
+    technologies: [Go]
+    state: active
+    license: Apache-2.0
+    license_kind: open_source
     name: alpha
     category: Examples
     description: The first project.
   - id: beta
     github_repo: example/beta
+    category_id: tools
+    audience: Teams
+    technologies: [Go]
+    state: active
+    license: Apache-2.0
+    license_kind: open_source
     name: beta
     category: Examples
     description: The second project.

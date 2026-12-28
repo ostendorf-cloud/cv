@@ -53,6 +53,7 @@ func newFixture(t *testing.T, mutate func(*httpserver.Options)) fixture {
 	}
 	f := fixture{logs: &logBuffer{}, metrics: metrics.New(), lifecycle: httpserver.NewLifecycle(), store: store}
 	opts := httpserver.Options{
+		Verify:    func(v string) bool { return v == "fixture" },
 		Logger:    slog.New(slog.NewJSONHandler(f.logs, &slog.HandlerOptions{Level: slog.LevelDebug})),
 		Metrics:   f.metrics,
 		API:       document.NewHandlers(store, f.metrics),
@@ -72,6 +73,7 @@ func newFixture(t *testing.T, mutate func(*httpserver.Options)) fixture {
 
 func (f fixture) do(method, target string, header http.Header) *httptest.ResponseRecorder {
 	req := httptest.NewRequestWithContext(context.Background(), method, target, nil)
+	req.Header.Set("Authorization", "Bearer fixture")
 	for k, v := range header {
 		req.Header[k] = v
 	}

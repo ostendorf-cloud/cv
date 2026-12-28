@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/ostendorf-cloud/cv/internal/github"
 )
@@ -150,14 +151,40 @@ func (v *validator) project(ref string, e ProjectEntry) {
 	if e.Summary != "" {
 		v.required(ref, "summary", e.Summary)
 	}
-	if e.State != "" && !slices.Contains(projectStates, e.State) {
-		v.fail(ref, "state: %q is not one of active, maintained, archived", e.State)
+	v.required(ref, "category_id", e.CategoryID)
+	v.required(ref, "audience", e.Audience)
+	if len(e.Technologies) == 0 {
+		v.fail(ref, "technologies: is required")
+	}
+	seen := map[string]bool{}
+	for _, tech := range e.Technologies {
+		key := strings.ToLower(strings.TrimSpace(tech))
+		if key == "" || seen[key] {
+			v.fail(ref, "technologies: blank or repeated technology")
+		}
+		seen[key] = true
+	}
+	kind := map[string]string{"Apache-2.0": "open_source", "Elastic-2.0": "source_available"}[e.License]
+	if kind == "" || kind != e.LicenseKind {
+		v.fail(ref, "license and license_kind: unsupported combination")
+	}
+	if r := e.LatestRelease; r != nil {
+		v.required(ref, "latest_release.tag", r.Tag)
+		if _, err := time.Parse(time.RFC3339, r.PublishedAt); err != nil || !strings.HasSuffix(r.PublishedAt, "Z") {
+			v.fail(ref, "latest_release.published_at: expected UTC RFC 3339")
+		}
+		if r.URL != "https://github.com/"+e.GithubRepo+"/releases/tag/"+r.Tag {
+			v.fail(ref, "latest_release.url: does not match the repository and tag")
+		}
+	}
+	if !slices.Contains(projectStates, e.State) {
+		v.fail(ref, "state: %q is not one of active, maintained, in_development, archived", e.State)
 	}
 	for i, l := range e.Links {
 		if !slices.Contains(linkTypes, l.Type) {
-			v.fail(ref, "links[%d].type: %q is not one of repository, demo, docs, website", i, l.Type)
+			v.fail(ref, "links[%d].type: %q is not one of repository, docs, website", i, l.Type)
 		}
-		if u, err := url.Parse(l.URL); err != nil || u.Scheme != "https" || u.Host == "" {
+		if u, err := url.Parse(l.URL); err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || strings.HasPrefix(strings.ToLower(u.Hostname()), "app.") || strings.HasPrefix(strings.ToLower(u.Hostname()), "demo.") {
 			v.fail(ref, "links[%d].url: %q is not an absolute https URL", i, l.URL)
 		}
 	}

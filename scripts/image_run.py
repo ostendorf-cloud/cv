@@ -15,15 +15,19 @@ Usage:
 
 from __future__ import annotations
 
+import hashlib
 import json
+import secrets
 import shlex
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 
 TIMEOUT_SECONDS = 120.0
 INTERVAL_SECONDS = 2.0
@@ -128,21 +132,27 @@ def pdf_problems(fetch: Fetch) -> list[str]:
     """
     problems: list[str] = []
     for lang in ("de", "en"):
-        path = f"/v1/cv.pdf?lang={lang}"
-        try:
-            status, headers, body = fetch(path, {})
-        except OSError as error:
-            problems.append(f"{path}: {error}")
-            continue
-        if status != 200:
-            problems.append(f"{path}: status {status}, want 200")
-            continue
-        if header(headers, "Content-Type") != "application/pdf":
-            problems.append(f"{path}: the content type is not application/pdf")
-        if not body.startswith("%PDF-"):
-            problems.append(f"{path}: the body is no PDF")
-        if not header(headers, "ETag"):
-            problems.append(f"{path}: the answer has no ETag")
+        variants = [
+            f"&contact={contact}&skill_levels={levels}"
+            for contact in ("true", "false")
+            for levels in ("true", "false")
+        ]
+        for suffix in ["", *variants]:
+            path = f"/v1/cv.pdf?lang={lang}{suffix}"
+            try:
+                status, headers, body = fetch(path, {})
+            except OSError as error:
+                problems.append(f"{path}: {error}")
+                continue
+            if status != 200:
+                problems.append(f"{path}: status {status}, want 200")
+                continue
+            if header(headers, "Content-Type") != "application/pdf":
+                problems.append(f"{path}: the content type is not application/pdf")
+            if not body.startswith("%PDF-"):
+                problems.append(f"{path}: the body is no PDF")
+            if not header(headers, "ETag"):
+                problems.append(f"{path}: the answer has no ETag")
     return problems
 
 
@@ -222,8 +232,17 @@ def real_steps(compose: str, skill_levels: bool) -> Steps:
     engine = shlex.split(compose)[0]
     api_port = free_port()
     metrics_port = free_port()
+    reader = secrets.token_urlsafe()
+    directory = tempfile.TemporaryDirectory()
+    # Only the inner directory is mounted for the unprivileged container user.
+    mount = Path(directory.name, "mount")
+    mount.mkdir()
+    digest = hashlib.sha256(reader.encode()).hexdigest()
+    (mount / "readers").write_text(f"smoke cv:read 2099-01-01T00:00:00Z {digest}\n")
     env = {
         **os.environ,
+        "API_TOKENS_DIR": str(mount),
+        "API_TOKENS_FILE": "/readers/readers",
         "API_PORT": str(api_port),
         "METRICS_PORT": str(metrics_port),
         "SHOW_SKILL_LEVELS": "true" if skill_levels else "false",
@@ -236,6 +255,8 @@ def real_steps(compose: str, skill_levels: bool) -> Steps:
 
     def fetch_from(port: int) -> Fetch:
         def fetch(path: str, headers: dict[str, str]) -> tuple[int, dict[str, str], str]:
+            if path.startswith("/v1/"):
+                headers = {**headers, "Authorization": f"Bearer {reader}"}
             request = urllib.request.Request(f"http://127.0.0.1:{port}{path}", headers=headers)
             try:
                 with urllib.request.urlopen(request, timeout=3) as response:  # noqa: S310
@@ -287,6 +308,12 @@ def real_steps(compose: str, skill_levels: bool) -> Steps:
             time.sleep(0.5)
         return None
 
+    def down() -> None:
+        try:
+            subprocess.run([*base, "down", "--volumes"], check=False, env=env)
+        finally:
+            directory.cleanup()
+
     return Steps(
         up=lambda: (
             subprocess.run([*base, "up", "--build", "--detach"], check=False, env=env).returncode
@@ -297,7 +324,7 @@ def real_steps(compose: str, skill_levels: bool) -> Steps:
         api=api,
         terminate=terminate,
         logs=lambda: subprocess.run([*base, "logs"], check=False, env=env),
-        down=lambda: subprocess.run([*base, "down", "--volumes"], check=False, env=env),
+        down=down,
     )
 
 
