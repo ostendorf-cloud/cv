@@ -750,7 +750,8 @@ projects:
     category: Tools
     emoji: 📄
     name: cv
-    description: A CLI and API for people who publish one CV in two languages as JSON and PDF.
+    description: >-
+      The one source for this CV: a CLI that validates and renders it, and a service that serves it.
     summary: A CLI and API for people who publish one CV in two languages as JSON and PDF.
     audience: People maintaining a bilingual CV
     technologies:
@@ -773,7 +774,9 @@ projects:
     category: Tools
     emoji: 🌬️
     name: Windkraft
-    description: A task board for teams that review and approve work by coding agents on their own machines.
+    description: >-
+      You approve a concept, and coding agents on your own hosts plan, build, review and merge the change. The
+      server and the web app run in Kubernetes, and a runner on each host starts Claude Code or Codex.
     summary: A task board for teams that review and approve work by coding agents on their own machines.
     audience: Teams working with coding agents
     technologies:
@@ -801,7 +804,10 @@ projects:
     category: Tools
     emoji: 🧱
     name: Static Server
-    description: A small web server for teams packaging static sites and single-page apps in containers.
+    description: >-
+      A hardened server for static sites and single page apps, built to be the base image of a site. The image
+      holds one binary and no shell. The server fills in the base path, the public URL and your own values at
+      start, so the same image runs in every environment.
     summary: A small web server for teams packaging static sites and single-page apps in containers.
     audience: Teams deploying static sites
     technologies:
@@ -824,7 +830,8 @@ projects:
     category: Libraries
     emoji: 🎨
     name: ui
-    description: A shared Nuxt layer for teams using the same Vue components across apps.
+    description: >-
+      A Nuxt layer with the components of shadcn-vue, own components and colour tokens for light and dark.
     summary: A shared Nuxt layer for teams using the same Vue components across apps.
     audience: Nuxt developers
     technologies:
@@ -848,7 +855,10 @@ projects:
     category: Automation
     emoji: 🚀
     name: Release Me
-    description: A release tool for maintainers that calculates versions and prepares changelogs from commits.
+    description: >-
+      Release automation for GitHub and GitLab. It takes the next version from the Conventional Commits since the
+      last tag, writes the changelog in one of four modes and opens a release pull request. After the merge it
+      creates the tag and the release.
     summary: A release tool for maintainers that calculates versions and prepares changelogs from commits.
     audience: Project maintainers
     technologies:
@@ -871,7 +881,9 @@ projects:
     category: Tools
     emoji: 🌿
     name: GitCD
-    description: A command-line tool for developers who want to organize and switch between Git clones.
+    description: >-
+      Clones repositories into a predictable path layout, applies a git identity profile per remote and jumps to
+      any of them from the shell.
     summary: A command-line tool for developers who want to organize and switch between Git clones.
     audience: Developers with many Git repositories
     technologies:
@@ -894,7 +906,9 @@ projects:
     category: Automation
     emoji: 🧠
     name: skills
-    description: Shared instructions and automated checks for teams using coding assistants.
+    description: >-
+      Convention skills for Claude Code, Codex and Antigravity, one per topic. A second plugin blocks, among other
+      things, commits with secrets and pushes to the default branch.
     summary: Shared instructions and automated checks for teams using coding assistants.
     audience: Teams using coding assistants
     technologies:
@@ -917,7 +931,9 @@ projects:
     category: Apps
     emoji: 🔳
     name: qarr
-    description: A browser tool for people who want QR codes in their own colors and with their logo.
+    description: >-
+      QR codes with your own content, colours and logo, generated in your browser. Download a code as PNG or SVG,
+      or turn a CSV file into a PDF sheet with cut marks.
     summary: A browser tool for people who want QR codes in their own colors and with their logo.
     audience: People designing QR codes
     technologies:
@@ -941,7 +957,9 @@ projects:
     category: Apps
     emoji: 🔥
     name: Burnlink
-    description: A sharing service for people who want a file or message encrypted in the browser and opened just once.
+    description: >-
+      One time secret sharing: the browser encrypts, the server hands the secret out exactly once and never sees a
+      key.
     summary: A sharing service for people who want a file or message encrypted in the browser and opened just once.
     audience: People sharing confidential files or messages
     technologies:
@@ -964,7 +982,8 @@ projects:
     category: Apps
     emoji: 🎁
     name: My Wishes
-    description: Shared wish lists for families and friends who want to reserve gifts without spoiling the surprise.
+    description: >-
+      Shared wish lists with reservations the owner never sees. A Go API with a Nuxt app.
     summary: Shared wish lists for families and friends who want to reserve gifts without spoiling the surprise.
     audience: Families and friends planning gifts
     technologies:
@@ -987,7 +1006,9 @@ projects:
     category: Apps
     emoji: 📅
     name: Calbridge
-    description: A calendar service for people who want to copy selected event details between providers.
+    description: >-
+      Selective calendar mirroring across Google Calendar, Microsoft 365 and iCloud, one detail level per
+      connection. Under construction.
     summary: A calendar service for people who want to copy selected event details between providers.
     audience: People using several calendars
     technologies:
@@ -1010,7 +1031,9 @@ projects:
     category: Apps
     emoji: 🧾
     name: Solobill
-    description: An invoicing app for sole traders in Germany who manage customers and issue invoices on their own server.
+    description: >-
+      Solobill turns quotes into invoices and tracks outstanding payments. Each issued invoice keeps its number
+      and original PDF even if the customer moves.
     summary: An invoicing app for sole traders in Germany who manage customers and issue invoices on their own server.
     audience: Sole traders in Germany
     technologies:
@@ -1033,7 +1056,8 @@ projects:
     category: Websites
     emoji: 💻
     name: ostendorf.dev
-    description: A bilingual portfolio for people exploring Simon Ostendorf’s software projects.
+    description: >-
+      The developer site of Simon Ostendorf in English and German, prerendered with Nuxt.
     summary: A bilingual portfolio for people exploring Simon Ostendorf’s software projects.
     audience: People exploring software projects
     technologies:
@@ -1056,7 +1080,9 @@ projects:
     category: Websites
     emoji: 🎤
     name: ostendorf.tech
-    description: A bilingual site for bands and organizers looking for event production services.
+    description: >-
+      The business website of Simon Ostendorf Veranstaltungstechnik: German and English, light and dark themed,
+      prerendered at build time.
     summary: A bilingual site for bands and organizers looking for event production services.
     audience: Event organizers and bands
     technologies:
@@ -1081,7 +1107,8 @@ projects:
     category: Websites
     emoji: 🏠
     name: simon-ostendorf.de
-    description: A personal site for visitors looking for a CV and work in software or event production.
+    description: >-
+      The personal hub of Simon Ostendorf: the way to development or event technology, plus the CV.
     summary: A personal site for visitors looking for a CV and work in software or event production.
     audience: People looking for a CV or portfolio
     technologies:
@@ -1104,7 +1131,9 @@ projects:
     category: Tools
     emoji: 🛠️
     name: Alert Board
-    description: An alert dashboard for operations teams using Alertmanager and Uptime Kuma.
+    description: >-
+      Alertmanager and Uptime Kuma send alerts to a shared board. Both sources push updates, so Alert Board can
+      show incidents without connecting to the monitored network.
     summary: An alert dashboard for operations teams using Alertmanager and Uptime Kuma.
     audience: Operations teams
     technologies:
@@ -1127,7 +1156,9 @@ projects:
     category: Apps
     emoji: 📱
     name: Inbox Agent
-    description: A daily inbox overview for people who need to see which messages require a response.
+    description: >-
+      Inbox Agent reads mail over IMAP and groups messages by what needs attention. A model summarizes each
+      message and can suggest a folder or recommend archiving it.
     summary: A daily inbox overview for people who need to see which messages require a response.
     audience: People with busy inboxes
     technologies:
@@ -1151,7 +1182,9 @@ projects:
     category: Tools
     emoji: 🛠️
     name: CVE Notifier
-    description: A notification service for teams that need vulnerability notices relevant to the software they run.
+    description: >-
+      CVE Notifier checks vulnerability reports against search terms for each organization. Alerts show which term
+      matched and where it appeared in the report.
     summary: A notification service for teams that need vulnerability notices relevant to the software they run.
     audience: Teams responsible for software updates
     technologies:
@@ -1174,7 +1207,9 @@ projects:
     category: Apps
     emoji: 📱
     name: Cashflut
-    description: A self-hosted finance dashboard for people tracking their bank accounts in one place.
+    description: >-
+      Cashflut reads balances and transactions through Enable Banking. Members of a household choose which
+      accounts to share and how to divide the balance.
     summary: A self-hosted finance dashboard for people tracking their bank accounts in one place.
     audience: People managing bank accounts
     technologies:
@@ -1197,7 +1232,9 @@ projects:
     category: Apps
     emoji: 📱
     name: Audio Router
-    description: A macOS utility for people who want to route each app to a different pair of audio channels.
+    description: >-
+      From the macOS menu bar you can send one app to channels 3 and 4 of a mixer, for example. While the route is
+      active, the app goes silent on its usual output.
     summary: A macOS utility for people who want to route each app to a different pair of audio channels.
     audience: Mac users with multichannel audio devices
     technologies:
@@ -1220,7 +1257,9 @@ projects:
     category: Automation
     emoji: ⚙️
     name: decisions
-    description: A collection of decision records and checks for teams coordinating work across repositories.
+    description: >-
+      Each file records one decision that applies across repositories. Contributors can check which rules apply
+      before changing a project.
     summary: A collection of decision records and checks for teams coordinating work across repositories.
     audience: Maintainers of related repositories
     technologies:
@@ -1238,7 +1277,9 @@ projects:
     category: Automation
     emoji: ⚙️
     name: homebrew-tap
-    description: A Homebrew tap for people installing command-line tools from ostendorf-cloud.
+    description: >-
+      Each tool publishes a Homebrew formula when it ships a release. Checks install and test the tool whenever
+      its formula changes.
     summary: A Homebrew tap for people installing command-line tools from ostendorf-cloud.
     audience: Homebrew users
     technologies:
@@ -1257,7 +1298,9 @@ projects:
     category: Libraries
     emoji: 📚
     name: accounts-go
-    description: An account library for Go developers adding sign-in and browser sessions to PostgreSQL applications.
+    description: >-
+      Go applications can offer passwords, passkeys or OpenID Connect and keep sessions in PostgreSQL. The
+      application decides who may register and limits sign-in attempts.
     summary: An account library for Go developers adding sign-in and browser sessions to PostgreSQL applications.
     audience: Go developers
     technologies:
@@ -1280,7 +1323,9 @@ projects:
     category: Libraries
     emoji: 📚
     name: ai-go
-    description: A Go library for developers using Claude and OpenAI-compatible services through one interface.
+    description: >-
+      The same Go request works with Claude and OpenAI-compatible endpoints. Operators can let users choose their
+      own model and store credentials encrypted in PostgreSQL.
     summary: A Go library for developers using Claude and OpenAI-compatible services through one interface.
     audience: Go developers
     technologies:
@@ -1302,7 +1347,9 @@ projects:
     category: Websites
     emoji: 🌐
     name: me.ostendorf.link
-    description: A link page for visitors interested in software development or event technology.
+    description: >-
+      Nuxt renders separate link pages for software development and event production in English and German. The
+      browser remembers language and theme only after a visitor chooses them.
     summary: A link page for visitors interested in software development or event technology.
     audience: Visitors looking for profile links
     technologies:
@@ -1325,7 +1372,9 @@ projects:
     category: Automation
     emoji: ⚙️
     name: scaffold
-    description: A repository template with setup scripts for teams starting a new project.
+    description: >-
+      A setup script gives the repository its new name and replaces or removes the template documentation and
+      tests.
     summary: A repository template with setup scripts for teams starting a new project.
     audience: Teams starting a repository
     technologies:
@@ -1343,7 +1392,9 @@ projects:
     category: Automation
     emoji: ⚙️
     name: skills-ostendorf-cloud
-    description: Project-specific guidance for contributors who use coding agents at ostendorf-cloud.
+    description: >-
+      Each guide names the general skill it extends and explains which additional rules apply to work at
+      ostendorf-cloud.
     summary: Project-specific guidance for contributors who use coding agents at ostendorf-cloud.
     audience: Contributors to ostendorf-cloud
     technologies:
@@ -1366,7 +1417,9 @@ projects:
     category: Libraries
     emoji: 📚
     name: enablebanking-go
-    description: A client for Go developers reading account information through Enable Banking.
+    description: >-
+      Users authorize access at their bank. The Go client then reads accounts, balances and transactions through
+      Enable Banking without initiating payments.
     summary: A client for Go developers reading account information through Enable Banking.
     audience: Go developers building banking integrations
     technologies:
@@ -1388,7 +1441,9 @@ projects:
     category: Automation
     emoji: ⚙️
     name: workflows
-    description: Reusable GitHub Actions workflows for teams sharing checks and release jobs across projects.
+    description: >-
+      Repositories call shared GitHub Actions jobs to check commit signatures, license headers and spelling. Each
+      caller pins the workflow to a specific commit.
     summary: Reusable GitHub Actions workflows for teams sharing checks and release jobs across projects.
     audience: Repository maintainers
     technologies:

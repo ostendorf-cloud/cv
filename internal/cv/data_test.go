@@ -33,6 +33,9 @@ func TestRealDataProjects(t *testing.T) {
 			}
 
 			for _, p := range doc.Projects {
+				if strings.TrimSpace(p.Description) == strings.TrimSpace(p.Summary) {
+					t.Errorf("project %q repeats its summary as the description", p.ID)
+				}
 				if strings.TrimSpace(p.Name) == "" || strings.Contains(p.Name, "/") {
 					t.Errorf("project %q: name %q is empty or holds a slash", p.ID, p.Name)
 				}

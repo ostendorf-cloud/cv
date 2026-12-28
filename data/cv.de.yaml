@@ -750,8 +750,10 @@ projects:
     category: Werkzeuge
     emoji: 📄
     name: cv
-    description: Wer seinen Lebenslauf in zwei Sprachen pflegt, kann ihn per Kommandozeile prüfen und als JSON und PDF abrufen.
-    summary: Wer seinen Lebenslauf in zwei Sprachen pflegt, kann ihn per Kommandozeile prüfen und als JSON und PDF abrufen.
+    description: >-
+      Alle Daten dieses Lebenslaufs an einer Stelle. Ein Kommandozeilenprogramm prüft sie und erzeugt daraus JSON
+      und PDF, ein Dienst stellt beides bereit.
+    summary: Ein Kommandozeilenprogramm und ein Webdienst für alle, die ihren Lebenslauf in zwei Sprachen pflegen.
     audience: Menschen mit einem zweisprachigen Lebenslauf
     technologies:
     - Go
@@ -773,8 +775,10 @@ projects:
     category: Werkzeuge
     emoji: 🌬️
     name: Windkraft
-    description: Eine Aufgabenverwaltung für Teams, die Programmieragenten auf eigenen Rechnern einsetzen und deren Änderungen
-      prüfen.
+    description: >-
+      Sobald du ein Konzept freigibst, planen, bauen, prüfen und mergen Coding-Agenten die Änderung auf deinen
+      eigenen Rechnern. Server und Web-App laufen in Kubernetes, und auf jedem Rechner startet ein Runner Claude
+      Code oder Codex.
     summary: Eine Aufgabenverwaltung für Teams, die Programmieragenten auf eigenen Rechnern einsetzen und deren Änderungen prüfen.
     audience: Teams, die mit Programmieragenten arbeiten
     technologies:
@@ -802,7 +806,10 @@ projects:
     category: Werkzeuge
     emoji: 🧱
     name: Static Server
-    description: Ein Webserver für Teams, die statische Websites und Single-Page-Apps in Containern ausliefern.
+    description: >-
+      Gehärteter Server für statische Websites und Single-Page-Apps, der als Basis-Image für die eigene Website
+      dient. Das Image enthält ein einziges Binary und keine Shell. Basispfad, öffentliche URL und eigene Werte
+      setzt der Server beim Start ein, sodass dasselbe Image in jeder Umgebung läuft.
     summary: Ein Webserver für Teams, die statische Websites und Single-Page-Apps in Containern ausliefern.
     audience: Teams, die statische Websites betreiben
     technologies:
@@ -825,7 +832,9 @@ projects:
     category: Bibliotheken
     emoji: 🎨
     name: ui
-    description: Eine Nuxt-Schicht für Teams, die dieselben Vue-Komponenten in mehreren Apps verwenden.
+    description: >-
+      Nuxt-Layer mit den Komponenten von shadcn-vue, eigenen Komponenten und Farb-Tokens für ein helles und ein
+      dunkles Design.
     summary: Eine Nuxt-Schicht für Teams, die dieselben Vue-Komponenten in mehreren Apps verwenden.
     audience: Nuxt-Entwicklungsteams
     technologies:
@@ -849,7 +858,10 @@ projects:
     category: Automatisierung
     emoji: 🚀
     name: Release Me
-    description: Ein Werkzeug für Projektverantwortliche, das aus Commits die nächste Version und das Änderungsprotokoll erstellt.
+    description: >-
+      Release-Automatisierung für GitHub und GitLab. Aus den Conventional Commits seit dem letzten Tag entstehen
+      die nächste Version, ein Changelog in einem von vier Modi und ein Release-Pull-Request. Nach dem Merge
+      werden Tag und Release angelegt.
     summary: Ein Werkzeug für Projektverantwortliche, das aus Commits die nächste Version und das Änderungsprotokoll erstellt.
     audience: Verantwortliche für Softwareprojekte
     technologies:
@@ -872,7 +884,9 @@ projects:
     category: Werkzeuge
     emoji: 🌿
     name: GitCD
-    description: Ein Kommandozeilenwerkzeug für alle, die viele Git-Klone verwalten und zwischen ihnen wechseln.
+    description: >-
+      Legt geklonte Repositories nach einem festen Schema ab, verwendet für jedes Remote das passende Profil mit
+      der Git-Identität und wechselt in der Shell direkt in das gewünschte Repository.
     summary: Ein Kommandozeilenwerkzeug für alle, die viele Git-Klone verwalten und zwischen ihnen wechseln.
     audience: Menschen mit vielen Git-Repositories
     technologies:
@@ -895,7 +909,9 @@ projects:
     category: Automatisierung
     emoji: 🧠
     name: skills
-    description: Gemeinsame Anleitungen und automatische Prüfungen für Teams mit Programmierassistenten.
+    description: >-
+      Skills mit Konventionen für Claude Code, Codex und Antigravity, einer je Thema. Ein zweites Plugin blockiert
+      unter anderem Commits mit Secrets und Pushes auf den Standard-Branch.
     summary: Gemeinsame Anleitungen und automatische Prüfungen für Teams mit Programmierassistenten.
     audience: Teams mit Programmierassistenten
     technologies:
@@ -918,7 +934,9 @@ projects:
     category: Anwendungen
     emoji: 🔳
     name: qarr
-    description: Ein Browserwerkzeug für alle, die QR-Codes mit eigenen Farben und eigenem Logo gestalten möchten.
+    description: >-
+      QR-Codes mit eigenem Inhalt, eigenen Farben und Logo, im Browser erzeugt. Einzelne Codes lassen sich als PNG
+      oder SVG herunterladen, ganze CSV-Listen als PDF mit Schnittmarken.
     summary: Ein Browserwerkzeug für alle, die QR-Codes mit eigenen Farben und eigenem Logo gestalten möchten.
     audience: Menschen, die QR-Codes gestalten
     technologies:
@@ -942,7 +960,9 @@ projects:
     category: Anwendungen
     emoji: 🔥
     name: Burnlink
-    description: Ein Dienst für alle, die Dateien oder Nachrichten im Browser verschlüsseln und nur einmal abrufen lassen möchten.
+    description: >-
+      Geheimnisse einmalig teilen: Der Browser verschlüsselt sie, und der Server gibt sie genau einmal heraus,
+      ohne den Schlüssel je zu kennen.
     summary: Ein Dienst für alle, die Dateien oder Nachrichten im Browser verschlüsseln und nur einmal abrufen lassen möchten.
     audience: Menschen, die vertrauliche Dateien oder Nachrichten versenden
     technologies:
@@ -965,8 +985,9 @@ projects:
     category: Anwendungen
     emoji: 🎁
     name: My Wishes
-    description: Gemeinsame Wunschlisten für Familien und Freunde, die Geschenke reservieren möchten, ohne die Überraschung
-      zu verraten.
+    description: >-
+      Wunschlisten zum Teilen, auf denen andere etwas reservieren können, ohne dass der Besitzer es sieht. Go-API
+      mit einer Nuxt-App.
     summary: Gemeinsame Wunschlisten für Familien und Freunde, die Geschenke reservieren möchten, ohne die Überraschung zu verraten.
     audience: Familien und Freundeskreise
     technologies:
@@ -989,7 +1010,9 @@ projects:
     category: Anwendungen
     emoji: 📅
     name: Calbridge
-    description: Ein Dienst für Menschen mit mehreren Kalendern, der ausgewählte Termindetails zwischen Anbietern überträgt.
+    description: >-
+      Überträgt Termine aus ausgewählten Kalendern zwischen Google Calendar, Microsoft 365 und iCloud. Für jede
+      Verbindung lässt sich festlegen, wie viele Details im Zielkalender ankommen. Noch im Aufbau.
     summary: Ein Dienst für Menschen mit mehreren Kalendern, der ausgewählte Termindetails zwischen Anbietern überträgt.
     audience: Menschen mit mehreren Kalendern
     technologies:
@@ -1012,8 +1035,9 @@ projects:
     category: Anwendungen
     emoji: 🧾
     name: Solobill
-    description: Eine Rechnungssoftware für Selbstständige in Deutschland, die auf dem eigenen Server Kunden verwalten und Rechnungen
-      schreiben.
+    description: >-
+      Solobill erstellt aus Angeboten Rechnungen und zeigt offene Beträge an. Nummer und PDF einer ausgestellten
+      Rechnung bleiben erhalten, auch wenn sich die Anschrift des Kunden ändert.
     summary: Eine Rechnungssoftware für Selbstständige in Deutschland, die auf dem eigenen Server Kunden verwalten und Rechnungen
       schreiben.
     audience: Einzelunternehmerinnen und Einzelunternehmer in Deutschland
@@ -1037,7 +1061,8 @@ projects:
     category: Websites
     emoji: 💻
     name: ostendorf.dev
-    description: Ein zweisprachiges Portfolio für alle, die Simon Ostendorfs Softwareprojekte kennenlernen möchten.
+    description: >-
+      Die Website von Simon Ostendorf als Entwickler auf Deutsch und Englisch, mit Nuxt vorgerendert.
     summary: Ein zweisprachiges Portfolio für alle, die Simon Ostendorfs Softwareprojekte kennenlernen möchten.
     audience: Interessierte an Softwareprojekten
     technologies:
@@ -1060,7 +1085,9 @@ projects:
     category: Websites
     emoji: 🎤
     name: ostendorf.tech
-    description: Eine zweisprachige Website für Bands und Veranstalter auf der Suche nach Veranstaltungstechnik.
+    description: >-
+      Die geschäftliche Website von Simon Ostendorf Veranstaltungstechnik auf Deutsch und Englisch, mit hellem und
+      dunklem Design. Die Seiten werden beim Build vorgerendert.
     summary: Eine zweisprachige Website für Bands und Veranstalter auf der Suche nach Veranstaltungstechnik.
     audience: Veranstalter und Bands
     technologies:
@@ -1085,8 +1112,9 @@ projects:
     category: Websites
     emoji: 🏠
     name: simon-ostendorf.de
-    description: Eine persönliche Website für alle, die den Lebenslauf und die Arbeit in Softwareentwicklung und Veranstaltungstechnik
-      kennenlernen möchten.
+    description: >-
+      Die persönliche Website von Simon Ostendorf mit dem Lebenslauf und Links zu den Websites für
+      Softwareentwicklung und Veranstaltungstechnik.
     summary: Eine persönliche Website für alle, die den Lebenslauf und die Arbeit in Softwareentwicklung und Veranstaltungstechnik
       kennenlernen möchten.
     audience: Interessierte am beruflichen Werdegang
@@ -1110,7 +1138,9 @@ projects:
     category: Werkzeuge
     emoji: 🛠️
     name: Alert Board
-    description: Eine gemeinsame Alarmübersicht für Betriebsteams, die Alertmanager und Uptime Kuma nutzen.
+    description: >-
+      Alertmanager und Uptime Kuma senden ihre Meldungen an eine gemeinsame Übersicht. So kann Alert Board
+      Störungen anzeigen, ohne selbst auf das überwachte Netz zuzugreifen.
     summary: Eine gemeinsame Alarmübersicht für Betriebsteams, die Alertmanager und Uptime Kuma nutzen.
     audience: Betriebsteams
     technologies:
@@ -1133,7 +1163,9 @@ projects:
     category: Anwendungen
     emoji: 📱
     name: Inbox Agent
-    description: Eine Tagesübersicht für Menschen mit vielen E-Mails, die auf einen Blick sehen möchten, was eine Antwort braucht.
+    description: >-
+      Inbox Agent liest E-Mails über IMAP und sortiert sie danach, welche eine Antwort brauchen. Ein Modell fasst
+      jede Nachricht zusammen und kann vorschlagen, sie zu verschieben oder zu archivieren.
     summary: Eine Tagesübersicht für Menschen mit vielen E-Mails, die auf einen Blick sehen möchten, was eine Antwort braucht.
     audience: Menschen mit vielen E-Mails
     technologies:
@@ -1157,7 +1189,9 @@ projects:
     category: Werkzeuge
     emoji: 🛠️
     name: CVE Notifier
-    description: Ein Benachrichtigungsdienst für Teams, die Hinweise zu Sicherheitslücken in ihrer eingesetzten Software brauchen.
+    description: >-
+      CVE Notifier durchsucht Meldungen zu Schwachstellen nach den Begriffen, die jede Organisation festlegt. Jede
+      Benachrichtigung nennt den Suchbegriff und die Fundstelle.
     summary: Ein Benachrichtigungsdienst für Teams, die Hinweise zu Sicherheitslücken in ihrer eingesetzten Software brauchen.
     audience: Teams, die Software aktuell halten
     technologies:
@@ -1180,7 +1214,9 @@ projects:
     category: Anwendungen
     emoji: 📱
     name: Cashflut
-    description: Eine Finanzübersicht für alle, die ihre Bankkonten auf dem eigenen Server im Blick behalten möchten.
+    description: >-
+      Cashflut ruft Kontostände und Umsätze über Enable Banking ab. Wer einen Haushalt teilt, kann ihm Konten
+      zuordnen und für jedes Mitglied einen Anteil festlegen.
     summary: Eine Finanzübersicht für alle, die ihre Bankkonten auf dem eigenen Server im Blick behalten möchten.
     audience: Menschen mit mehreren Bankkonten
     technologies:
@@ -1203,7 +1239,9 @@ projects:
     category: Anwendungen
     emoji: 📱
     name: Audio Router
-    description: Ein macOS-Werkzeug für alle, die den Ton jeder App auf ein anderes Kanalpaar legen möchten.
+    description: >-
+      Über die Menüleiste von macOS lässt sich der Ton einer App etwa auf Kanal 3 und 4 eines Mischpults legen.
+      Solange die Verbindung besteht, bleibt der gewohnte Ausgang für diese App stumm.
     summary: Ein macOS-Werkzeug für alle, die den Ton jeder App auf ein anderes Kanalpaar legen möchten.
     audience: Mac-Nutzer mit Mehrkanalgeräten
     technologies:
@@ -1226,7 +1264,9 @@ projects:
     category: Automatisierung
     emoji: ⚙️
     name: decisions
-    description: Eine Sammlung von Entscheidungen mit automatischen Prüfungen für Teams, die mehrere Repositories betreuen.
+    description: >-
+      Jede Datei hält eine Entscheidung fest, die für mehrere Repositories gilt. Wer ein Projekt ändert, kann
+      vorher nachlesen, welche Regeln dafür gelten.
     summary: Eine Sammlung von Entscheidungen mit automatischen Prüfungen für Teams, die mehrere Repositories betreuen.
     audience: Teams mit zusammengehörigen Repositories
     technologies:
@@ -1244,7 +1284,9 @@ projects:
     category: Automatisierung
     emoji: ⚙️
     name: homebrew-tap
-    description: Ein Homebrew-Tap für alle, die Kommandozeilenwerkzeuge von ostendorf-cloud installieren möchten.
+    description: >-
+      Mit jeder Veröffentlichung liefert das jeweilige Werkzeug eine Homebrew-Formel. Bei jeder Änderung der
+      Formel installieren und testen automatische Prüfungen das Werkzeug.
     summary: Ein Homebrew-Tap für alle, die Kommandozeilenwerkzeuge von ostendorf-cloud installieren möchten.
     audience: Menschen, die Homebrew nutzen
     technologies:
@@ -1263,7 +1305,9 @@ projects:
     category: Bibliotheken
     emoji: 📚
     name: accounts-go
-    description: Eine Bibliothek für Go-Teams, die Anmeldung und Browsersitzungen in Anwendungen mit PostgreSQL einbauen.
+    description: >-
+      Go-Anwendungen können Passwörter, Passkeys oder OpenID Connect anbieten und Sitzungen in PostgreSQL
+      speichern. Die Anwendung legt fest, wer sich registrieren darf und wie viele Anmeldeversuche erlaubt sind.
     summary: Eine Bibliothek für Go-Teams, die Anmeldung und Browsersitzungen in Anwendungen mit PostgreSQL einbauen.
     audience: Go-Entwicklungsteams
     technologies:
@@ -1286,7 +1330,9 @@ projects:
     category: Bibliotheken
     emoji: 📚
     name: ai-go
-    description: Eine Go-Bibliothek für Teams, die Claude und OpenAI-kompatible Dienste über dieselbe Schnittstelle ansprechen.
+    description: >-
+      Dieselbe Anfrage in Go funktioniert mit Claude und mit OpenAI-kompatiblen Diensten. Betreiber können die
+      Modellwahl freigeben und Zugangsdaten verschlüsselt in PostgreSQL speichern.
     summary: Eine Go-Bibliothek für Teams, die Claude und OpenAI-kompatible Dienste über dieselbe Schnittstelle ansprechen.
     audience: Go-Entwicklungsteams
     technologies:
@@ -1308,7 +1354,9 @@ projects:
     category: Websites
     emoji: 🌐
     name: me.ostendorf.link
-    description: Eine Linkseite für alle, die sich für Softwareentwicklung oder Veranstaltungstechnik interessieren.
+    description: >-
+      Nuxt erzeugt eigene Linkseiten für Softwareentwicklung und Veranstaltungstechnik auf Deutsch und Englisch.
+      Erst wenn Besucher eine Sprache oder ein Farbschema wählen, merkt sich der Browser die Auswahl.
     summary: Eine Linkseite für alle, die sich für Softwareentwicklung oder Veranstaltungstechnik interessieren.
     audience: Besucherinnen und Besucher der Profilseiten
     technologies:
@@ -1331,7 +1379,9 @@ projects:
     category: Automatisierung
     emoji: ⚙️
     name: scaffold
-    description: Eine Repository-Vorlage mit Einrichtungsskripten für Teams, die ein neues Projekt beginnen.
+    description: >-
+      Ein Skript vergibt den neuen Projektnamen und ersetzt oder entfernt die Dokumentation und die Tests der
+      Vorlage.
     summary: Eine Repository-Vorlage mit Einrichtungsskripten für Teams, die ein neues Projekt beginnen.
     audience: Teams, die ein Repository anlegen
     technologies:
@@ -1349,7 +1399,9 @@ projects:
     category: Automatisierung
     emoji: ⚙️
     name: skills-ostendorf-cloud
-    description: Projektspezifische Anleitungen für Mitwirkende, die bei ostendorf-cloud Programmieragenten einsetzen.
+    description: >-
+      Jede Anleitung nennt den allgemeinen Skill, den sie ergänzt, und erklärt, welche Regeln bei ostendorf-cloud
+      zusätzlich gelten.
     summary: Projektspezifische Anleitungen für Mitwirkende, die bei ostendorf-cloud Programmieragenten einsetzen.
     audience: Mitwirkende bei ostendorf-cloud
     technologies:
@@ -1372,7 +1424,9 @@ projects:
     category: Bibliotheken
     emoji: 📚
     name: enablebanking-go
-    description: Ein Client für Go-Teams, die Kontoinformationen über Enable Banking abrufen.
+    description: >-
+      Nach der Freigabe bei der Bank ruft der Go-Client über Enable Banking Konten, Salden und Umsätze ab.
+      Zahlungen löst er dabei nicht aus.
     summary: Ein Client für Go-Teams, die Kontoinformationen über Enable Banking abrufen.
     audience: Go-Teams mit Bankanbindung
     technologies:
@@ -1394,7 +1448,9 @@ projects:
     category: Automatisierung
     emoji: ⚙️
     name: workflows
-    description: Wiederverwendbare GitHub-Actions-Workflows für Teams, die Prüfungen und Releases projektübergreifend organisieren.
+    description: >-
+      Repositories nutzen gemeinsame Prüfungen in GitHub Actions für Commit-Signaturen, Lizenzhinweise und
+      Rechtschreibung. Jedes Projekt legt über einen Commit fest, welche Fassung des Workflows es nutzt.
     summary: Wiederverwendbare GitHub-Actions-Workflows für Teams, die Prüfungen und Releases projektübergreifend organisieren.
     audience: Repository-Verantwortliche
     technologies:
