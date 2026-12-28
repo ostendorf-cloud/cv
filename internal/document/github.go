@@ -31,7 +31,8 @@ type Refresher struct {
 	log    *slog.Logger
 
 	mu sync.Mutex
-	// enr is the last good enrichment: every repository that was ever looked up successfully.
+	// A rate-limited round keeps completed lookups private until it can finish.
+	pending     cv.Enrichment
 	last, retry time.Time
 }
 
@@ -59,21 +60,29 @@ func (r *Refresher) Refresh(ctx context.Context) {
 		r.log.InfoContext(ctx, "github snapshot age", "seconds", age)
 	}()
 	src := r.source(r.rec)
-	if live, ok := src.(interface {
-		Inventory(context.Context) (map[string]github.Repository, error)
-		RetryAt() time.Time
-	}); ok {
-		defer func() { r.retry = live.RetryAt() }()
+	live, online := src.(*github.Client)
+	r.retry = time.Time{}
+	if online {
 		if _, err := live.Inventory(ctx); err != nil {
+			r.retry = live.RetryAt()
 			r.log.WarnContext(ctx, "github inventory incomplete", "error", err)
 			return
 		}
+		live.Resume(r.pending)
 	}
 	pair := r.store.Pair()
 	fresh := cv.Enrich(ctx, src, r.log, pair["de"], pair["en"])
 	for _, doc := range pair {
 		for _, p := range doc.Projects {
 			if _, ok := fresh.For(p); !ok {
+				if online {
+					r.retry = live.RetryAt()
+					if !r.retry.IsZero() {
+						r.pending = fresh
+					} else {
+						r.pending = nil
+					}
+				}
 				r.log.WarnContext(ctx, "github refresh incomplete", "fresh", len(fresh))
 				return
 			}
@@ -87,6 +96,7 @@ func (r *Refresher) Refresh(ctx context.Context) {
 		r.log.ErrorContext(ctx, "rendering the github data failed", "error", err)
 		return
 	}
+	r.pending = nil
 	r.last = now
 	if m, ok := r.rec.(interface{ Refreshed(time.Time) }); ok {
 		m.Refreshed(now)
@@ -102,15 +112,18 @@ func (r *Refresher) Run(ctx context.Context, interval time.Duration) {
 	if interval <= 0 {
 		return
 	}
-	r.Refresh(ctx)
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-	for {
+	for ctx.Err() == nil {
+		r.Refresh(ctx)
+		r.mu.Lock()
+		delay := interval
+		if !r.retry.IsZero() {
+			delay = max(time.Minute, time.Until(r.retry)+time.Second)
+		}
+		r.mu.Unlock()
 		select {
 		case <-ctx.Done():
 			return
-		case <-ticker.C:
-			r.Refresh(ctx)
+		case <-time.After(delay):
 		}
 	}
 }

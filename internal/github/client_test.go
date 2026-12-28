@@ -480,3 +480,36 @@ func TestPublicInventory(t *testing.T) {
 		}
 	}
 }
+
+func TestResumeAfterRateLimit(t *testing.T) {
+	t.Parallel()
+	const repo = "ostendorf-cloud/tool"
+	const inventory = "/orgs/ostendorf-cloud/repos"
+	const entry = `[{"full_name":"ostendorf-cloud/tool","private":false,"archived":false,"size":1,"language":"Go","topics":[],"pushed_at":"2026-01-01T00:00:00Z"}]`
+	routes := map[string]http.HandlerFunc{
+		inventory:                       body(200, entry),
+		"/repos/" + repo + "/languages": body(200, `{"Go":123}`),
+		"/repos/" + repo + "/releases/latest": func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("X-RateLimit-Remaining", "0")
+			w.Header().Set("Retry-After", "120")
+			w.WriteHeader(http.StatusNotFound)
+		},
+	}
+	c, _ := newClient(t, routes, Config{})
+	if _, err := c.Inventory(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	completed, err := c.Repo(t.Context(), repo)
+	if err != nil || time.Until(c.RetryAt()) < time.Minute {
+		t.Fatalf("rate limit: %v, %v", c.RetryAt(), err)
+	}
+	next, f := newClient(t, routes, Config{})
+	if _, err := next.Inventory(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	next.Resume(map[string]Info{repo: completed})
+	got, err := next.Repo(t.Context(), repo)
+	if err != nil || len(got.Languages) != 1 || f.count() != 1 {
+		t.Errorf("resumed lookup: %v, %v, calls %d", got, err, f.count())
+	}
+}

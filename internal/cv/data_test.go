@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/ostendorf-cloud/cv/internal/github"
 )
 
 // TestRealDataProjects proves what the sites rely on in data/: every project has a name without
@@ -43,5 +45,19 @@ func TestRealDataProjects(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestInventoryDrift(t *testing.T) {
+	t.Parallel()
+	repos := map[string]github.Repository{"ostendorf-cloud/tool": {}}
+	doc := Document{Projects: []ProjectEntry{{ID: "tool", GithubRepo: "ostendorf-cloud/tool"}}}
+	if err := InventoryDrift(repos, doc, doc); err != nil {
+		t.Fatal(err)
+	}
+	stale := Document{Projects: []ProjectEntry{{ID: "old", GithubRepo: "ostendorf-cloud/old"}}}
+	err := InventoryDrift(repos, doc, stale)
+	if err == nil || !strings.Contains(err.Error(), "en missing ostendorf-cloud/tool") || !strings.Contains(err.Error(), "en stale project old") {
+		t.Errorf("drift: %v", err)
 	}
 }

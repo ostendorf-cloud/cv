@@ -183,6 +183,15 @@ func (c *Client) Repo(ctx context.Context, repo string) (Info, error) {
 	}
 	info, err := c.fetch(ctx, repo)
 	if eligible {
+		if err == nil && len(info.Languages) == 0 {
+			info.Omit = true
+		}
+		if err == nil && info.LatestRelease != nil {
+			release := info.LatestRelease
+			if _, dateErr := time.Parse(time.RFC3339, release.PublishedAt); dateErr != nil || !strings.HasPrefix(release.URL, "https://github.com/"+repo+"/releases/tag/") {
+				return Info{}, ErrMalformed
+			}
+		}
 		info.Metadata = &r
 	}
 	c.record(err)
@@ -218,6 +227,9 @@ func (c *Client) fetch(ctx context.Context, repo string) (Info, error) {
 	}
 	info := Info{}
 	for name, n := range raw {
+		if strings.TrimSpace(name) == "" || n <= 0 {
+			return Info{}, ErrMalformed
+		}
 		info.Languages = append(info.Languages, Language{Name: name, Bytes: n})
 	}
 	slices.SortFunc(info.Languages, func(a, b Language) int {
@@ -251,6 +263,9 @@ func (c *Client) get(ctx context.Context, path string, out any) error {
 		return fmt.Errorf("github: get %s: no further calls: %w", path, c.stopped)
 	}
 	if c.calls >= c.max {
+		if c.retry.IsZero() {
+			c.retry = time.Now().Add(time.Hour)
+		}
 		return fmt.Errorf("github: get %s: %w", path, ErrCallBudget)
 	}
 	c.calls++
@@ -298,6 +313,9 @@ func (c *Client) get(ctx context.Context, path string, out any) error {
 	case resp.StatusCode == http.StatusTooManyRequests,
 		resp.StatusCode == http.StatusForbidden && (rateLimitHeaders(resp.Header) || bodyNamesRateLimit(resp.Body)):
 		c.stopped = ErrRateLimited
+		if c.retry.IsZero() {
+			c.retry = time.Now().Add(time.Minute)
+		}
 		return fmt.Errorf("github: get %s: %w", path, ErrRateLimited)
 	default:
 		return fmt.Errorf("github: get %s: %w: %d", path, ErrUnexpectedStatus, resp.StatusCode)
@@ -396,8 +414,11 @@ func (c *Client) observeHeaders(h http.Header, status int) {
 	c.next = strings.Contains(h.Get("Link"), `rel="next"`)
 	if h.Get("X-RateLimit-Remaining") == "0" || status == 429 || h.Get("Retry-After") != "" {
 		c.stopped = ErrRateLimited
+		c.retry = time.Now().Add(time.Minute)
 		if reset, err := strconv.ParseInt(h.Get("X-RateLimit-Reset"), 10, 64); err == nil {
-			c.retry = time.Unix(reset, 0)
+			if at := time.Unix(reset, 0); at.After(time.Now()) {
+				c.retry = at
+			}
 		}
 		if seconds, err := strconv.Atoi(h.Get("Retry-After")); err == nil {
 			if after := time.Now().Add(time.Duration(seconds) * time.Second); after.After(c.retry) {
@@ -406,5 +427,20 @@ func (c *Client) observeHeaders(h http.Header, status int) {
 		} else if date, err := http.ParseTime(h.Get("Retry-After")); err == nil && date.After(c.retry) {
 			c.retry = date
 		}
+	}
+}
+
+// Resume seeds a new window with successful lookups from a paused round.
+// Always take eligibility, license and topics from the new public listing.
+func (c *Client) Resume(pending map[string]Info) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for repo, info := range pending {
+		current, ok := c.inventory[repo]
+		if !ok || info.Metadata == nil || !current.PushedAt.Equal(info.Metadata.PushedAt) {
+			continue
+		}
+		info.Metadata = &current
+		c.cache[repo] = result{info: info}
 	}
 }
