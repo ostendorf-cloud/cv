@@ -543,7 +543,9 @@ func TestSkillLevelsSettingPicksThePDFs(t *testing.T) {
 	t.Parallel()
 	dir := writePDFDir(t, map[string]string{
 		"cv.de.pdf": "%PDF-1.7 de", "cv.en.pdf": "%PDF-1.7 en",
-		"skill-levels/cv.de.pdf": "%PDF-1.7 de levels", "skill-levels/cv.en.pdf": "%PDF-1.7 en levels",
+		"no-contact/cv.en.pdf":              "%PDF-1.7 safe",
+		"no-contact/skill-levels/cv.en.pdf": "%PDF-1.7 safe levels",
+		"skill-levels/cv.de.pdf":            "%PDF-1.7 de levels", "skill-levels/cv.en.pdf": "%PDF-1.7 en levels",
 	})
 
 	tests := map[string]struct {
@@ -563,6 +565,24 @@ func TestSkillLevelsSettingPicksThePDFs(t *testing.T) {
 			_ = resp.Body.Close()
 			if string(body) != tc.want {
 				t.Errorf("GET /v1/cv.pdf?lang=en = %d %q, want %q", resp.StatusCode, body, tc.want)
+			}
+			for query, want := range map[string]string{
+				"contact=false&skill_levels=false": "%PDF-1.7 safe",
+				"contact=false&skill_levels=true":  "%PDF-1.7 safe levels",
+				"contact=true&skill_levels=false":  "%PDF-1.7 en",
+				"contact=true&skill_levels=true":   "%PDF-1.7 en levels",
+			} {
+				resp = p.get(t, p.api, "/v1/cv.pdf?lang=en&"+query)
+				body, _ = io.ReadAll(resp.Body)
+				_ = resp.Body.Close()
+				if string(body) != want {
+					t.Errorf("%s returned %d, want %q", query, resp.StatusCode, want)
+				}
+			}
+			resp = p.get(t, p.api, "/v1/cv.pdf?lang=de&contact=false")
+			_ = resp.Body.Close()
+			if resp.StatusCode != http.StatusServiceUnavailable {
+				t.Errorf("missing variant returned %d", resp.StatusCode)
 			}
 			// The setting changes the PDF only.
 			resp = p.get(t, p.api, "/v1/cv?lang=en")

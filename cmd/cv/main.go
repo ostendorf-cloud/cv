@@ -94,7 +94,7 @@ func command(stdout, stderr io.Writer) *cobra.Command {
 
 	var pdfDir, pdfOut, typst, photo string
 	var typstTimeout time.Duration
-	var skillLevels bool
+	var skillLevels, omitContact bool
 	renderPDF := &cobra.Command{
 		Use:   "pdf",
 		Short: "Write cv.de.pdf and cv.en.pdf",
@@ -110,7 +110,7 @@ func command(stdout, stderr io.Writer) *cobra.Command {
 			}
 			return runRenderPDF(cmd.Context(), stdout, pdfOptions{
 				dir: pdfDir, out: pdfOut, typst: typst, photo: photo, timeout: typstTimeout,
-				skillLevels: skillLevels,
+				skillLevels: skillLevels, omitContact: omitContact,
 			})
 		},
 	}
@@ -119,6 +119,7 @@ func command(stdout, stderr io.Writer) *cobra.Command {
 	renderPDF.Flags().StringVar(&typst, "typst", "typst", "the typst binary")
 	renderPDF.Flags().StringVar(&photo, "photo", "assets/portrait.jpg", "JPEG portrait of the header, empty for none")
 	renderPDF.Flags().DurationVar(&typstTimeout, "typst-timeout", time.Minute, "how long one typst compile may run")
+	renderPDF.Flags().BoolVar(&omitContact, "omit-contact", false, "omit the contact block from both PDFs")
 	renderPDF.Flags().BoolVar(&skillLevels, "skill-levels", false, "print the level of every skill")
 	render.AddCommand(renderPDF)
 
@@ -178,9 +179,9 @@ func runRenderJSON(stdout io.Writer, dir, out string) error {
 
 // pdfOptions are the settings of `render pdf`.
 type pdfOptions struct {
-	dir, out, typst, photo string
-	timeout                time.Duration
-	skillLevels            bool
+	dir, out, typst, photo   string
+	timeout                  time.Duration
+	skillLevels, omitContact bool
 }
 
 // runRenderPDF renders both languages before it writes either, so a failure leaves no half set.
@@ -200,7 +201,7 @@ func runRenderPDF(ctx context.Context, stdout io.Writer, opts pdfOptions) error 
 	now := time.Now().UTC()
 	rendered := make(map[string][]byte, len(cv.Languages))
 	for _, lang := range cv.Languages {
-		source, err := cv.RenderTypst(docs[lang], lang, cv.TypstOptions{Now: now, Photo: photo != nil, SkillLevels: opts.skillLevels})
+		source, err := cv.RenderTypst(docs[lang], lang, cv.TypstOptions{Now: now, Photo: photo != nil, SkillLevels: opts.skillLevels, OmitContact: opts.omitContact})
 		if err != nil {
 			return err
 		}

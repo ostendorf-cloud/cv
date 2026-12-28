@@ -11,7 +11,6 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
-	"path/filepath"
 	"sync"
 	"syscall"
 
@@ -103,10 +102,7 @@ func serve(ctx context.Context, logger *slog.Logger, cfg config.Config) error {
 	}
 	logger.InfoContext(ctx, "documents rendered", "data_dir", cfg.DataDir)
 	pdfDir := cfg.PDFDir
-	if cfg.ShowSkillLevels {
-		pdfDir = filepath.Join(pdfDir, cv.SkillLevelsDir)
-	}
-	missing, err := store.LoadPDFs(pdfDir)
+	missing, err := store.LoadPDFVariants(pdfDir, cfg.ShowSkillLevels)
 	if err != nil {
 		return err
 	}

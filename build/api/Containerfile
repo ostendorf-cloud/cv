@@ -36,6 +36,8 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
     && mise exec typst -- /out/cv render pdf --dir data --out /out/pdf --photo assets/portrait.jpg \
     && mise exec typst -- /out/cv render pdf --dir data --out /out/pdf/skill-levels --photo assets/portrait.jpg \
         --skill-levels \
+    && mise exec typst -- /out/cv render pdf --out /out/pdf/no-contact --omit-contact \
+    && mise exec typst -- /out/cv render pdf --out /out/pdf/no-contact/skill-levels --omit-contact --skill-levels \
     && chmod -R a+rX /out/pdf
 
 FROM scratch

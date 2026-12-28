@@ -78,7 +78,7 @@ func (h *Handlers) GetCvPdf(_ context.Context, request gen.GetCvPdfRequestObject
 	if !slices.Contains(cv.Languages, lang) {
 		return nil, problem.ErrInvalidLanguage
 	}
-	doc, ok := h.store.GetPDF(lang)
+	doc, ok := h.store.pdf(lang, request.Params.Contact, request.Params.SkillLevels)
 	if !ok {
 		h.observePDF(lang, metrics.ResultUnavailable)
 		return nil, problem.ErrPDFUnavailable

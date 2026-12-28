@@ -225,6 +225,8 @@ type TypstOptions struct {
 	// SkillLevels prints the level of every skill. The levels of languages
 	// print without it too.
 	SkillLevels bool
+	// OmitContact removes the whole contact block before template execution.
+	OmitContact bool
 }
 
 // RenderTypst renders doc, the data file of language lang, as typst source.
@@ -307,6 +309,9 @@ func buildPDFData(doc Document, l labels, opts TypstOptions) (pdfData, error) {
 		PhotoFile: PhotoFileName,
 	}
 
+	if opts.OmitContact {
+		doc.Contact = Contact{}
+	}
 	info, err := infoRow(doc, l)
 	if err != nil {
 		return pdfData{}, err
