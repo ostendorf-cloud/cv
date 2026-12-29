@@ -45,7 +45,7 @@ paths:
         - name: If-None-Match
           in: header
           required: false
-          description: The `ETag` of a copy the client holds.
+          description: A comma-separated list of entity tags, which may span multiple field lines, or `*`.
           schema: { type: string }
           example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
       responses:
@@ -83,7 +83,7 @@ paths:
         - name: If-None-Match
           in: header
           required: false
-          description: The `ETag` of a copy the client holds.
+          description: A comma-separated list of entity tags, which may span multiple field lines, or `*`.
           schema: { type: string }
           example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
       responses:
@@ -172,7 +172,7 @@ paths:
         - name: If-None-Match
           in: header
           required: false
-          description: The `ETag` of a copy the client holds.
+          description: A comma-separated list of entity tags, which may span multiple field lines, or `*`.
           schema: { type: string }
           example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
       responses:
@@ -210,7 +210,7 @@ paths:
         - name: If-None-Match
           in: header
           required: false
-          description: The `ETag` of a copy the client holds.
+          description: A comma-separated list of entity tags, which may span multiple field lines, or `*`.
           schema: { type: string }
           example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
       responses:
@@ -279,7 +279,7 @@ paths:
         - name: If-None-Match
           in: header
           required: false
-          description: The `ETag` of a copy the client holds.
+          description: A comma-separated list of entity tags, which may span multiple field lines, or `*`.
           schema: { type: string }
           example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
       responses:
@@ -331,7 +331,7 @@ paths:
         - name: If-None-Match
           in: header
           required: false
-          description: The `ETag` of a copy the client holds.
+          description: A comma-separated list of entity tags, which may span multiple field lines, or `*`.
           schema: { type: string }
           example: '"3f0c1d2e4a5b6c7d8e9f001122334455"'
       responses:

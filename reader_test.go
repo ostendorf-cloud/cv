@@ -4,11 +4,14 @@ package cv_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -239,5 +242,156 @@ func TestRunRecoversBeforeFirstInterval(t *testing.T) {
 				return
 			}
 		}
+	}
+}
+
+type observedTransport struct {
+	reading chan struct{}
+	cause   error
+}
+
+func (tr observedTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	resp, err := http.DefaultTransport.RoundTrip(req)
+	if err == nil && resp.Header.Get("X-Stall") == "yes" {
+		resp.Body = &observedBody{ReadCloser: resp.Body, reading: tr.reading, cause: tr.cause}
+	}
+	return resp, err
+}
+
+type observedBody struct {
+	io.ReadCloser
+	reading chan struct{}
+	cause   error
+}
+
+func (b *observedBody) Read(p []byte) (int, error) {
+	if b.reading != nil {
+		close(b.reading)
+		b.reading = nil
+	}
+	if b.cause != nil {
+		return 0, fmt.Errorf("private details: %w", b.cause)
+	}
+	return b.ReadCloser.Read(p)
+}
+
+func TestRefreshBodyFailure(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name    string
+		cause   error
+		message string
+	}{
+		{"wrapped cancel", context.Canceled, ""},
+		{"wrapped deadline", context.DeadlineExceeded, ""},
+		{"cancel", context.Canceled, ""},
+		{"deadline", context.DeadlineExceeded, ""},
+		{"disconnect", nil, "cv: upstream response read failed"},
+		{"empty", nil, "cv: invalid response size"},
+		{"oversize", nil, "cv: invalid response size"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			var fail atomic.Bool
+			upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if fail.Load() {
+					switch tc.name {
+					case "wrapped cancel", "wrapped deadline":
+						w.Header().Set("X-Stall", "yes")
+						w.WriteHeader(200)
+					case "cancel", "deadline":
+						w.Header().Set("Content-Length", "100")
+						w.Header().Set("X-Stall", "yes")
+						w.WriteHeader(200)
+						if err := http.NewResponseController(w).Flush(); err != nil {
+							t.Error(err)
+							return
+						}
+						<-r.Context().Done()
+					case "disconnect":
+						w.Header().Set("Content-Length", "100")
+						_, _ = io.WriteString(w, "private details")
+					case "oversize":
+						_, _ = io.WriteString(w, strings.Repeat("x", 16<<20+1))
+					case "empty":
+						w.WriteHeader(200)
+					}
+					return
+				}
+				switch r.URL.Path {
+				case "/v1/cv":
+					lang := "de"
+					if r.URL.Query().Get("lang") == "en" {
+						lang = "en"
+					}
+					_, _ = fmt.Fprintf(w, `{"language":%q,"schema_version":1,"projects":[]}`, lang)
+				case "/v1/projects":
+					_, _ = io.WriteString(w, `{"items":[],"refreshed_at":null}`)
+				default:
+					http.NotFound(w, r)
+				}
+			}))
+			t.Cleanup(upstream.Close)
+			cfg := testConfig(t, upstream.URL)
+			cfg.PDF = false
+			reader, err := cv.NewReader(cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			reading := make(chan struct{})
+			tr := observedTransport{reading: reading}
+			if strings.HasPrefix(tc.name, "wrapped") {
+				tr.cause = tc.cause
+			}
+			cv.SetTestTransport(reader, tr)
+			if err := reader.Refresh(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			before, ok := reader.Snapshot("de")
+			if !ok {
+				t.Fatal("missing initial snapshot")
+			}
+			fail.Store(true)
+			ctx := t.Context()
+			var cancel context.CancelFunc
+			if tc.cause != nil && tr.cause == nil {
+				ctx, cancel = context.WithTimeout(ctx, time.Second)
+				defer cancel()
+			}
+			result := make(chan error, 1)
+			go func() { result <- reader.Refresh(ctx) }()
+			if cancel != nil {
+				select {
+				case <-reading:
+					if ctx.Err() != nil {
+						t.Fatal("deadline before body read")
+					}
+					if errors.Is(tc.cause, context.Canceled) {
+						cancel()
+					}
+				case err := <-result:
+					t.Fatalf("returned before body read: %v", err)
+				}
+			}
+			err = <-result
+			if tc.cause != nil {
+				if tr.cause != nil && ctx.Err() != nil {
+					t.Fatal(ctx.Err())
+				}
+				if !errors.Is(err, tc.cause) || err.Error() != "/cv?lang=de: "+tc.cause.Error() {
+					t.Errorf("want %v, got %v", tc.cause, err)
+				}
+			} else if err == nil || err.Error() != "/cv?lang=de: "+tc.message {
+				t.Errorf("want %q, got %v", tc.message, err)
+			}
+			after, ok := reader.Snapshot("de")
+			if !ok || !reflect.DeepEqual(before, after) {
+				t.Error("failed refresh changed snapshot")
+			}
+			fail.Store(false)
+			if err := reader.Refresh(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }

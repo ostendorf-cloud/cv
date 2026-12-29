@@ -174,6 +174,9 @@ func authorize(verify func(string) bool) Middleware {
 					WriteProblem(w, r, &Error{Code: gen.Unauthorized, Title: "Unauthorized"})
 					return
 				}
+				if tags := r.Header.Values("If-None-Match"); len(tags) > 1 {
+					r.Header.Set("If-None-Match", strings.Join(tags, ", "))
+				}
 			}
 			next.ServeHTTP(w, r)
 		})

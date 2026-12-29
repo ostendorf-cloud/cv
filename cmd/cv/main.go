@@ -169,7 +169,7 @@ func runValidate(stdout io.Writer, dir string) error {
 	return err
 }
 
-// runRenderJSON renders both languages before it writes either, so a failure leaves no half set.
+// runRenderJSON renders both languages before opening either output.
 func runRenderJSON(stdout io.Writer, dir, out string) error {
 	de, en, err := load(dir)
 	if err != nil {
@@ -184,19 +184,7 @@ func runRenderJSON(stdout io.Writer, dir, out string) error {
 		}
 		rendered[lang] = data
 	}
-	if err := os.MkdirAll(out, 0o750); err != nil {
-		return fmt.Errorf("cv: %w", err)
-	}
-	for _, lang := range cv.Languages {
-		path := filepath.Join(out, cv.JSONFileName(lang))
-		if err := os.WriteFile(path, rendered[lang], 0o600); err != nil {
-			return fmt.Errorf("cv: %w", err)
-		}
-		if _, err := fmt.Fprintln(stdout, path); err != nil {
-			return err
-		}
-	}
-	return nil
+	return writePair(stdout, out, cv.JSONFileName, rendered)
 }
 
 // pdfOptions are the settings of `render pdf`.
@@ -206,7 +194,7 @@ type pdfOptions struct {
 	skillLevels, omitContact bool
 }
 
-// runRenderPDF renders both languages before it writes either, so a failure leaves no half set.
+// runRenderPDF renders both languages before opening either output.
 // The expiry of a certificate and the date of the footer are judged at the time of the run.
 func runRenderPDF(ctx context.Context, stdout io.Writer, opts pdfOptions) error {
 	de, en, err := load(opts.dir)
@@ -235,17 +223,82 @@ func runRenderPDF(ctx context.Context, stdout io.Writer, opts pdfOptions) error 
 		}
 		rendered[lang] = pdf
 	}
-	if err := os.MkdirAll(opts.out, 0o750); err != nil {
+	return writePair(stdout, opts.out, cv.PDFFileName, rendered)
+}
+
+// writePair opens both files before changing either. A later I/O error can
+// leave partial output, so report paths only after both files close.
+func writePair(stdout io.Writer, out string, filename func(string) string, rendered map[string][]byte) error {
+	if err := os.MkdirAll(out, 0o750); err != nil {
 		return fmt.Errorf("cv: %w", err)
 	}
+	var files []*os.File
+	var created []*os.File
 	for _, lang := range cv.Languages {
-		path := filepath.Join(opts.out, cv.PDFFileName(lang))
-		if err := os.WriteFile(path, rendered[lang], 0o600); err != nil {
+		path := filepath.Join(out, filename(lang))
+		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // The operator chooses the output directory.
+		if errors.Is(err, os.ErrExist) {
+			f, err = os.OpenFile(path, os.O_WRONLY, 0) //nolint:gosec // The operator chooses the output directory.
+		} else if err == nil {
+			created = append(created, f)
+		}
+		if err != nil {
+			for _, file := range created {
+				err = errors.Join(err, removeCreated(file))
+			}
+			for _, file := range files {
+				err = errors.Join(err, file.Close())
+			}
 			return fmt.Errorf("cv: %w", err)
 		}
-		if _, err := fmt.Fprintln(stdout, path); err != nil {
+		files = append(files, f)
+	}
+	var err error
+	for i, file := range files {
+		if err == nil {
+			err = overwrite(file, rendered[cv.Languages[i]])
+		}
+		err = errors.Join(err, file.Close())
+	}
+	if err != nil {
+		return fmt.Errorf("cv: %w", err)
+	}
+	for _, file := range files {
+		if _, err := fmt.Fprintln(stdout, file.Name()); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+func removeCreated(file *os.File) error {
+	original, err := file.Stat()
+	if err != nil {
+		return err
+	}
+	current, err := os.Lstat(file.Name())
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if !os.SameFile(original, current) {
+		return nil
+	}
+	return os.Remove(file.Name())
+}
+
+func overwrite(file *os.File, data []byte) error {
+	info, err := file.Stat()
+	if err != nil {
+		return err
+	}
+	if info.Mode().IsRegular() {
+		if err := file.Truncate(0); err != nil {
+			return err
+		}
+	}
+	_, err = file.Write(data)
+	return err
 }

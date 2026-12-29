@@ -81,3 +81,8 @@ func TestPublishedInventory(t *testing.T) {
 		t.Errorf("%d upstream calls, want 7", calls.Load())
 	}
 }
+
+func TestProjectsSplitETags(t *testing.T) {
+	t.Parallel()
+	checkSplitETags(t, newFixture(t, nil), "/v1/projects?lang=en")
+}

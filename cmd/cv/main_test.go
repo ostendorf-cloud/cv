@@ -171,3 +171,134 @@ func TestRenderJSON(t *testing.T) {
 		}
 	})
 }
+
+func TestValidateSecondDocument(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	for _, name := range []string{"cv.de.yaml", "cv.en.yaml"} {
+		data := read(t, filepath.Join("testdata/valid-pair", name))
+		if name == "cv.en.yaml" {
+			data += "\n---\nunknown_second_document: true\n"
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	code, _, stderr := run(t, "validate", "--dir", dir)
+	if code != 1 || !strings.Contains(stderr, "cv.en.yaml") || !strings.Contains(stderr, "second document") {
+		t.Fatalf("code %d, stderr %q", code, stderr)
+	}
+}
+
+func TestRenderJSONOpenFailure(t *testing.T) {
+	t.Parallel()
+	checkRenderOpenFailure(t, "json")
+}
+
+func checkRenderOpenFailure(t *testing.T, format string, extra ...string) {
+	t.Helper()
+	for _, state := range []string{"absent", "existing"} {
+		t.Run(state, func(t *testing.T) {
+			t.Parallel()
+			out := t.TempDir()
+			de, en := filepath.Join(out, "cv.de."+format), filepath.Join(out, "cv.en."+format)
+			args := append([]string{"render", format, "--dir", "testdata/render-pair", "--out", out}, extra...)
+			if err := os.Mkdir(en, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			mode := os.FileMode(0o600)
+			if state == "existing" {
+				mode = 0o700
+				if err := os.WriteFile(de, []byte("original"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Chmod(de, mode); err != nil {
+					t.Fatal(err)
+				}
+			}
+			code, stdout, stderr := run(t, args...)
+			if code != 1 || stdout != "" || !strings.Contains(stderr, en) {
+				t.Errorf("code %d, stdout %q, stderr %q", code, stdout, stderr)
+			}
+			if state == "absent" {
+				if _, err := os.Stat(de); !os.IsNotExist(err) {
+					t.Errorf("German file left behind: %v", err)
+				}
+			} else if read(t, de) != "original" {
+				t.Error("German file overwritten")
+			}
+			if err := os.Remove(en); err != nil {
+				t.Fatal(err)
+			}
+			want := map[string]string{}
+			for round := range 2 {
+				code, stdout, stderr = run(t, args...)
+				if code != 0 || stdout != de+"\n"+en+"\n" || stderr != "" {
+					t.Fatalf("retry code %d, stdout %q, stderr %q", code, stdout, stderr)
+				}
+				for path, perm := range map[string]os.FileMode{de: mode, en: 0o600} {
+					info, err := os.Stat(path)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if info.Mode().Perm() != perm {
+						t.Errorf("%s mode %o, want %o", path, info.Mode().Perm(), perm)
+					}
+					got := read(t, path)
+					if round == 0 {
+						want[path] = got
+						if err := os.WriteFile(path, []byte(got+"trailing bytes"), 0o600); err != nil {
+							t.Fatal(err)
+						}
+					} else if got == "" || got != want[path] {
+						t.Errorf("incorrect overwrite of %s", path)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestRenderLateFailure(t *testing.T) {
+	t.Parallel()
+	if _, err := os.Stat("/dev/full"); err != nil {
+		return
+	}
+	out := t.TempDir()
+	en := filepath.Join(out, "cv.en.json")
+	if err := os.Symlink("/dev/full", en); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, "render", "json", "--dir", "testdata/render-pair", "--out", out)
+	if code != 1 || stdout != "" || !strings.Contains(stderr, en) {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+}
+
+func TestWritePairKeepsReplacement(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	first := filepath.Join(dir, "de")
+	second := filepath.Join(dir, "en")
+	if err := os.Mkdir(second, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	filename := func(lang string) string {
+		if lang == "en" {
+			if err := os.Rename(first, first+".old"); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(first, []byte("replacement"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return lang
+	}
+	var stdout bytes.Buffer
+	if err := writePair(&stdout, dir, filename, nil); err == nil || !strings.Contains(err.Error(), second) {
+		t.Fatalf("expected open failure for %s, got %v", second, err)
+	}
+	if got := read(t, first); got != "replacement" {
+		t.Fatalf("replacement = %q", got)
+	}
+}
