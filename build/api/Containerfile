@@ -21,7 +21,7 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
     -o /out/cvd ./cmd/cvd
 
 # The mise binary, pinned by version and digest. It installs the typst of mise.toml.
-FROM jdxcode/mise:2026.12.14@sha256:68ceb7211167d149314203a33d18f004085412d61b0187b2923b564b43586ea7 AS mise
+FROM jdxcode/mise:2026.12.16@sha256:56408e625c655ac0a9ae581fbfc88f986ac84c2493baa4ece90601d526d872e9 AS mise
 
 # The PDFs are rendered here, once, when the image is built, without and with skill levels. typst
 # stays in this stage. A failed render fails the build. The command writes its files for the owner
