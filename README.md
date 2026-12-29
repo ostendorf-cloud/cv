@@ -35,6 +35,8 @@ The websites `ostendorf.dev` and `simon-ostendorf.de` copy the rendered JSON at 
 
 ## 📚 Project data
 
+`cv render json` and `cv render pdf` render both languages before opening the output files. If either file fails to open, the command removes files it just created and leaves existing files unchanged. A later error during truncation, writing or closing can leave partial output. The command prints the German path followed by the English path only after both files close successfully.
+
 `cv render json` works offline. It includes the checked-in releases and the same project fields as `GET /v1/projects?lang=en`. The latter returns `items` and `refreshed_at` only. Filter by `category_id` (apps, tools, libraries, automation or sites) and display the translated `category` and `audience`. The curated technologies describe the stack. GitHub languages count bytes. Treat Elastic-2.0 projects as source available.
 
 `cv drift` checks the public inventory against both files and exits nonzero on differences or incomplete results. Review code and licenses before adding projects. Archived, empty and old repositories are excluded. The service refreshes in the background. Until a complete refresh, `refreshed_at` is null and `cvd_github_refresh_age_seconds` is -1. Failed rounds preserve both languages and the last success time in memory. Restarting restores the pinned data.

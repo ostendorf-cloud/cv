@@ -189,3 +189,88 @@ func TestValidateSecondDocument(t *testing.T) {
 		t.Fatalf("code %d, stderr %q", code, stderr)
 	}
 }
+
+func TestRenderJSONOpenFailure(t *testing.T) {
+	t.Parallel()
+	checkRenderOpenFailure(t, "json")
+}
+
+func checkRenderOpenFailure(t *testing.T, format string, extra ...string) {
+	t.Helper()
+	for _, state := range []string{"absent", "existing"} {
+		t.Run(state, func(t *testing.T) {
+			t.Parallel()
+			out := t.TempDir()
+			de, en := filepath.Join(out, "cv.de."+format), filepath.Join(out, "cv.en."+format)
+			args := append([]string{"render", format, "--dir", "testdata/render-pair", "--out", out}, extra...)
+			if err := os.Mkdir(en, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			mode := os.FileMode(0o600)
+			if state == "existing" {
+				mode = 0o700
+				if err := os.WriteFile(de, []byte("original"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Chmod(de, mode); err != nil {
+					t.Fatal(err)
+				}
+			}
+			code, stdout, stderr := run(t, args...)
+			if code != 1 || stdout != "" || !strings.Contains(stderr, en) {
+				t.Errorf("code %d, stdout %q, stderr %q", code, stdout, stderr)
+			}
+			if state == "absent" {
+				if _, err := os.Stat(de); !os.IsNotExist(err) {
+					t.Errorf("German file left behind: %v", err)
+				}
+			} else if read(t, de) != "original" {
+				t.Error("German file overwritten")
+			}
+			if err := os.Remove(en); err != nil {
+				t.Fatal(err)
+			}
+			want := map[string]string{}
+			for round := range 2 {
+				code, stdout, stderr = run(t, args...)
+				if code != 0 || stdout != de+"\n"+en+"\n" || stderr != "" {
+					t.Fatalf("retry code %d, stdout %q, stderr %q", code, stdout, stderr)
+				}
+				for path, perm := range map[string]os.FileMode{de: mode, en: 0o600} {
+					info, err := os.Stat(path)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if info.Mode().Perm() != perm {
+						t.Errorf("%s mode %o, want %o", path, info.Mode().Perm(), perm)
+					}
+					got := read(t, path)
+					if round == 0 {
+						want[path] = got
+						if err := os.WriteFile(path, []byte(got+"trailing bytes"), 0o600); err != nil {
+							t.Fatal(err)
+						}
+					} else if got == "" || got != want[path] {
+						t.Errorf("incorrect overwrite of %s", path)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestRenderLateFailure(t *testing.T) {
+	t.Parallel()
+	if _, err := os.Stat("/dev/full"); err != nil {
+		return
+	}
+	out := t.TempDir()
+	en := filepath.Join(out, "cv.en.json")
+	if err := os.Symlink("/dev/full", en); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, "render", "json", "--dir", "testdata/render-pair", "--out", out)
+	if code != 1 || stdout != "" || !strings.Contains(stderr, en) {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+}

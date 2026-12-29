@@ -226,3 +226,8 @@ func readFile(t *testing.T, path string) string {
 	}
 	return string(data)
 }
+
+func TestRenderPDFOpenFailure(t *testing.T) {
+	t.Parallel()
+	checkRenderOpenFailure(t, "pdf", "--typst", fakeTypst(t, copySource), "--photo=")
+}
