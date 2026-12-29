@@ -245,12 +245,15 @@ func TestRunRecoversBeforeFirstInterval(t *testing.T) {
 	}
 }
 
-type observedTransport struct{ reading chan struct{} }
+type observedTransport struct {
+	reading chan struct{}
+	cause   error
+}
 
 func (tr observedTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	resp, err := http.DefaultTransport.RoundTrip(req)
 	if err == nil && resp.Header.Get("X-Stall") == "yes" {
-		resp.Body = &observedBody{ReadCloser: resp.Body, reading: tr.reading}
+		resp.Body = &observedBody{ReadCloser: resp.Body, reading: tr.reading, cause: tr.cause}
 	}
 	return resp, err
 }
@@ -258,12 +261,16 @@ func (tr observedTransport) RoundTrip(req *http.Request) (*http.Response, error)
 type observedBody struct {
 	io.ReadCloser
 	reading chan struct{}
+	cause   error
 }
 
 func (b *observedBody) Read(p []byte) (int, error) {
 	if b.reading != nil {
 		close(b.reading)
 		b.reading = nil
+	}
+	if b.cause != nil {
+		return 0, fmt.Errorf("private details: %w", b.cause)
 	}
 	return b.ReadCloser.Read(p)
 }
@@ -275,6 +282,8 @@ func TestRefreshBodyFailure(t *testing.T) {
 		cause   error
 		message string
 	}{
+		{"wrapped cancel", context.Canceled, ""},
+		{"wrapped deadline", context.DeadlineExceeded, ""},
 		{"cancel", context.Canceled, ""},
 		{"deadline", context.DeadlineExceeded, ""},
 		{"disconnect", nil, "cv: upstream response read failed"},
@@ -287,6 +296,9 @@ func TestRefreshBodyFailure(t *testing.T) {
 			upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if fail.Load() {
 					switch tc.name {
+					case "wrapped cancel", "wrapped deadline":
+						w.Header().Set("X-Stall", "yes")
+						w.WriteHeader(200)
 					case "cancel", "deadline":
 						w.Header().Set("Content-Length", "100")
 						w.Header().Set("X-Stall", "yes")
@@ -327,7 +339,11 @@ func TestRefreshBodyFailure(t *testing.T) {
 				t.Fatal(err)
 			}
 			reading := make(chan struct{})
-			cv.SetTestTransport(reader, observedTransport{reading})
+			tr := observedTransport{reading: reading}
+			if strings.HasPrefix(tc.name, "wrapped") {
+				tr.cause = tc.cause
+			}
+			cv.SetTestTransport(reader, tr)
 			if err := reader.Refresh(t.Context()); err != nil {
 				t.Fatal(err)
 			}
@@ -338,13 +354,13 @@ func TestRefreshBodyFailure(t *testing.T) {
 			fail.Store(true)
 			ctx := t.Context()
 			var cancel context.CancelFunc
-			if tc.cause != nil {
+			if tc.cause != nil && tr.cause == nil {
 				ctx, cancel = context.WithTimeout(ctx, time.Second)
 				defer cancel()
 			}
 			result := make(chan error, 1)
 			go func() { result <- reader.Refresh(ctx) }()
-			if tc.cause != nil {
+			if cancel != nil {
 				select {
 				case <-reading:
 					if ctx.Err() != nil {
@@ -359,7 +375,10 @@ func TestRefreshBodyFailure(t *testing.T) {
 			}
 			err = <-result
 			if tc.cause != nil {
-				if !errors.Is(err, tc.cause) {
+				if tr.cause != nil && ctx.Err() != nil {
+					t.Fatal(ctx.Err())
+				}
+				if !errors.Is(err, tc.cause) || err.Error() != "/cv?lang=de: "+tc.cause.Error() {
 					t.Errorf("want %v, got %v", tc.cause, err)
 				}
 			} else if err == nil || err.Error() != "/cv?lang=de: "+tc.message {

@@ -193,6 +193,12 @@ func (r *Reader) fetch(ctx context.Context, path string, previous resource) (res
 		if ctx.Err() != nil {
 			return resource{}, ctx.Err()
 		}
+		if errors.Is(err, context.Canceled) {
+			return resource{}, context.Canceled
+		}
+		if errors.Is(err, context.DeadlineExceeded) {
+			return resource{}, context.DeadlineExceeded
+		}
 		return resource{}, errors.New("cv: upstream response read failed")
 	}
 	if len(body) == 0 || len(body) > limit {
