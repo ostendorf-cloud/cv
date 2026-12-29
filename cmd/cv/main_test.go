@@ -274,3 +274,31 @@ func TestRenderLateFailure(t *testing.T) {
 		t.Fatalf("code %d, stdout %q, stderr %q", code, stdout, stderr)
 	}
 }
+
+func TestWritePairKeepsReplacement(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	first := filepath.Join(dir, "de")
+	second := filepath.Join(dir, "en")
+	if err := os.Mkdir(second, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	filename := func(lang string) string {
+		if lang == "en" {
+			if err := os.Rename(first, first+".old"); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(first, []byte("replacement"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return lang
+	}
+	var stdout bytes.Buffer
+	if err := writePair(&stdout, dir, filename, nil); err == nil || !strings.Contains(err.Error(), second) {
+		t.Fatalf("expected open failure for %s, got %v", second, err)
+	}
+	if got := read(t, first); got != "replacement" {
+		t.Fatalf("replacement = %q", got)
+	}
+}

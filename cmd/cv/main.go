@@ -233,21 +233,21 @@ func writePair(stdout io.Writer, out string, filename func(string) string, rende
 		return fmt.Errorf("cv: %w", err)
 	}
 	var files []*os.File
-	var created []string
+	var created []*os.File
 	for _, lang := range cv.Languages {
 		path := filepath.Join(out, filename(lang))
 		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // The operator chooses the output directory.
 		if errors.Is(err, os.ErrExist) {
 			f, err = os.OpenFile(path, os.O_WRONLY, 0) //nolint:gosec // The operator chooses the output directory.
 		} else if err == nil {
-			created = append(created, path)
+			created = append(created, f)
 		}
 		if err != nil {
+			for _, file := range created {
+				err = errors.Join(err, removeCreated(file))
+			}
 			for _, file := range files {
 				err = errors.Join(err, file.Close())
-			}
-			for _, name := range created {
-				err = errors.Join(err, os.Remove(name))
 			}
 			return fmt.Errorf("cv: %w", err)
 		}
@@ -269,6 +269,24 @@ func writePair(stdout io.Writer, out string, filename func(string) string, rende
 		}
 	}
 	return nil
+}
+
+func removeCreated(file *os.File) error {
+	original, err := file.Stat()
+	if err != nil {
+		return err
+	}
+	current, err := os.Lstat(file.Name())
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if !os.SameFile(original, current) {
+		return nil
+	}
+	return os.Remove(file.Name())
 }
 
 func overwrite(file *os.File, data []byte) error {
