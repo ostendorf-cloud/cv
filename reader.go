@@ -189,7 +189,13 @@ func (r *Reader) fetch(ctx context.Context, path string, previous resource) (res
 	}
 	const limit = 16 << 20
 	body, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
-	if err != nil || len(body) == 0 || len(body) > limit {
+	if err != nil {
+		if ctx.Err() != nil {
+			return resource{}, ctx.Err()
+		}
+		return resource{}, errors.New("cv: upstream response read failed")
+	}
+	if len(body) == 0 || len(body) > limit {
 		return resource{}, errors.New("cv: invalid response size")
 	}
 	return resource{body: body, tag: resp.Header.Get("ETag")}, nil
@@ -200,6 +206,8 @@ func (c *cache) put(key string, b []byte) {
 }
 
 // Refresh replaces both languages together. Failed rounds leave the cache intact.
+// If the caller cancels a request or its deadline expires, errors.Is matches
+// context.Canceled or context.DeadlineExceeded, including during body reads.
 func (r *Reader) Refresh(ctx context.Context) error {
 	if !r.busy.CompareAndSwap(false, true) {
 		return errors.New("cv: refresh already running")
