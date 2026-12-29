@@ -436,3 +436,45 @@ func TestProjectSnapshot(t *testing.T) {
 		}
 	}
 }
+
+func TestCvSplitETags(t *testing.T) {
+	t.Parallel()
+	checkSplitETags(t, newFixture(t, nil), "/v1/cv?lang=en")
+}
+
+func checkSplitETags(t *testing.T, f fixture, path string) {
+	t.Helper()
+	first := f.do("GET", path, nil)
+	tag := first.Header().Get("ETag")
+	if first.Code != 200 || tag == "" {
+		t.Fatalf("GET %s: %d, ETag %q", path, first.Code, tag)
+	}
+	for _, method := range []string{"GET", "HEAD"} {
+		t.Run(method, func(t *testing.T) {
+			single := f.do(method, path, http.Header{"If-None-Match": {tag}})
+			if single.Code != 304 || single.Body.Len() != 0 {
+				t.Fatal("expected 304 for single tag")
+			}
+			for _, match := range []string{tag, "W/" + tag} {
+				rec := f.do(method, path, http.Header{"If-None-Match": {`"miss"`, match}})
+				if rec.Code != 304 || rec.Body.Len() != 0 {
+					t.Errorf("split match %s: status %d, body length %d", match, rec.Code, rec.Body.Len())
+					continue
+				}
+				for _, key := range []string{"ETag", "Cache-Control", "Vary"} {
+					if got, want := rec.Header().Get(key), single.Header().Get(key); got != want || got == "" {
+						t.Errorf("%s = %q, want %q", key, got, want)
+					}
+				}
+			}
+			miss := f.do(method, path, http.Header{"If-None-Match": {`"miss"`, `"other"`}})
+			if miss.Code != 200 || (miss.Body.Len() == 0) != (method == "HEAD") {
+				t.Errorf("two misses: %d, body length %d", miss.Code, miss.Body.Len())
+			}
+			denied := f.do(method, path, http.Header{"Authorization": nil, "If-None-Match": {`"miss"`, tag}})
+			if denied.Code != 401 || denied.Header().Get("WWW-Authenticate") != "Bearer" || method == "HEAD" && denied.Body.Len() != 0 {
+				t.Errorf("unauthorized: %d", denied.Code)
+			}
+		})
+	}
+}

@@ -260,3 +260,8 @@ func TestPDFMetrics(t *testing.T) {
 		t.Error("no request metric")
 	}
 }
+
+func TestPdfSplitETags(t *testing.T) {
+	t.Parallel()
+	checkSplitETags(t, newPDFFixture(t, "en"), "/v1/cv.pdf?lang=en")
+}

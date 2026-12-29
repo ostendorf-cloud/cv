@@ -45,7 +45,7 @@ Allow one request per inventory page and two per eligible project, plus language
 
 All `/v1` requests require a bearer token. Before upgrading anonymous clients, give each server its own token and mount the verifier file on cvd. Without a file cvd denies all API requests. Health and metrics are unchanged. Keep cvd behind the VPN and keep tokens out of browsers.
 
-Set `CVD_API_TOKENS_FILE` to a file with one line per reader. Each line contains a unique name, the scope `cv:read`, an RFC 3339 expiry and the 64 hexadecimal digits of the SHA-256 digest of the token. Blank lines and lines beginning with `#` are ignored. Replace or remove a line and restart cvd to rotate or revoke one reader. GET and HEAD require authentication even for a matching ETag. Private caches must revalidate.
+Set `CVD_API_TOKENS_FILE` to a file with one line per reader. Each line contains a unique name, the scope `cv:read`, an RFC 3339 expiry and the 64 hexadecimal digits of the SHA-256 digest of the token. Blank lines and lines beginning with `#` are ignored. Replace or remove a line and restart cvd to rotate or revoke one reader. GET and HEAD require authentication even for a matching ETag. Private caches must revalidate. You can send a comma-separated list of tags in `If-None-Match` across one or more field lines. Any weak or strong match returns 304.
 
 ## 🌐 Reading from a site server
 
