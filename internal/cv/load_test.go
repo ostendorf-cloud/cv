@@ -229,3 +229,26 @@ func TestLoadPairReportsBothFilesTogether(t *testing.T) {
 		t.Fatalf("LoadPair() reported %d top level problems, want 2: %v", got, err)
 	}
 }
+
+func TestParseTrailingYAML(t *testing.T) {
+	t.Parallel()
+	const valid = "contact:\n  email: contact@example.com\n"
+	for _, tc := range []struct{ name, tail, want string }{
+		{"second document", "---\nunknown_second_document: true\n", "second document"},
+		{"malformed", "---\n[", "yaml:"},
+		{"comments", "\n# end\n  \n", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := Parse("cv.en.yaml", []byte(valid+tc.tail))
+			if tc.want == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), "cv.en.yaml") || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("expected file and %q, got %v", tc.want, err)
+			}
+		})
+	}
+}

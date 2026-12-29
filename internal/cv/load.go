@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 
 	"gopkg.in/yaml.v3"
@@ -25,6 +26,13 @@ func Parse(source string, data []byte) (Document, error) {
 	dec.KnownFields(true)
 	if err := dec.Decode(&doc); err != nil {
 		problems = append(problems, fmt.Errorf("cv: %s: %w", source, err))
+	} else {
+		var extra yaml.Node
+		if err := dec.Decode(&extra); err == nil {
+			problems = append(problems, fmt.Errorf("cv: %s: unexpected second document", source))
+		} else if !errors.Is(err, io.EOF) {
+			problems = append(problems, fmt.Errorf("cv: %s: %w", source, err))
+		}
 	}
 
 	if err := Validate(doc, source); err != nil {

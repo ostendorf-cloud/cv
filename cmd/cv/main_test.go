@@ -171,3 +171,21 @@ func TestRenderJSON(t *testing.T) {
 		}
 	})
 }
+
+func TestValidateSecondDocument(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	for _, name := range []string{"cv.de.yaml", "cv.en.yaml"} {
+		data := read(t, filepath.Join("testdata/valid-pair", name))
+		if name == "cv.en.yaml" {
+			data += "\n---\nunknown_second_document: true\n"
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	code, _, stderr := run(t, "validate", "--dir", dir)
+	if code != 1 || !strings.Contains(stderr, "cv.en.yaml") || !strings.Contains(stderr, "second document") {
+		t.Fatalf("code %d, stderr %q", code, stderr)
+	}
+}
