@@ -40,6 +40,8 @@ bin/cv suggest-skills --dir data     # needs GitHub, writes nothing, exits 0 whe
 
 Keep project IDs, repository names, order, display names, links, category IDs, technologies, licenses, state and pinned releases identical in both files. Translate the category heading, audience, summary and description. States are `active`, `maintained`, `in_development` and `archived`. Use HTTPS repository, docs and website links. Omit demos and application hosts. Verify each license against the source. Elastic-2.0 is source available. Run `cv drift` separately to check the public inventory.
 
+The state of a project says whether people can use it and whether it goes on. `in_development`: nothing to use yet. `active`: there is something to use and work goes on, also before version 1.0.0. `maintained`: only faults and updates. `archived`: it has ended. How mature a project is, its version shows.
+
 ## The API
 
 `api/openapi.yaml` is the source. Change it first, then run `task generate`, which writes `internal/api/gen`. A hand edit of the generated file fails `check:generate`.
