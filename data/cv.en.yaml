@@ -1038,7 +1038,7 @@ projects:
     - Nuxt
     license: Elastic-2.0
     license_kind: source_available
-    state: in_development
+    state: active
     latest_release:
       tag: v0.6.0
       name: v0.6.0
@@ -1067,7 +1067,7 @@ projects:
     - Nuxt
     license: Elastic-2.0
     license_kind: source_available
-    state: in_development
+    state: active
     latest_release:
       tag: v0.4.0
       name: v0.4.0
