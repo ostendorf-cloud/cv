@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.2.1](https://github.com/ostendorf-cloud/cv/compare/v0.2.0...v0.2.1) (2026-12-30)
+
+### Bug Fixes
+
+- **data:** list Calbridge and Solobill as active and define the states ([#24](https://github.com/ostendorf-cloud/cv/pull/24))
+- **cv:** resolve four consumer regressions ([#22](https://github.com/ostendorf-cloud/cv/pull/22))
+
 ## [v0.2.0](https://github.com/ostendorf-cloud/cv/compare/v0.1.0...v0.2.0) (2026-12-28)
 
 ### Breaking Changes
