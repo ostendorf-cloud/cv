@@ -1188,6 +1188,7 @@ skills:
   typescript: 01a2c9a8-fbac-7155-b87a-c9c19e1071f2
   playwright: 01a2c9a8-fc07-7249-ac71-d07e8ec60b35
   postgresql: 01a2c9a8-fbd5-7654-8eaa-f17ad16776bd
+  valkey-redis: 01a2c9a8-fc16-771a-a728-7ac23ef7a69d
   keycloak: 01a2c9a8-fbda-76dc-ba03-28336ba7d1a1
   cilium: 01a2c9a8-fade-71cf-a8e4-0771d3413a34
   cert-manager: 01a2c9a8-fba5-7280-90eb-b725d1c26f99

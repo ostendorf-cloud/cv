@@ -498,7 +498,6 @@ skills:
     level: working
   - id: valkey-redis
     category: platforms
-    name: Valkey and Redis
     level: working
     evidence:
       - {type: project, ref: burnlink}

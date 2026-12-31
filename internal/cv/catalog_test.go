@@ -154,3 +154,54 @@ func TestLogoBytes(t *testing.T) {
 		})
 	}
 }
+
+func TestCatalogOverrides(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct{ name, from, to, wantDE, wantErr string }{
+		{"localized skill", "de: Valkey und Redis", "de: Valkey mit Redis", "Valkey mit Redis", ""},
+		{"homepage port", "homepage: https://www.openstack.org/", "homepage: https://www.openstack.org:99999/", "", "invalid HTTPS port"},
+		{"source port", "source: https://www.openstack.org/", "source: https://www.openstack.org:65536/", "", "invalid HTTPS port"},
+		{"zero port", "homepage: https://www.openstack.org/", "homepage: https://www.openstack.org:0/", "", "invalid HTTPS port"},
+		{"valid port", "homepage: https://www.openstack.org/", "homepage: https://www.openstack.org:65535/", "Valkey und Redis", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			dir := t.TempDir()
+			if err := os.CopyFS(dir, os.DirFS("../../data")); err != nil {
+				t.Fatal(err)
+			}
+			path := filepath.Join(dir, "technologies.yaml")
+			b, err := os.ReadFile("../../data/technologies.yaml")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(string(b), tc.from) {
+				t.Fatalf("missing fixture value %q", tc.from)
+			}
+			if err := os.WriteFile(path, []byte(strings.Replace(string(b), tc.from, tc.to, 1)), 0o600); err != nil { //nolint:gosec // Fixed filename in the test directory.
+				t.Fatal(err)
+			}
+			de, en, err := LoadPair(filepath.Join(dir, "cv.de.yaml"), filepath.Join(dir, "cv.en.yaml"))
+			if tc.wantErr != "" {
+				for _, part := range []string{"technologies.yaml", "01a2c9a8-fa01-7226-ab5b-a201d6ab2e08", tc.wantErr} {
+					if err == nil || !strings.Contains(err.Error(), part) {
+						t.Fatalf("want %q in %v", part, err)
+					}
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, check := range []struct {
+				doc  Document
+				want string
+			}{{de, tc.wantDE}, {en, "Valkey and Redis"}} {
+				i := slices.IndexFunc(check.doc.Skills, func(s SkillEntry) bool { return s.ID == "valkey-redis" })
+				if i < 0 || check.doc.Skills[i].Name != check.want {
+					t.Errorf("expected valkey-redis skill %q", check.want)
+				}
+			}
+		})
+	}
+}

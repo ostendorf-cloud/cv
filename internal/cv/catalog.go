@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/ostendorf-cloud/cv/internal/api/gen"
@@ -143,6 +144,12 @@ func (v *validator) link(ref, link string) {
 	u, err := url.Parse(link)
 	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || strings.ContainsAny(link, " \t\n") {
 		v.fail(ref, "expected absolute HTTPS link without credentials")
+		return
+	}
+	if port := u.Port(); port != "" {
+		if n, err := strconv.ParseUint(port, 10, 16); err != nil || n == 0 {
+			v.fail(ref, "invalid HTTPS port")
+		}
 	}
 }
 
