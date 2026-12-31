@@ -147,7 +147,6 @@ skills:
     level: familiar
   - id: bash
     category: programming
-    name: Bash
     level: proficient
     evidence:
       - {type: experience, ref: cancom-internship-semester}
@@ -161,7 +160,6 @@ skills:
       - {type: experience, ref: cancom-working-student}
   - id: helm-charts
     category: devops-cloud
-    name: Helm
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
@@ -169,11 +167,9 @@ skills:
       - {type: project, ref: burnlink}
   - id: proxmox
     category: platforms
-    name: Proxmox
     level: familiar
   - id: go
     category: programming
-    name: Go
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
@@ -192,33 +188,28 @@ skills:
     level: proficient
   - id: ansible
     category: devops-cloud
-    name: Ansible
     level: proficient
     evidence:
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: ci-cd
     category: devops-cloud
-    name: CI/CD
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
   - id: docker
     category: devops-cloud
-    name: Docker
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
       - {type: project, ref: burnlink}
   - id: cluster-api
     category: devops-cloud
-    name: Cluster API
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: gitlab
     category: tools
-    name: GitLab
     level: working
     evidence:
       - {type: experience, ref: cancom-working-student}
@@ -259,34 +250,29 @@ skills:
       - {type: project, ref: cv}
   - id: kubernetes
     category: devops-cloud
-    name: Kubernetes
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: rancher
     category: devops-cloud
-    name: Rancher
     level: working
     evidence:
       - {type: experience, ref: cancom-working-student}
   - id: openstack
     category: devops-cloud
-    name: OpenStack
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: python
     category: programming
-    name: Python
     level: working
     evidence:
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
       - {type: project, ref: skills}
   - id: cpp
     category: programming
-    name: C++
     level: working
     evidence:
       - {type: experience, ref: fh-tutor-informatik-grundlagen}
@@ -301,7 +287,6 @@ skills:
       - {type: experience, ref: fh-tutor-math-precourse-2022}
   - id: java
     category: programming
-    name: Java
     level: familiar
   - id: linux-systemadministration
     category: platforms
@@ -313,7 +298,6 @@ skills:
       - {type: certificate, ref: linux-essentials}
   - id: linux
     category: platforms
-    name: Linux
     level: proficient
     evidence:
       - {type: experience, ref: cancom-internship-semester}
@@ -326,11 +310,9 @@ skills:
       - {type: project, ref: calbridge}
   - id: php
     category: programming
-    name: PHP
     level: familiar
   - id: git
     category: tools
-    name: Git
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
@@ -354,7 +336,6 @@ skills:
       - {type: experience, ref: cancom-working-student}
   - id: kolla-ansible
     category: devops-cloud
-    name: Kolla-Ansible
     level: working
     evidence:
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
@@ -372,66 +353,55 @@ skills:
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: ceph
     category: platforms
-    name: Ceph
     level: familiar
     evidence:
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: powershell
     category: programming
-    name: PowerShell
     level: familiar
     evidence:
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: prometheus
     category: tools
-    name: Prometheus
     level: working
     evidence:
       - {type: experience, ref: cancom-working-student}
   - id: grafana
     category: tools
-    name: Grafana
     level: working
     evidence:
       - {type: experience, ref: cancom-working-student}
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: loki
     category: tools
-    name: Loki
     level: familiar
     evidence:
       - {type: experience, ref: cancom-working-student}
   - id: harbor
     category: devops-cloud
-    name: Harbor
     level: working
     evidence:
       - {type: experience, ref: cancom-working-student}
   - id: flux
     category: devops-cloud
-    name: Flux
     level: working
     evidence:
       - {type: experience, ref: cancom-working-student}
   - id: github-actions
     category: tools
-    name: GitHub Actions
     level: proficient
     evidence:
       - {type: project, ref: release-me}
   - id: renovate
     category: tools
-    name: Renovate
     level: working
   - id: vue-js
     category: programming
-    name: Vue.js
     level: working
     evidence:
       - {type: project, ref: qarr}
   - id: nuxt
     category: programming
-    name: Nuxt
     level: working
     evidence:
       - {type: project, ref: windkraft}
@@ -445,7 +415,6 @@ skills:
       - {type: project, ref: simon-ostendorf-de}
   - id: typescript
     category: programming
-    name: TypeScript
     level: working
     evidence:
       - {type: project, ref: calbridge}
@@ -455,11 +424,9 @@ skills:
     level: working
   - id: playwright
     category: tools
-    name: Playwright
     level: working
   - id: postgresql
     category: platforms
-    name: PostgreSQL
     level: working
     evidence:
       - {type: project, ref: calbridge}
@@ -469,7 +436,6 @@ skills:
     level: working
   - id: keycloak
     category: security
-    name: Keycloak
     level: familiar
   - id: cloud-migration
     category: devops-cloud
@@ -510,11 +476,9 @@ skills:
       - {type: project, ref: burnlink}
   - id: cilium
     category: devops-cloud
-    name: Cilium
     level: working
   - id: cert-manager
     category: devops-cloud
-    name: cert-manager
     level: working
   - id: external-secrets-operator
     category: devops-cloud
@@ -522,19 +486,15 @@ skills:
     level: working
   - id: kubevirt
     category: devops-cloud
-    name: KubeVirt
     level: familiar
   - id: cloudflare
     category: devops-cloud
-    name: Cloudflare
     level: working
   - id: talos-linux
     category: platforms
-    name: Talos Linux
     level: working
   - id: longhorn
     category: platforms
-    name: Longhorn
     level: working
   - id: valkey-redis
     category: platforms
@@ -544,7 +504,6 @@ skills:
       - {type: project, ref: burnlink}
   - id: tailwind-css
     category: programming
-    name: Tailwind CSS
     level: working
     evidence:
       - {type: project, ref: wishlist}
@@ -619,7 +578,6 @@ skills:
     level: working
   - id: openbao
     category: security
-    name: OpenBao
     level: working
   - id: system-hardening
     category: security
@@ -754,9 +712,6 @@ projects:
       The one source for this CV: a CLI that validates and renders it, and a service that serves it.
     summary: A CLI and API for people who publish one CV in two languages as JSON and PDF.
     audience: People maintaining a bilingual CV
-    technologies:
-    - Go
-    - Typst
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -779,10 +734,6 @@ projects:
       server and the web app run in Kubernetes, and a runner on each host starts Claude Code or Codex.
     summary: A task board for teams that review and approve work by coding agents on their own machines.
     audience: Teams working with coding agents
-    technologies:
-    - Go
-    - Nuxt
-    - PostgreSQL
     license: Elastic-2.0
     license_kind: source_available
     state: active
@@ -810,9 +761,6 @@ projects:
       start, so the same image runs in every environment.
     summary: A small web server for teams packaging static sites and single-page apps in containers.
     audience: Teams deploying static sites
-    technologies:
-    - Go
-    - Docker
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -838,10 +786,6 @@ projects:
       A Nuxt layer with the components of shadcn-vue, own components and colour tokens for light and dark.
     summary: A shared Nuxt layer for teams using the same Vue components across apps.
     audience: Nuxt developers
-    technologies:
-    - Vue
-    - Nuxt
-    - TypeScript
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -865,9 +809,6 @@ projects:
       creates the tag and the release.
     summary: A release tool for maintainers that calculates versions and prepares changelogs from commits.
     audience: Project maintainers
-    technologies:
-    - Go
-    - GitHub Actions
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -894,9 +835,6 @@ projects:
       any of them from the shell.
     summary: A command-line tool for developers who want to organize and switch between Git clones.
     audience: Developers with many Git repositories
-    technologies:
-    - Go
-    - Git
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -923,9 +861,6 @@ projects:
       things, commits with secrets and pushes to the default branch.
     summary: Shared instructions and automated checks for teams using coding assistants.
     audience: Teams using coding assistants
-    technologies:
-    - Python
-    - TypeScript
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -952,10 +887,6 @@ projects:
       or turn a CSV file into a PDF sheet with cut marks.
     summary: A browser tool for people who want QR codes in their own colors and with their logo.
     audience: People designing QR codes
-    technologies:
-    - TypeScript
-    - Nuxt
-    - Go
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -978,9 +909,6 @@ projects:
       key.
     summary: A sharing service for people who want a file or message encrypted in the browser and opened just once.
     audience: People sharing confidential files or messages
-    technologies:
-    - Go
-    - Nuxt
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1004,9 +932,6 @@ projects:
       Shared wish lists with reservations the owner never sees. A Go API with a Nuxt app.
     summary: Shared wish lists for families and friends who want to reserve gifts without spoiling the surprise.
     audience: Families and friends planning gifts
-    technologies:
-    - Go
-    - Nuxt
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1033,9 +958,6 @@ projects:
       connection. Under construction.
     summary: A calendar service for people who want to copy selected event details between providers.
     audience: People using several calendars
-    technologies:
-    - Go
-    - Nuxt
     license: Elastic-2.0
     license_kind: source_available
     state: active
@@ -1062,9 +984,6 @@ projects:
       and original PDF even if the customer moves.
     summary: An invoicing app for sole traders in Germany who manage customers and issue invoices on their own server.
     audience: Sole traders in Germany
-    technologies:
-    - Go
-    - Nuxt
     license: Elastic-2.0
     license_kind: source_available
     state: active
@@ -1090,9 +1009,6 @@ projects:
       The developer site of Simon Ostendorf in English and German, prerendered with Nuxt.
     summary: A bilingual portfolio for people exploring Simon Ostendorf’s software projects.
     audience: People exploring software projects
-    technologies:
-    - Nuxt
-    - TypeScript
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1117,9 +1033,6 @@ projects:
       prerendered at build time.
     summary: A bilingual site for bands and organizers looking for event production services.
     audience: Event organizers and bands
-    technologies:
-    - Nuxt
-    - Go
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1143,9 +1056,6 @@ projects:
       The personal hub of Simon Ostendorf: the way to development or event technology, plus the CV.
     summary: A personal site for visitors looking for a CV and work in software or event production.
     audience: People looking for a CV or portfolio
-    technologies:
-    - Nuxt
-    - TypeScript
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1170,9 +1080,6 @@ projects:
       show incidents without connecting to the monitored network.
     summary: An alert dashboard for operations teams using Alertmanager and Uptime Kuma.
     audience: Operations teams
-    technologies:
-    - Go
-    - Nuxt
     license: Elastic-2.0
     license_kind: source_available
     state: active
@@ -1199,10 +1106,6 @@ projects:
       message and can suggest a folder or recommend archiving it.
     summary: A daily inbox overview for people who need to see which messages require a response.
     audience: People with busy inboxes
-    technologies:
-    - Go
-    - Nuxt
-    - IMAP
     license: Elastic-2.0
     license_kind: source_available
     state: active
@@ -1229,9 +1132,6 @@ projects:
       matched and where it appeared in the report.
     summary: A notification service for teams that need vulnerability notices relevant to the software they run.
     audience: Teams responsible for software updates
-    technologies:
-    - Go
-    - Nuxt
     license: Elastic-2.0
     license_kind: source_available
     state: active
@@ -1258,9 +1158,6 @@ projects:
       accounts to share and how to divide the balance.
     summary: A self-hosted finance dashboard for people tracking their bank accounts in one place.
     audience: People managing bank accounts
-    technologies:
-    - Go
-    - Nuxt
     license: Elastic-2.0
     license_kind: source_available
     state: active
@@ -1287,9 +1184,6 @@ projects:
       active, the app goes silent on its usual output.
     summary: A macOS utility for people who want to route each app to a different pair of audio channels.
     audience: Mac users with multichannel audio devices
-    technologies:
-    - Swift
-    - Core Audio
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1316,9 +1210,6 @@ projects:
       before changing a project.
     summary: A collection of decision records and checks for teams coordinating work across repositories.
     audience: Maintainers of related repositories
-    technologies:
-    - Python
-    - Markdown
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1336,10 +1227,6 @@ projects:
       its formula changes.
     summary: A Homebrew tap for people installing command-line tools from ostendorf-cloud.
     audience: Homebrew users
-    technologies:
-    - Ruby
-    - Python
-    - Homebrew
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1357,9 +1244,6 @@ projects:
       application decides who may register and limits sign-in attempts.
     summary: An account library for Go developers adding sign-in and browser sessions to PostgreSQL applications.
     audience: Go developers
-    technologies:
-    - Go
-    - PostgreSQL
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1382,8 +1266,6 @@ projects:
       own model and store credentials encrypted in PostgreSQL.
     summary: A Go library for developers using Claude and OpenAI-compatible services through one interface.
     audience: Go developers
-    technologies:
-    - Go
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1406,9 +1288,6 @@ projects:
       browser remembers language and theme only after a visitor chooses them.
     summary: A link page for visitors interested in software development or event technology.
     audience: Visitors looking for profile links
-    technologies:
-    - Nuxt
-    - TypeScript
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1433,9 +1312,6 @@ projects:
       tests.
     summary: A repository template with setup scripts for teams starting a new project.
     audience: Teams starting a repository
-    technologies:
-    - Python
-    - GitHub Actions
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1453,9 +1329,6 @@ projects:
       ostendorf-cloud.
     summary: Project-specific guidance for contributors who use coding agents at ostendorf-cloud.
     audience: Contributors to ostendorf-cloud
-    technologies:
-    - Python
-    - Markdown
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1480,8 +1353,6 @@ projects:
       Enable Banking without initiating payments.
     summary: A client for Go developers reading account information through Enable Banking.
     audience: Go developers building banking integrations
-    technologies:
-    - Go
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1504,9 +1375,6 @@ projects:
       caller pins the workflow to a specific commit.
     summary: Reusable GitHub Actions workflows for teams sharing checks and release jobs across projects.
     audience: Repository maintainers
-    technologies:
-    - GitHub Actions
-    - Python
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1660,6 +1528,8 @@ exam_results:
 
 engagements:
   - id: openstack-private-cloud-platform
+    short_title: "Private OpenStack cloud for public administration"
+    short_text: "Public agencies run their applications on a dedicated cloud. I handle networking, storage, hardening and monitoring and write the operations manuals."
     experience: stackmeister-devops-cloud-engineer
     title: Building and running an OpenStack private cloud platform in the public sector
     industry: Public sector
@@ -1672,6 +1542,8 @@ engagements:
       concepts, monitoring, patch management and upgrades. It also includes operations handbooks
       and coordination with business units, operations and security staff.
   - id: magnum-kubernetes-poc
+    short_title: "Kubernetes as a Service proof of concept with OpenStack Magnum"
+    short_text: "I built a test cluster, trained the team and wrote a recommendation for the next steps."
     experience: stackmeister-devops-cloud-engineer
     title: Proof of concept for Kubernetes as a service on OpenStack
     industry: Public sector
@@ -1684,6 +1556,8 @@ engagements:
       client team on installation, configuration and customisation. Delivered documentation and a
       decision paper for choosing a suitable Cluster API provider.
   - id: vmware-migration-public-sector
+    short_title: "Migration of government applications to a private cloud"
+    short_text: "Each application was documented, rebuilt through automation, and connected to monitoring and backups."
     experience: stackmeister-devops-cloud-engineer
     title: Migration of a virtualised legacy environment into an OpenStack cloud in the public sector
     industry: Public sector
@@ -1696,6 +1570,8 @@ engagements:
       network and cloud architecture decisions, integration into monitoring and backup, operations
       handbooks and enablement of the client's staff.
   - id: vmware-migration-sovereign-cloud
+    short_title: "Data center migration from VMware to a private cloud"
+    short_text: "I inventoried the existing systems, planned and tested the migration, and coordinated maintenance windows with everyone involved."
     experience: stackmeister-devops-cloud-engineer
     title: Migration of a VMware environment into a sovereign OpenStack cloud
     industry: Associations and organisations
@@ -1710,6 +1586,8 @@ engagements:
       runs and maintenance windows with the client and external service providers, documented in
       migration concepts, ADRs and operations guides.
   - id: kubernetes-self-service-automation
+    short_title: "Self-service Kubernetes clusters"
+    short_text: "Customers order clusters in the cloud portal and receive them ready to use, with monitoring and dashboards. I helped build the automation behind that process."
     experience: cancom-working-student
     title: End to end automation of self-service Kubernetes clusters
     industry: IT services
@@ -1721,6 +1599,8 @@ engagements:
       and Cluster API, the portal itself was out of scope. Every cluster gets a standard add-on
       stack and joins central monitoring, with Grafana dashboards for utilisation.
   - id: cluster-api-provider-openstack
+    short_title: "Extensions to the Cluster API provider for OpenStack"
+    short_text: "I wrote new load balancer and networking features in Go and submitted them upstream."
     experience: cancom-working-student
     title: Development of the Cluster API provider for OpenStack
     industry: IT services
@@ -1733,6 +1613,8 @@ engagements:
       changes upstream, rebased them continuously on new upstream releases and prepared and
       documented provider updates.
   - id: kubelet-credential-provider
+    short_title: "Kubernetes registry credentials from Vault"
+    short_text: "I built a Go extension that lets Kubernetes get registry credentials from Vault."
     experience: cancom-working-student
     title: Development of a kubelet credential provider
     industry: IT services

@@ -4,6 +4,7 @@ package cv_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -17,6 +18,11 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	model "github.com/ostendorf-cloud/cv/internal/cv"
+	"github.com/ostendorf-cloud/cv/internal/document"
+	"github.com/ostendorf-cloud/cv/internal/github"
+	"github.com/ostendorf-cloud/cv/internal/httpserver"
 
 	"github.com/ostendorf-cloud/cv"
 )
@@ -393,5 +399,70 @@ func TestRefreshBodyFailure(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
+	}
+}
+
+func TestReaderTechnologyJoins(t *testing.T) {
+	t.Parallel()
+	store, err := document.Load("data")
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler, err := httpserver.New(httpserver.Options{API: document.NewHandlers(store, nil), Verify: func(s string) bool { return s == "fixture" }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(handler)
+	t.Cleanup(server.Close)
+	cfg := testConfig(t, server.URL)
+	cfg.PDF = false
+	cfg.SkillLevels = nil
+	reader, err := cv.NewReader(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, enrich := range []model.Enrichment{nil, {store.Pair()["en"].Projects[0].GithubRepo: github.Info{Languages: []github.Language{{Name: "Go", Bytes: 100}}}}} {
+		if err := store.Enrich(enrich); err != nil {
+			t.Fatal(err)
+		}
+		if err := reader.Refresh(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		for _, lang := range []string{"de", "en"} {
+			s, ok := reader.Snapshot(lang)
+			if !ok || s.CV.Technologies == nil || !reflect.DeepEqual(s.CV.Projects, s.Projects.Items) {
+				t.Fatalf("%s snapshots disagree", lang)
+			}
+			ids := map[string]bool{}
+			for _, item := range *s.CV.Technologies {
+				ids[item.Id] = true
+			}
+			for _, p := range s.Projects.Items {
+				if p.TechnologyIds == nil || len(*p.TechnologyIds) != len(p.Technologies) {
+					t.Fatal("incomplete project")
+				}
+				for _, id := range *p.TechnologyIds {
+					if !ids[id] {
+						t.Fatalf("missing technology %s", id)
+					}
+				}
+			}
+			var legacy struct {
+				Projects []struct {
+					Technologies []string `json:"technologies"`
+				} `json:"projects"`
+			}
+			d, _ := store.Get(lang)
+			if err := json.Unmarshal(d.Body, &legacy); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(legacy.Projects[0].Technologies, []string{"Go", "Typst"}) {
+				t.Error("legacy labels changed")
+			}
+		}
+	}
+	var old cv.CV
+	if err := json.Unmarshal([]byte(`{"schema_version":1,"language":"en","projects":[{"technologies":["Go"]}]}`), &old); err != nil || old.Technologies != nil || old.Projects[0].TechnologyIds != nil || old.Projects[0].Technologies[0] != "Go" {
+		t.Fatalf("legacy input: %v", err)
 	}
 }

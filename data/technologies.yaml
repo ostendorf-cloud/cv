@@ -1,0 +1,1239 @@
+groups:
+- id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  name: Infrastructure
+  order: 1
+  de: Infrastruktur
+- id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  name: Kubernetes
+  order: 2
+- id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  name: Software
+  order: 3
+- id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  name: AI agents
+  order: 4
+  de: KI-Agenten
+- id: 01a2c9a8-fce3-72c1-acd5-64bf6a25509a
+  name: Where it runs
+  order: 5
+  de: Wo es läuft
+technologies:
+- id: 01a2c9a8-fa01-7226-ab5b-a201d6ab2e08
+  name: OpenStack
+  order: 1
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: featured
+  homepage: https://www.openstack.org/
+  logo:
+    light:
+      sha256: 9aacf31738991c907bd125bdb3ec3839977a453eb4d3075dceff1b556e5b1970
+      source: https://www.openstack.org/brand/openstack-logo/
+      original_sha256: 6cb72c01d77f4df5093e5fce09901bc5e92ecde651f4ee253820e06d0e3c48ed
+    dark:
+      sha256: 9aacf31738991c907bd125bdb3ec3839977a453eb4d3075dceff1b556e5b1970
+      source: https://www.openstack.org/brand/openstack-logo/
+      original_sha256: 6cb72c01d77f4df5093e5fce09901bc5e92ecde651f4ee253820e06d0e3c48ed
+- id: 01a2c9a8-fa16-7685-9ae0-685e9161e2c9
+  name: Proxmox
+  order: 2
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: featured
+  homepage: https://www.proxmox.com/
+  logo:
+    light:
+      sha256: 29d5242ede0aab033e7ae618b8e2caa7d6e97f07dbffef26295b7e48d4c901cb
+      source: https://www.proxmox.com/favicon.svg
+      original_sha256: 3fb94c6fb92b35f7765ccc67316f299d1339d9788a69cbd711bfdca6453f7cff
+    dark:
+      sha256: 29d5242ede0aab033e7ae618b8e2caa7d6e97f07dbffef26295b7e48d4c901cb
+      source: https://www.proxmox.com/favicon.svg
+      original_sha256: 3fb94c6fb92b35f7765ccc67316f299d1339d9788a69cbd711bfdca6453f7cff
+- id: 01a2c9a8-fa2a-766c-962d-4b73bb3fc91f
+  name: VMware
+  order: 3
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: featured
+  homepage: https://www.vmware.com/
+  logo:
+    light:
+      sha256: ba27cfa17a0be1577c66d64282e7f9cea46f9d468f2e435596f2757ecfdea913
+      source: https://www.vmware.com/vm-favicon-48x48.png
+      original_sha256: ba27cfa17a0be1577c66d64282e7f9cea46f9d468f2e435596f2757ecfdea913
+    dark:
+      sha256: ba27cfa17a0be1577c66d64282e7f9cea46f9d468f2e435596f2757ecfdea913
+      source: https://www.vmware.com/vm-favicon-48x48.png
+      original_sha256: ba27cfa17a0be1577c66d64282e7f9cea46f9d468f2e435596f2757ecfdea913
+- id: 01a2c9a8-fa2d-75b3-a4a3-2251186c4149
+  name: Ceph
+  order: 4
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: featured
+  homepage: https://ceph.io/
+  logo:
+    light:
+      sha256: 447fb815e25535e14c70809b9df15b3e2377708a752f4368c481b41eaccb4952
+      source: https://ceph.io/assets/favicons/favicon-96x96.png
+      original_sha256: 447fb815e25535e14c70809b9df15b3e2377708a752f4368c481b41eaccb4952
+    dark:
+      sha256: 447fb815e25535e14c70809b9df15b3e2377708a752f4368c481b41eaccb4952
+      source: https://ceph.io/assets/favicons/favicon-96x96.png
+      original_sha256: 447fb815e25535e14c70809b9df15b3e2377708a752f4368c481b41eaccb4952
+- id: 01a2c9a8-fa2d-75b3-a4a3-225229ecb4db
+  name: Linux
+  order: 5
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: featured
+  homepage: https://kernel.org/
+  logo:
+    light:
+      sha256: 764cd536a2e14b9132d78071682752072a6d3bb84789a1a10770cfb2c27feb8c
+      source: https://github.com/torvalds/linux/blob/master/Documentation/images/logo.svg
+      original_sha256: a31038faddfc457ada7948ab18c5cd8bad68863f5520144d5cbed5acb84f7b33
+    dark:
+      sha256: 764cd536a2e14b9132d78071682752072a6d3bb84789a1a10770cfb2c27feb8c
+      source: https://github.com/torvalds/linux/blob/master/Documentation/images/logo.svg
+      original_sha256: a31038faddfc457ada7948ab18c5cd8bad68863f5520144d5cbed5acb84f7b33
+- id: 01a2c9a8-fa62-7447-908d-7b2f221150e5
+  name: Windows
+  order: 6
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: featured
+  homepage: https://www.microsoft.com/windows
+  logo:
+    light:
+      sha256: 42dbb881690bd75d760de3c84e9d9f51a712f72b892dcd55c7192c4d033b4bfb
+      source: https://blogs.windows.com/wp-content/uploads/sites/2/2021/06/Windows11Icon.png
+      original_sha256: 42dbb881690bd75d760de3c84e9d9f51a712f72b892dcd55c7192c4d033b4bfb
+    dark:
+      sha256: 42dbb881690bd75d760de3c84e9d9f51a712f72b892dcd55c7192c4d033b4bfb
+      source: https://blogs.windows.com/wp-content/uploads/sites/2/2021/06/Windows11Icon.png
+      original_sha256: 42dbb881690bd75d760de3c84e9d9f51a712f72b892dcd55c7192c4d033b4bfb
+- id: 01a2c9a8-fa62-7447-908d-7b30b210548e
+  name: macOS
+  order: 7
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: featured
+  homepage: https://www.apple.com/macos/
+  logo:
+    light:
+      sha256: 9d985f312c34dcc4c70c84482c14aef92f02cad11d2ea53af1ae622729a58883
+      source: https://developer.apple.com/download/images/macos-15-128x128_2x.png
+      original_sha256: 9d985f312c34dcc4c70c84482c14aef92f02cad11d2ea53af1ae622729a58883
+    dark:
+      sha256: 9d985f312c34dcc4c70c84482c14aef92f02cad11d2ea53af1ae622729a58883
+      source: https://developer.apple.com/download/images/macos-15-128x128_2x.png
+      original_sha256: 9d985f312c34dcc4c70c84482c14aef92f02cad11d2ea53af1ae622729a58883
+- id: 01a2c9a8-fa64-71a7-bffb-56ca95ddc862
+  name: OpenTofu
+  order: 8
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: featured
+  homepage: https://opentofu.org/
+  logo:
+    light:
+      sha256: d2fc4bea32bb1cdc21d46c2fcda0ca34bce1e9683349ffeca1890e05caed0e9e
+      source: https://github.com/cncf/artwork
+      original_sha256: 8bbde074dfc2b0e31461a10a7a08ad6c43b3273f5fc3fc334459ee4c54570ec8
+    dark:
+      sha256: d2fc4bea32bb1cdc21d46c2fcda0ca34bce1e9683349ffeca1890e05caed0e9e
+      source: https://github.com/cncf/artwork
+      original_sha256: 8bbde074dfc2b0e31461a10a7a08ad6c43b3273f5fc3fc334459ee4c54570ec8
+- id: 01a2c9a8-fa74-7554-987e-f4da75bd3c29
+  name: Terraform
+  order: 9
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: featured
+  homepage: https://developer.hashicorp.com/terraform
+  logo:
+    light:
+      sha256: 7dfb8b6bf7f925a3cfb632146f74132a77dcf88f40b69cfca1a170e5da631411
+      source: https://developer.hashicorp.com/_next/static/media/svg-sprite.3590eaa6.svg
+      original_sha256: b7ae59c269e171525e397962e88b6465b7d896036f9d3b942996e4821add2ac7
+    dark:
+      sha256: 7dfb8b6bf7f925a3cfb632146f74132a77dcf88f40b69cfca1a170e5da631411
+      source: https://developer.hashicorp.com/_next/static/media/svg-sprite.3590eaa6.svg
+      original_sha256: b7ae59c269e171525e397962e88b6465b7d896036f9d3b942996e4821add2ac7
+- id: 01a2c9a8-fa80-7609-880b-9d31fd18d75f
+  name: Ansible
+  order: 10
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: featured
+  homepage: https://www.ansible.com/
+  logo:
+    light:
+      sha256: 23cd737c9c85a498fd21c800585aa9f26f6e4ce705c1d9cc3cab8553e3de697c
+      source: https://raw.githubusercontent.com/ansible/logos/main/community-marks/Ansible-Community-Mark-Black.svg
+      original_sha256: cd4f26c52c0389e0d1afaaecf0124e270ac06a2840a170bdb59c82ebd15a16bb
+    dark:
+      sha256: 31cc63991c3fc32d83831c158511ffee53567f92d9f8f7987a749fb466dfeb6d
+      source: https://raw.githubusercontent.com/ansible/logos/main/community-marks/Ansible-Community-Mark-White.svg
+      original_sha256: 87a9391a5e6c1a8010d1618d6f2a8c1059a4a2f970b0a0057e85e661df5d12b7
+- id: 01a2c9a8-fa8d-7529-86e8-494a38e5ec41
+  name: Kolla-Ansible
+  order: 11
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: further
+- id: 01a2c9a8-fa8d-7529-86e8-494b3e39a8bb
+  name: KubeVirt
+  order: 12
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: further
+- id: 01a2c9a8-fa8d-7529-86e8-494c82bfa8ec
+  name: PowerShell
+  order: 13
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: further
+- id: 01a2c9a8-fa8d-7529-86e8-494d52cf8124
+  name: Debian
+  order: 14
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: further
+- id: 01a2c9a8-fa8d-7529-86e8-494e1c9c6fc6
+  name: Ubuntu
+  order: 15
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: further
+- id: 01a2c9a8-fa8d-7529-86e8-494f709cf358
+  name: cloud-init
+  order: 16
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: further
+- id: 01a2c9a8-fa8d-7529-86e8-4950f45ed250
+  name: KVM/libvirt
+  order: 17
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: further
+- id: 01a2c9a8-fa8d-7529-86e8-49515395f273
+  name: Windows Server
+  order: 18
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: further
+- id: 01a2c9a8-fa8d-7529-86e8-4952d26814d5
+  name: S3 storage
+  order: 19
+  de: S3-Speicher
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: further
+- id: 01a2c9a8-fa8d-7529-86e8-4953f061284b
+  name: nginx
+  order: 20
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: further
+- id: 01a2c9a8-fa8d-7529-86e8-495438ecd02a
+  name: HAProxy
+  order: 21
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: further
+- id: 01a2c9a8-fa8d-7529-86e8-495588772691
+  name: VLANs and routing
+  order: 22
+  de: VLAN und Routing
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: further
+- id: 01a2c9a8-fa8d-7529-86e8-4956ad592da3
+  name: Backup and recovery
+  order: 23
+  de: Backup und Wiederherstellung
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: further
+- id: 01a2c9a8-fa8d-7529-86e8-495736099d9a
+  name: UniFi
+  order: 24
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: further
+- id: 01a2c9a8-fa8d-7529-86e8-4959066be566
+  name: Kubernetes
+  order: 25
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://kubernetes.io/
+  logo:
+    light:
+      sha256: 9560eda8287856e51e53abaded0ea0152c17845de43322df7390ee554ea7a558
+      source: https://github.com/cncf/artwork
+      original_sha256: ff5427cfeeff39e82834ab1b4fe3ed61fc08596225a17eed56adc04f7cc1f712
+    dark:
+      sha256: 9560eda8287856e51e53abaded0ea0152c17845de43322df7390ee554ea7a558
+      source: https://github.com/cncf/artwork
+      original_sha256: ff5427cfeeff39e82834ab1b4fe3ed61fc08596225a17eed56adc04f7cc1f712
+- id: 01a2c9a8-fa9f-7186-bfa9-11fa9a6431e4
+  name: Cluster API
+  order: 26
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://cluster-api.sigs.k8s.io/
+  logo:
+    light:
+      sha256: ced90af5ecf907fbcbf82774e4c60b4a48929167a42d98e6ce0e2e968fee33c2
+      source: https://kubernetes.io/images/blog/2020-04-21-Cluster-API-v1alpha3-Delivers-New-Features-and-an-Improved-User-Experience/kubernetes-cluster-logos_final-02.svg
+      original_sha256: 065b47ee2083739ab467ba50ef7a262e5aacb994946a2c07eb0f332df29b43dd
+    dark:
+      sha256: ced90af5ecf907fbcbf82774e4c60b4a48929167a42d98e6ce0e2e968fee33c2
+      source: https://kubernetes.io/images/blog/2020-04-21-Cluster-API-v1alpha3-Delivers-New-Features-and-an-Improved-User-Experience/kubernetes-cluster-logos_final-02.svg
+      original_sha256: 065b47ee2083739ab467ba50ef7a262e5aacb994946a2c07eb0f332df29b43dd
+- id: 01a2c9a8-fabf-75c4-82c3-f3bb4b6b38e4
+  name: Talos Linux
+  order: 27
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://www.talos.dev/
+  logo:
+    light:
+      sha256: 0e6a11c06c2a1bf9cbdfd745e5d4d31f86926d70952f38d2f4a422f150d53982
+      source: https://www.siderolabs.com/redesign-2026/logos/talos-by-sidero-labs-horiz-white.svg
+      original_sha256: 861efc4c4577d272cf8c11f69bf83f178ff17fd4e494e3b7c8497907f6015c8f
+    dark:
+      sha256: 0e6a11c06c2a1bf9cbdfd745e5d4d31f86926d70952f38d2f4a422f150d53982
+      source: https://www.siderolabs.com/redesign-2026/logos/talos-by-sidero-labs-horiz-white.svg
+      original_sha256: 861efc4c4577d272cf8c11f69bf83f178ff17fd4e494e3b7c8497907f6015c8f
+- id: 01a2c9a8-fad4-76fb-8368-2976d989a695
+  name: k3s
+  order: 28
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://k3s.io/
+  logo:
+    light:
+      sha256: 4e2f1f99ccd95d66c4de949d57b6fbaad898eae0e34f9229c81e06ce60e72056
+      source: https://k3s.io/img/favicon.ico
+      original_sha256: 0c22f47663170c832db5d11106b793a2f4d46bfa7d67a0f5f24c2699c290ddd4
+    dark:
+      sha256: 4e2f1f99ccd95d66c4de949d57b6fbaad898eae0e34f9229c81e06ce60e72056
+      source: https://k3s.io/img/favicon.ico
+      original_sha256: 0c22f47663170c832db5d11106b793a2f4d46bfa7d67a0f5f24c2699c290ddd4
+- id: 01a2c9a8-fade-71cf-a8e4-0770d5fe062d
+  name: Rancher
+  order: 29
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://www.rancher.com/
+  logo:
+    light:
+      sha256: 34b4cd37baa74e5e4f04b1f418e6e7102b6eaa75ccc7f764dffc2d7e8bf1e8b9
+      source: https://www.rancher.com/assets/img/favicon.png
+      original_sha256: 34b4cd37baa74e5e4f04b1f418e6e7102b6eaa75ccc7f764dffc2d7e8bf1e8b9
+    dark:
+      sha256: 34b4cd37baa74e5e4f04b1f418e6e7102b6eaa75ccc7f764dffc2d7e8bf1e8b9
+      source: https://www.rancher.com/assets/img/favicon.png
+      original_sha256: 34b4cd37baa74e5e4f04b1f418e6e7102b6eaa75ccc7f764dffc2d7e8bf1e8b9
+- id: 01a2c9a8-fade-71cf-a8e4-0771d3413a34
+  name: Cilium
+  order: 30
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://cilium.io/
+  logo:
+    light:
+      sha256: 54c19de495ced083b1c2fbd4db00693260601ea55aa0d2895c5f59601b67dd7c
+      source: https://github.com/cncf/artwork
+      original_sha256: b36a549db4a7b2a00a916b080cee8cee2f6ab59f76b91d8146ac9870e623cc67
+    dark:
+      sha256: 54c19de495ced083b1c2fbd4db00693260601ea55aa0d2895c5f59601b67dd7c
+      source: https://github.com/cncf/artwork
+      original_sha256: b36a549db4a7b2a00a916b080cee8cee2f6ab59f76b91d8146ac9870e623cc67
+- id: 01a2c9a8-faef-745e-baef-090574ce7980
+  name: SPIFFE
+  order: 31
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://spiffe.io/
+  logo:
+    light:
+      sha256: bfef2744a5b99bef163103316bb2ea869a4875b5ceb3f6da366117a602df37aa
+      source: https://spiffe.io/img/logos/spiffe/icon/color/spiffe-icon-color.svg
+      original_sha256: 9ff04a5c0d9aa8ba8f78d53ed6edbcbdbf2c813ac701d54b33f0600a97541e31
+    dark:
+      sha256: bfef2744a5b99bef163103316bb2ea869a4875b5ceb3f6da366117a602df37aa
+      source: https://spiffe.io/img/logos/spiffe/icon/color/spiffe-icon-color.svg
+      original_sha256: 9ff04a5c0d9aa8ba8f78d53ed6edbcbdbf2c813ac701d54b33f0600a97541e31
+- id: 01a2c9a8-faf8-77b3-8074-45c9483f1624
+  name: SPIRE
+  order: 32
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://spiffe.io/docs/latest/spire-about/
+  logo:
+    light:
+      sha256: f910b1d29930fea7ed564afdef8e8ad29598e3cd07e3bdab4dbc2419f71d99fd
+      source: https://spiffe.io/img/logos/spire/icon/color/spire-icon-color.svg
+      original_sha256: c2680aadec7eb294989a7f02bba2f143afdd918a3d735462578744d73f784265
+    dark:
+      sha256: f910b1d29930fea7ed564afdef8e8ad29598e3cd07e3bdab4dbc2419f71d99fd
+      source: https://spiffe.io/img/logos/spire/icon/color/spire-icon-color.svg
+      original_sha256: c2680aadec7eb294989a7f02bba2f143afdd918a3d735462578744d73f784265
+- id: 01a2c9a8-fb12-76cf-9120-294f0101f6c7
+  name: Helm
+  order: 33
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://helm.sh/
+  logo:
+    light:
+      sha256: f9ad97ec27b1fdae624475ff53447a390c264110780b54226eb2ed7c5e835dec
+      source: https://github.com/cncf/artwork
+      original_sha256: ad04fbc7841a55023ad7806aa133a86ebd0aab21c2179be97f9048617138e7b1
+    dark:
+      sha256: 940535de06631593603c0dea7f2cb21635cbb63a938e5c2266dc9fd5ea7f9885
+      source: https://raw.githubusercontent.com/cncf/artwork/main/projects/helm/icon/white/helm-icon-white.svg
+      original_sha256: 27f04d79dee015af43552fce65c97a7770ef10c84b72080f8aea6c31e90f383e
+- id: 01a2c9a8-fb21-757f-b4de-ead4e94b56f8
+  name: Argo CD
+  order: 34
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://argo-cd.readthedocs.io/
+  logo:
+    light:
+      sha256: 894d1159d81f560ca775c45f151d003b83892c542a161b942a9712a5b366927d
+      source: https://github.com/cncf/artwork/blob/61532d8121546117e3383c3c1654a22c9eec49a7/projects/argo/icon/color/argo-icon-color.svg
+      original_sha256: e926e477a7912364ea2f582f9cb08b04c3adf92a7b67c39693095960ed50b46a
+    dark:
+      sha256: 894d1159d81f560ca775c45f151d003b83892c542a161b942a9712a5b366927d
+      source: https://github.com/cncf/artwork/blob/61532d8121546117e3383c3c1654a22c9eec49a7/projects/argo/icon/color/argo-icon-color.svg
+      original_sha256: e926e477a7912364ea2f582f9cb08b04c3adf92a7b67c39693095960ed50b46a
+- id: 01a2c9a8-fb3b-7174-b81b-1f361111ae73
+  name: Flux
+  order: 35
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://fluxcd.io/
+  logo:
+    light:
+      sha256: 3f7a71bba21eb3ac4d8116d58b5ddddd87ca2b3651fd052b5a88139ae1aed34b
+      source: https://github.com/cncf/artwork
+      original_sha256: 510f51528a81ae0e317ce0634af369dad864667162707618712f2c1ad92d3165
+    dark:
+      sha256: 3f7a71bba21eb3ac4d8116d58b5ddddd87ca2b3651fd052b5a88139ae1aed34b
+      source: https://github.com/cncf/artwork
+      original_sha256: 510f51528a81ae0e317ce0634af369dad864667162707618712f2c1ad92d3165
+- id: 01a2c9a8-fb50-7505-b297-13a7d472a5b1
+  name: Vault
+  order: 36
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://developer.hashicorp.com/vault
+  logo:
+    light:
+      sha256: 5f21ce9267a71e3cd038e6fbac2d103fd473b4fe0bb2b1c2ab71b54071a01809
+      source: https://developer.hashicorp.com/_next/static/media/svg-sprite.3590eaa6.svg
+      original_sha256: a5459b21c4fa5614ebd41d3141ed1401071a046d772d0a7c24b16b36182e4888
+    dark:
+      sha256: 5f21ce9267a71e3cd038e6fbac2d103fd473b4fe0bb2b1c2ab71b54071a01809
+      source: https://developer.hashicorp.com/_next/static/media/svg-sprite.3590eaa6.svg
+      original_sha256: a5459b21c4fa5614ebd41d3141ed1401071a046d772d0a7c24b16b36182e4888
+- id: 01a2c9a8-fb5c-755b-b93a-d9632a685254
+  name: OpenBao
+  order: 37
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://openbao.org/
+  logo:
+    light:
+      sha256: 30efb2c162d0f8086bec43edbe4674a07f9064745db503141063784e0b7bf997
+      source: https://github.com/openbao/artwork
+      original_sha256: f7cef8efbaa5b5b2243c8725070eb70622e9e1e97b4b4b1444d272a9f72b8941
+    dark:
+      sha256: 30efb2c162d0f8086bec43edbe4674a07f9064745db503141063784e0b7bf997
+      source: https://github.com/openbao/artwork
+      original_sha256: f7cef8efbaa5b5b2243c8725070eb70622e9e1e97b4b4b1444d272a9f72b8941
+- id: 01a2c9a8-fb67-7344-b1b4-48b0aae1fe96
+  name: Harbor
+  order: 38
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://goharbor.io/
+  logo:
+    light:
+      sha256: 25e599b59ceb66ae2035b2888cbe50ad747d840cf5253e19e6a5ec006890db78
+      source: https://github.com/cncf/artwork
+      original_sha256: 874d9348f306fddadc620f3029ab62545ac1054c53f7acf41e4b862a123d8391
+    dark:
+      sha256: 25e599b59ceb66ae2035b2888cbe50ad747d840cf5253e19e6a5ec006890db78
+      source: https://github.com/cncf/artwork
+      original_sha256: 874d9348f306fddadc620f3029ab62545ac1054c53f7acf41e4b862a123d8391
+- id: 01a2c9a8-fb82-7728-b7e9-488e487c1d81
+  name: Prometheus
+  order: 39
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://prometheus.io/
+  logo:
+    light:
+      sha256: 927316bb9fc339f00349d83af7ec480fac55e9bfe068077577dbc6477ca39681
+      source: https://github.com/cncf/artwork
+      original_sha256: a96d48cc7f1c91de940dacbf30581850fd2c0ed4afaf1b0b94fb86eb1d0aef6e
+    dark:
+      sha256: 927316bb9fc339f00349d83af7ec480fac55e9bfe068077577dbc6477ca39681
+      source: https://github.com/cncf/artwork
+      original_sha256: a96d48cc7f1c91de940dacbf30581850fd2c0ed4afaf1b0b94fb86eb1d0aef6e
+- id: 01a2c9a8-fb90-70af-ac4b-91cc256bfbd5
+  name: Grafana
+  order: 40
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: featured
+  homepage: https://grafana.com/
+  logo:
+    light:
+      sha256: 705399c87612fa3c770729a8943d8d30bea004b81823a5d333f46b49adae15f8
+      source: https://raw.githubusercontent.com/grafana/grafana/main/public/img/grafana_icon.svg
+      original_sha256: 50806d5a65779e79f746398570e0fc322d5de55e19f0be87a275963f0947bb5e
+    dark:
+      sha256: 705399c87612fa3c770729a8943d8d30bea004b81823a5d333f46b49adae15f8
+      source: https://raw.githubusercontent.com/grafana/grafana/main/public/img/grafana_icon.svg
+      original_sha256: 50806d5a65779e79f746398570e0fc322d5de55e19f0be87a275963f0947bb5e
+- id: 01a2c9a8-fba5-7280-90eb-b7216f3a78cf
+  name: RKE2
+  order: 41
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b7220c92694a
+  name: kind
+  order: 42
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b72390c0c502
+  name: Fleet
+  order: 43
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b72435470ce5
+  name: Gateway API
+  order: 44
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b725d1c26f99
+  name: cert-manager
+  order: 45
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b7269ef06050
+  name: External Secrets
+  order: 46
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b727a34f12ce
+  name: Longhorn
+  order: 47
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b728c4e2e0a9
+  name: Loki
+  order: 48
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b729bd177219
+  name: Traefik
+  order: 49
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b72a2e3a74ff
+  name: MetalLB
+  order: 50
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b72bc5b44043
+  name: CloudNativePG
+  order: 51
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b72c566af04b
+  name: OpenTelemetry
+  order: 52
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b72d38d025cb
+  name: Alertmanager
+  order: 53
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b72e54750901
+  name: ExternalDNS
+  order: 54
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b72f57a582d5
+  name: Podman
+  order: 55
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b73071925a22
+  name: containerd
+  order: 56
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b7315f1e3d99
+  name: Cosign
+  order: 57
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b73203be356c
+  name: Custom operators
+  order: 58
+  de: Eigene Operatoren
+  group_id: 01a2c9a8-fa8d-7529-86e8-4958376feea3
+  placement: further
+- id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  name: Go
+  order: 59
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: featured
+  homepage: https://go.dev/
+  logo:
+    light:
+      sha256: 87809f650561ddeb36c800714b0c3d302439d10b080a8c2e2d2c35cb8a3c8765
+      source: https://go.dev/images/go-logo-blue.svg
+      original_sha256: c89d8c4a31dd4f6487e69bc3bdb6585a52466a393f6e8d863bfc1a0189bc213c
+    dark:
+      sha256: 87809f650561ddeb36c800714b0c3d302439d10b080a8c2e2d2c35cb8a3c8765
+      source: https://go.dev/images/go-logo-blue.svg
+      original_sha256: c89d8c4a31dd4f6487e69bc3bdb6585a52466a393f6e8d863bfc1a0189bc213c
+- id: 01a2c9a8-fbac-7155-b87a-c9c19e1071f2
+  name: TypeScript
+  order: 60
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: featured
+  homepage: https://www.typescriptlang.org/
+  logo:
+    light:
+      sha256: bb921baf32f7c36161a9532f2fdf6aabfc57245508dca24176bd8f9bce836d1b
+      source: https://www.typescriptlang.org/branding/typescript-design-assets.zip
+      original_sha256: 25e995fa85ae9ff6b5749f4ffeb21b2fe71d74e9b8d8db8eac4b9732cd9ef287
+    dark:
+      sha256: bb921baf32f7c36161a9532f2fdf6aabfc57245508dca24176bd8f9bce836d1b
+      source: https://www.typescriptlang.org/branding/typescript-design-assets.zip
+      original_sha256: 25e995fa85ae9ff6b5749f4ffeb21b2fe71d74e9b8d8db8eac4b9732cd9ef287
+- id: 01a2c9a8-fbb5-7163-b99b-bbe37d6ab9ec
+  name: Vue.js
+  order: 61
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: featured
+  homepage: https://vuejs.org/
+  logo:
+    light:
+      sha256: 547725b9d5eb3b28299e75b38e3aa46fcec7afccc652b8aca503508136518bb5
+      source: https://github.com/vuejs/art
+      original_sha256: 2367ae20c4a1fe95fea9b03def3b11097bcebaf60ebb744eb96667990599153a
+    dark:
+      sha256: 547725b9d5eb3b28299e75b38e3aa46fcec7afccc652b8aca503508136518bb5
+      source: https://github.com/vuejs/art
+      original_sha256: 2367ae20c4a1fe95fea9b03def3b11097bcebaf60ebb744eb96667990599153a
+- id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  name: Nuxt
+  order: 62
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: featured
+  homepage: https://nuxt.com/
+  logo:
+    light:
+      sha256: 4fe777610a5c124b2cb80c4105006f65207bf3e9a282d44407dfe588f0427cce
+      source: https://nuxt.com/assets/design-kit/logo-green-black.svg
+      original_sha256: ab0ebb59dcc4e88f1b1e814bd47783ddc4d269fc8bbeca0b5d862fee196abb08
+    dark:
+      sha256: 4fe777610a5c124b2cb80c4105006f65207bf3e9a282d44407dfe588f0427cce
+      source: https://nuxt.com/assets/design-kit/logo-green-black.svg
+      original_sha256: ab0ebb59dcc4e88f1b1e814bd47783ddc4d269fc8bbeca0b5d862fee196abb08
+- id: 01a2c9a8-fbcc-7038-b139-f8423fb7baf8
+  name: Python
+  order: 63
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: featured
+  homepage: https://www.python.org/
+  logo:
+    light:
+      sha256: 1bd79da7e28f4ae600bd701e6cfa69ac32ecd386ca7e42f4f95810fd6e0fb187
+      source: https://www.python.org/community/logos/
+      original_sha256: baec8662a1461c2cacc326b54d2727cb2f1ce07ba02d00f5b826d035104f649f
+    dark:
+      sha256: 1bd79da7e28f4ae600bd701e6cfa69ac32ecd386ca7e42f4f95810fd6e0fb187
+      source: https://www.python.org/community/logos/
+      original_sha256: baec8662a1461c2cacc326b54d2727cb2f1ce07ba02d00f5b826d035104f649f
+- id: 01a2c9a8-fbd5-7654-8eaa-f17ad16776bd
+  name: PostgreSQL
+  order: 64
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: featured
+  homepage: https://www.postgresql.org/
+  logo:
+    light:
+      sha256: ff92fb5d12a7fa6b23c2eb403d2edf4fbc58ced802021e1f02c3583cb70957be
+      source: https://www.postgresql.org/media/img/about/press/elephant.png
+      original_sha256: ff92fb5d12a7fa6b23c2eb403d2edf4fbc58ced802021e1f02c3583cb70957be
+    dark:
+      sha256: ff92fb5d12a7fa6b23c2eb403d2edf4fbc58ced802021e1f02c3583cb70957be
+      source: https://www.postgresql.org/media/img/about/press/elephant.png
+      original_sha256: ff92fb5d12a7fa6b23c2eb403d2edf4fbc58ced802021e1f02c3583cb70957be
+- id: 01a2c9a8-fbda-76dc-ba03-28336ba7d1a1
+  name: Keycloak
+  order: 65
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: featured
+  homepage: https://www.keycloak.org/
+  logo:
+    light:
+      sha256: 42623d1d25183a5c76bb3854b38a69364d75bc4ab6de9fab0b4848267b11c082
+      source: https://github.com/cncf/artwork
+      original_sha256: 488472bcd75c7cfe6442c8f2248cf0d7cb57d3faed00be9b59e1744a8cbd2ad2
+    dark:
+      sha256: 42623d1d25183a5c76bb3854b38a69364d75bc4ab6de9fab0b4848267b11c082
+      source: https://github.com/cncf/artwork
+      original_sha256: 488472bcd75c7cfe6442c8f2248cf0d7cb57d3faed00be9b59e1744a8cbd2ad2
+- id: 01a2c9a8-fbe8-7504-bd2c-1e4b7b27d80d
+  name: Docker
+  order: 66
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: featured
+  homepage: https://www.docker.com/
+  logo:
+    light:
+      sha256: baf365bb76a35779e2956f9031364fb5cd4194bcb70c8ac748a5fc0488095efe
+      source: https://www.docker.com/static/docker-logos-26.zip
+      original_sha256: ca040a974c193ce9e32134772c1a45e53a845278cf94415d3e217751578bb33a
+    dark:
+      sha256: 00b387900fba04278ab6887c06a19bc4b8e64e54d88c0925d9fa85ed052901cd
+      source: https://www.docker.com/static/docker-logos-26.zip
+      original_sha256: c8d98aa6340fdd1b97390d463ab89856892ec46df92cc26b68ef4d1839be7bb4
+- id: 01a2c9a8-fbef-7128-95de-7d0ae950c6dc
+  name: GitLab
+  order: 67
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: featured
+  homepage: https://about.gitlab.com/
+  logo:
+    light:
+      sha256: 2e749e69c0b3db1854c0380e04a37c0d0a7f279df9f6eb3c89a71a47781f4f4e
+      source: https://about.gitlab.com/images/ico/favicon-32x32.png
+      original_sha256: 2e749e69c0b3db1854c0380e04a37c0d0a7f279df9f6eb3c89a71a47781f4f4e
+    dark:
+      sha256: 2e749e69c0b3db1854c0380e04a37c0d0a7f279df9f6eb3c89a71a47781f4f4e
+      source: https://about.gitlab.com/images/ico/favicon-32x32.png
+      original_sha256: 2e749e69c0b3db1854c0380e04a37c0d0a7f279df9f6eb3c89a71a47781f4f4e
+- id: 01a2c9a8-fbef-7128-95de-7d0b87dd7d25
+  name: GitHub Actions
+  order: 68
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: featured
+  homepage: https://github.com/features/actions
+  logo:
+    light:
+      sha256: 7c8d2d85fcc019fd041e2bf3ecffc9b2cde59defcf27fa4efe2cfdc5abdf9ae5
+      source: https://raw.githubusercontent.com/primer/octicons/main/icons/workflow-24.svg
+      original_sha256: 31d362f1d9058cc83142a88c190024d7ba7c8df5d6ed3992674e97f90a23781f
+    dark:
+      sha256: f0e37a124f87dc01b6fa2a4959550a44de71c8486681fd7094e976d8e68f0962
+      source: https://raw.githubusercontent.com/primer/octicons/main/icons/workflow-24.svg
+      original_sha256: 31d362f1d9058cc83142a88c190024d7ba7c8df5d6ed3992674e97f90a23781f
+- id: 01a2c9a8-fbfa-770a-b9e9-79b8e61da1fc
+  name: Tailwind CSS
+  order: 69
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: featured
+  homepage: https://tailwindcss.com/
+  logo:
+    light:
+      sha256: 67531f728efaec4a9348d739bfabe14c12bfc732d9a21d257270ad3f056a3865
+      source: https://tailwindcss.com/_next/static/media/tailwindcss-mark.0~s.iziag2xd..svg
+      original_sha256: 7c29d9706e21cb4dec8e2c19f7bcb7814df8c105ce28b684c88a5b3e2e98fb6d
+    dark:
+      sha256: 67531f728efaec4a9348d739bfabe14c12bfc732d9a21d257270ad3f056a3865
+      source: https://tailwindcss.com/_next/static/media/tailwindcss-mark.0~s.iziag2xd..svg
+      original_sha256: 7c29d9706e21cb4dec8e2c19f7bcb7814df8c105ce28b684c88a5b3e2e98fb6d
+- id: 01a2c9a8-fc07-7249-ac71-d07e8ec60b35
+  name: Playwright
+  order: 70
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: featured
+  homepage: https://playwright.dev/
+  logo:
+    light:
+      sha256: fbe8a006c601d73b9f010bfd44b3ac69b41cf482b96afcc62254720d14863a17
+      source: https://playwright.dev/img/playwright-logo.svg
+      original_sha256: 6b0a4367bdeab10995bc239278f04c68c10e48adbec15e799e01909a0d66dcb9
+    dark:
+      sha256: fbe8a006c601d73b9f010bfd44b3ac69b41cf482b96afcc62254720d14863a17
+      source: https://playwright.dev/img/playwright-logo.svg
+      original_sha256: 6b0a4367bdeab10995bc239278f04c68c10e48adbec15e799e01909a0d66dcb9
+- id: 01a2c9a8-fc16-771a-a728-7abd2f2381a0
+  name: Java
+  order: 71
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: further
+- id: 01a2c9a8-fc16-771a-a728-7abe4115d642
+  name: C++
+  order: 72
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: further
+- id: 01a2c9a8-fc16-771a-a728-7abf4301559e
+  name: PHP
+  order: 73
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: further
+- id: 01a2c9a8-fc16-771a-a728-7ac02892b842
+  name: Bash
+  order: 74
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: further
+- id: 01a2c9a8-fc16-771a-a728-7ac1d21d4836
+  name: Node.js
+  order: 75
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: further
+- id: 01a2c9a8-fc16-771a-a728-7ac23ef7a69d
+  name: Valkey and Redis
+  order: 76
+  de: Valkey und Redis
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: further
+- id: 01a2c9a8-fc16-771a-a728-7ac36e06fae2
+  name: Renovate
+  order: 77
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: further
+- id: 01a2c9a8-fc16-771a-a728-7ac44ded10ff
+  name: MariaDB
+  order: 78
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: further
+- id: 01a2c9a8-fc16-771a-a728-7ac5fcf69f4f
+  name: Passkeys and OIDC
+  order: 79
+  de: Passkeys und OIDC
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: further
+- id: 01a2c9a8-fc16-771a-a728-7ac7d235779f
+  name: Claude Code
+  order: 80
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: featured
+  homepage: https://claude.com/product/claude-code
+  logo:
+    light:
+      sha256: fe6399430b466f7b82c28cd8484f230fa9c0d1c22d6ec95054457fdc8c1fc69a
+      source: https://claude.ai/favicon.svg
+      original_sha256: b150888bc7257af83e3b85d3c2be4294f88986026f8168f6c12fc1fde6697350
+    dark:
+      sha256: fe6399430b466f7b82c28cd8484f230fa9c0d1c22d6ec95054457fdc8c1fc69a
+      source: https://claude.ai/favicon.svg
+      original_sha256: b150888bc7257af83e3b85d3c2be4294f88986026f8168f6c12fc1fde6697350
+- id: 01a2c9a8-fc26-775a-b101-81abffebdaa4
+  name: OpenAI Codex
+  order: 81
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: featured
+  homepage: https://openai.com/codex/
+  logo:
+    light:
+      sha256: c6a7794e8e1d168cba70e179b54881770073def8afab313144a3a5c9485e1d0d
+      source: https://assets.ctfassets.net/kftzwdyauwt9/2AG56hwUrWBCUH2PaLrLSq/0f4346b572a7f17cf59eef4b2322572c/Codex-logos.zip
+      original_sha256: 8fc86b136fdf9f5e3cf467a3b5ea887e86e5e72f1770e26ec0ab27e705d44cbc
+    dark:
+      sha256: 3bc6514d8b7e857beb2c259075eeb8a6834e8cd050c8d0f7d6e37d1f0794d8b6
+      source: https://assets.ctfassets.net/kftzwdyauwt9/2AG56hwUrWBCUH2PaLrLSq/0f4346b572a7f17cf59eef4b2322572c/Codex-logos.zip
+      original_sha256: a7ef5736e80f6b131c89311fe50d6e1f5f50fa7a6b088dffbd442b76616e2982
+- id: 01a2c9a8-fc38-72ec-989f-c58485aa3c16
+  name: Antigravity
+  order: 82
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: featured
+  homepage: https://antigravity.google/
+  logo:
+    light:
+      sha256: 1ec524b30bef588d6cbf43cc70c1773ca4e9cb296cd5e08041fe0bac00c7e3cd
+      source: https://antigravity.google/assets/image/brand/antigravity-icon__full-color.svg
+      original_sha256: d775965ea1f8060538c15f758a3e22487317211fcb6051333b5e023f35aa726f
+    dark:
+      sha256: 1ec524b30bef588d6cbf43cc70c1773ca4e9cb296cd5e08041fe0bac00c7e3cd
+      source: https://antigravity.google/assets/image/brand/antigravity-icon__full-color.svg
+      original_sha256: d775965ea1f8060538c15f758a3e22487317211fcb6051333b5e023f35aa726f
+- id: 01a2c9a8-fc7f-700a-bb82-3ee642b4ff62
+  name: MCP
+  order: 83
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: featured
+  homepage: https://modelcontextprotocol.io/
+  logo:
+    light:
+      sha256: c26cc0f9a0985776c0ded9dc92687b6914612ae8cff6cd4da48c300fd13a7814
+      source: https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/logo/light.svg
+      original_sha256: 87368b45961bff2ea579d5574638130304b9ef4b314a9758431c61bcfe336b86
+    dark:
+      sha256: 5f565bd85c7f44805d5c190af858ae353ac63514a255ba05f81ba1182dbc4182
+      source: https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/logo/dark.svg
+      original_sha256: 10bc1d792b78769b965fe0e39ae1b8d5353cc6c3d74ca72dd498baa299f05c1d
+- id: 01a2c9a8-fc8e-7385-b705-6dfeffb94f74
+  name: Gemini
+  order: 84
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: featured
+  homepage: https://gemini.google.com/
+  logo:
+    light:
+      sha256: 1622fb6e3d1eb965462f73bf8701ce5b8891d390d4a9136a3d72be962d9e5b08
+      source: https://www.gstatic.com/lamda/images/gemini_sparkle_aurora_33f86dc0c0257da337c63.svg
+      original_sha256: f56df33f86dc0c0257da337c63bf7ad68c0a1b27b796ec707e147984351bccb3
+    dark:
+      sha256: 1622fb6e3d1eb965462f73bf8701ce5b8891d390d4a9136a3d72be962d9e5b08
+      source: https://www.gstatic.com/lamda/images/gemini_sparkle_aurora_33f86dc0c0257da337c63.svg
+      original_sha256: f56df33f86dc0c0257da337c63bf7ad68c0a1b27b796ec707e147984351bccb3
+- id: 01a2c9a8-fcce-729a-bdc3-0860398bbfc4
+  name: Qwen
+  order: 85
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: featured
+  homepage: https://qwen.ai/
+  logo:
+    light:
+      sha256: f85d40e9a425a1600cb5d596a62c7dc1a6feb3ce4a12ebeb7b46bf98a9403851
+      source: https://qwen.ai/favicon.ico
+      original_sha256: a4f6d6a61279420641a637ec7bf77769057fd0da4057e67e954650c4e337d452
+    dark:
+      sha256: f85d40e9a425a1600cb5d596a62c7dc1a6feb3ce4a12ebeb7b46bf98a9403851
+      source: https://qwen.ai/favicon.ico
+      original_sha256: a4f6d6a61279420641a637ec7bf77769057fd0da4057e67e954650c4e337d452
+- id: 01a2c9a8-fcce-729a-bdc3-0861b779ba05
+  name: GitHub Copilot
+  order: 86
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: featured
+  homepage: https://github.com/features/copilot
+  logo:
+    light:
+      sha256: aabd978cd4525ee11ef6efcfa2efdaa05cb5b04c7216781ea28ba85e9742ba95
+      source: https://raw.githubusercontent.com/primer/octicons/main/icons/copilot-24.svg
+      original_sha256: eeafb3c2f333e04ccf7d031ae215f7adafaed4c6352556b0bf79496e048bcdd7
+    dark:
+      sha256: 049efb0415f62ad8b9f056342d240ec59391eb30ef15c815f578a6021653375d
+      source: https://raw.githubusercontent.com/primer/octicons/main/icons/copilot-24.svg
+      original_sha256: eeafb3c2f333e04ccf7d031ae215f7adafaed4c6352556b0bf79496e048bcdd7
+- id: 01a2c9a8-fcdd-70dc-ba2c-0a4785e349f7
+  name: n8n
+  order: 87
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: featured
+  homepage: https://n8n.io/
+  logo:
+    light:
+      sha256: e69b5e810c0b608caf937f110d55e4ccf4f6ab0902cddbd473d501ed1842b734
+      source: https://raw.githubusercontent.com/n8n-io/n8n/master/packages/frontend/@n8n/design-system/src/components/N8nLogo/logo-icon.svg
+      original_sha256: 71c16fd5a7c5f1ba06a45b3a0d4c022bc88f43e7a58d5a9b3feb626c2ef00616
+    dark:
+      sha256: a2d3522f13275984e200f16abf316126e37f245a6022ba1e772f0d5c8fa2aec7
+      source: https://raw.githubusercontent.com/n8n-io/n8n/master/packages/frontend/@n8n/design-system/src/components/N8nLogo/logo-icon.svg
+      original_sha256: 71c16fd5a7c5f1ba06a45b3a0d4c022bc88f43e7a58d5a9b3feb626c2ef00616
+- id: 01a2c9a8-fce3-72c1-acd5-64b7aad9ed85
+  name: Agent Skills
+  order: 88
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: further
+- id: 01a2c9a8-fce3-72c1-acd5-64b88ff55031
+  name: AGENTS.md
+  order: 89
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: further
+- id: 01a2c9a8-fce3-72c1-acd5-64b95d38ad55
+  name: Claude API
+  order: 90
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: further
+- id: 01a2c9a8-fce3-72c1-acd5-64ba614cd658
+  name: Hetzner Inference
+  order: 91
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: further
+- id: 01a2c9a8-fce3-72c1-acd5-64bb38eea7ad
+  name: Ollama
+  order: 92
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: further
+- id: 01a2c9a8-fce3-72c1-acd5-64bc320b3d40
+  name: Custom MCP servers
+  order: 93
+  de: Eigene MCP-Server
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: further
+- id: 01a2c9a8-fce3-72c1-acd5-64bda3601e9d
+  name: AI code reviews
+  order: 94
+  de: KI-Code-Reviews
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: further
+- id: 01a2c9a8-fce3-72c1-acd5-64be5e07f9c4
+  name: Data privacy in AI
+  order: 95
+  de: Datenschutz bei KI
+  group_id: 01a2c9a8-fc16-771a-a728-7ac64bd30287
+  placement: further
+- id: 01a2c9a8-fce3-72c1-acd5-64c0246aaf48
+  name: Hetzner
+  order: 96
+  group_id: 01a2c9a8-fce3-72c1-acd5-64bf6a25509a
+  placement: featured
+  homepage: https://www.hetzner.com/
+  logo:
+    light:
+      sha256: f5e877ac77ccb9db5b604b52f8728451020bd6f76756d2f4c03b6a9c19cba86f
+      source: https://www.hetzner.com/_resources/themes/hetzner/images/favicons/favicon-96x96.png
+      original_sha256: f5e877ac77ccb9db5b604b52f8728451020bd6f76756d2f4c03b6a9c19cba86f
+    dark:
+      sha256: f5e877ac77ccb9db5b604b52f8728451020bd6f76756d2f4c03b6a9c19cba86f
+      source: https://www.hetzner.com/_resources/themes/hetzner/images/favicons/favicon-96x96.png
+      original_sha256: f5e877ac77ccb9db5b604b52f8728451020bd6f76756d2f4c03b6a9c19cba86f
+- id: 01a2c9a8-fce3-72c1-acd5-64c1743d3576
+  name: AWS
+  order: 97
+  group_id: 01a2c9a8-fce3-72c1-acd5-64bf6a25509a
+  placement: featured
+  homepage: https://aws.amazon.com/
+  logo:
+    light:
+      sha256: 3d0f7e246f40646d2cd8cdfab181e8e1bbbe9456269ce4bc497d1a83b74cae41
+      source: https://developer.hashicorp.com/_next/static/media/svg-sprite.3590eaa6.svg
+      original_sha256: 9847fcfda77f2b9e667a0c230765bd26b56c51e4d793c8a028699ccd9bdf259b
+    dark:
+      sha256: 7a9a5329b8c06b698f994a050aa5a47901eeaf931f4be2efd76ddf38fd06010e
+      source: https://developer.hashicorp.com/_next/static/media/svg-sprite.3590eaa6.svg
+      original_sha256: 2438f22e827c832e920fcf946943cde633a8323182dedf4cd81f54f71715652b
+- id: 01a2c9a8-fcf1-774c-8bff-8f74ab775614
+  name: Cloudflare
+  order: 98
+  group_id: 01a2c9a8-fce3-72c1-acd5-64bf6a25509a
+  placement: featured
+  homepage: https://www.cloudflare.com/
+  logo:
+    light:
+      sha256: 5414bc6e4b3f6e10f99b5d37abf4420da4dcaece66f8f2c08e090e87267adbc5
+      source: https://www.cloudflare.com/favicon.ico
+      original_sha256: 5414bc6e4b3f6e10f99b5d37abf4420da4dcaece66f8f2c08e090e87267adbc5
+    dark:
+      sha256: 5414bc6e4b3f6e10f99b5d37abf4420da4dcaece66f8f2c08e090e87267adbc5
+      source: https://www.cloudflare.com/favicon.ico
+      original_sha256: 5414bc6e4b3f6e10f99b5d37abf4420da4dcaece66f8f2c08e090e87267adbc5
+- id: 01a2c9a8-fcf2-750b-a4f3-a36fbdd3de66
+  name: CI/CD
+  order: 99
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: project-only
+- id: 01a2c9a8-fcf2-750b-a4f3-a3704a1ae306
+  name: Magnum
+  order: 100
+  group_id: 01a2c9a8-fa01-7226-ab5b-a200db3932d5
+  placement: project-only
+- id: 01a2c9a8-fcf2-750b-a4f3-a3719ea3c0fc
+  name: Typst
+  order: 101
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: project-only
+- id: 01a2c9a8-fcf2-750b-a4f3-a3729a883928
+  name: Git
+  order: 102
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: project-only
+- id: 01a2c9a8-fcf2-750b-a4f3-a373163a9623
+  name: IMAP
+  order: 103
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: project-only
+- id: 01a2c9a8-fcf2-750b-a4f3-a374ae85f084
+  name: Swift
+  order: 104
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: project-only
+- id: 01a2c9a8-fcf2-750b-a4f3-a375dcb716a7
+  name: Core Audio
+  order: 105
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: project-only
+- id: 01a2c9a8-fcf2-750b-a4f3-a3768c079663
+  name: Markdown
+  order: 106
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: project-only
+- id: 01a2c9a8-fcf2-750b-a4f3-a3776bfcac79
+  name: Ruby
+  order: 107
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: project-only
+- id: 01a2c9a8-fcf2-750b-a4f3-a378f78c902f
+  name: Homebrew
+  order: 108
+  group_id: 01a2c9a8-fba5-7280-90eb-b733765dcfe6
+  placement: project-only
+hosting_technology_ids:
+- 01a2c9a8-fa01-7226-ab5b-a201d6ab2e08
+- 01a2c9a8-fce3-72c1-acd5-64c0246aaf48
+- 01a2c9a8-fce3-72c1-acd5-64c1743d3576
+- 01a2c9a8-fcf1-774c-8bff-8f74ab775614
+projects:
+  cv:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  - id: 01a2c9a8-fcf2-750b-a4f3-a3719ea3c0fc
+  windkraft:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  - id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  - id: 01a2c9a8-fbd5-7654-8eaa-f17ad16776bd
+  static-server:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  - id: 01a2c9a8-fbe8-7504-bd2c-1e4b7b27d80d
+  ui:
+  - id: 01a2c9a8-fbb5-7163-b99b-bbe37d6ab9ec
+    label: Vue
+  - id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  - id: 01a2c9a8-fbac-7155-b87a-c9c19e1071f2
+  release-me:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  - id: 01a2c9a8-fbef-7128-95de-7d0b87dd7d25
+  gitcd:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  - id: 01a2c9a8-fcf2-750b-a4f3-a3729a883928
+  skills:
+  - id: 01a2c9a8-fbcc-7038-b139-f8423fb7baf8
+  - id: 01a2c9a8-fbac-7155-b87a-c9c19e1071f2
+  qarr:
+  - id: 01a2c9a8-fbac-7155-b87a-c9c19e1071f2
+  - id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  burnlink:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  - id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  wishlist:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  - id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  calbridge:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  - id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  solobill:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  - id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  ostendorf-dev:
+  - id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  - id: 01a2c9a8-fbac-7155-b87a-c9c19e1071f2
+  ostendorf-tech:
+  - id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  simon-ostendorf-de:
+  - id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  - id: 01a2c9a8-fbac-7155-b87a-c9c19e1071f2
+  alert-board:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  - id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  inbox-agent:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  - id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  - id: 01a2c9a8-fcf2-750b-a4f3-a373163a9623
+  cve-notifier:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  - id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  cashflut:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  - id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  audio-router:
+  - id: 01a2c9a8-fcf2-750b-a4f3-a374ae85f084
+  - id: 01a2c9a8-fcf2-750b-a4f3-a375dcb716a7
+  decisions:
+  - id: 01a2c9a8-fbcc-7038-b139-f8423fb7baf8
+  - id: 01a2c9a8-fcf2-750b-a4f3-a3768c079663
+  homebrew-tap:
+  - id: 01a2c9a8-fcf2-750b-a4f3-a3776bfcac79
+  - id: 01a2c9a8-fbcc-7038-b139-f8423fb7baf8
+  - id: 01a2c9a8-fcf2-750b-a4f3-a378f78c902f
+  accounts-go:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  - id: 01a2c9a8-fbd5-7654-8eaa-f17ad16776bd
+  ai-go:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  me-ostendorf-link:
+  - id: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  - id: 01a2c9a8-fbac-7155-b87a-c9c19e1071f2
+  scaffold:
+  - id: 01a2c9a8-fbcc-7038-b139-f8423fb7baf8
+  - id: 01a2c9a8-fbef-7128-95de-7d0b87dd7d25
+  skills-ostendorf-cloud:
+  - id: 01a2c9a8-fbcc-7038-b139-f8423fb7baf8
+  - id: 01a2c9a8-fcf2-750b-a4f3-a3768c079663
+  enablebanking-go:
+  - id: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  workflows:
+  - id: 01a2c9a8-fbef-7128-95de-7d0b87dd7d25
+  - id: 01a2c9a8-fbcc-7038-b139-f8423fb7baf8
+skills:
+  bash: 01a2c9a8-fc16-771a-a728-7ac02892b842
+  helm-charts: 01a2c9a8-fb12-76cf-9120-294f0101f6c7
+  proxmox: 01a2c9a8-fa16-7685-9ae0-685e9161e2c9
+  go: 01a2c9a8-fba5-7280-90eb-b734ba001129
+  ansible: 01a2c9a8-fa80-7609-880b-9d31fd18d75f
+  ci-cd: 01a2c9a8-fcf2-750b-a4f3-a36fbdd3de66
+  docker: 01a2c9a8-fbe8-7504-bd2c-1e4b7b27d80d
+  cluster-api: 01a2c9a8-fa9f-7186-bfa9-11fa9a6431e4
+  gitlab: 01a2c9a8-fbef-7128-95de-7d0ae950c6dc
+  kubernetes: 01a2c9a8-fa8d-7529-86e8-4959066be566
+  rancher: 01a2c9a8-fade-71cf-a8e4-0770d5fe062d
+  openstack: 01a2c9a8-fa01-7226-ab5b-a201d6ab2e08
+  python: 01a2c9a8-fbcc-7038-b139-f8423fb7baf8
+  cpp: 01a2c9a8-fc16-771a-a728-7abe4115d642
+  java: 01a2c9a8-fc16-771a-a728-7abd2f2381a0
+  linux: 01a2c9a8-fa2d-75b3-a4a3-225229ecb4db
+  php: 01a2c9a8-fc16-771a-a728-7abf4301559e
+  git: 01a2c9a8-fcf2-750b-a4f3-a3729a883928
+  kolla-ansible: 01a2c9a8-fa8d-7529-86e8-494a38e5ec41
+  ceph: 01a2c9a8-fa2d-75b3-a4a3-2251186c4149
+  powershell: 01a2c9a8-fa8d-7529-86e8-494c82bfa8ec
+  prometheus: 01a2c9a8-fb82-7728-b7e9-488e487c1d81
+  grafana: 01a2c9a8-fb90-70af-ac4b-91cc256bfbd5
+  loki: 01a2c9a8-fba5-7280-90eb-b728c4e2e0a9
+  harbor: 01a2c9a8-fb67-7344-b1b4-48b0aae1fe96
+  flux: 01a2c9a8-fb3b-7174-b81b-1f361111ae73
+  github-actions: 01a2c9a8-fbef-7128-95de-7d0b87dd7d25
+  renovate: 01a2c9a8-fc16-771a-a728-7ac36e06fae2
+  vue-js: 01a2c9a8-fbb5-7163-b99b-bbe37d6ab9ec
+  nuxt: 01a2c9a8-fbc2-7161-8939-9fac5011a738
+  typescript: 01a2c9a8-fbac-7155-b87a-c9c19e1071f2
+  playwright: 01a2c9a8-fc07-7249-ac71-d07e8ec60b35
+  postgresql: 01a2c9a8-fbd5-7654-8eaa-f17ad16776bd
+  keycloak: 01a2c9a8-fbda-76dc-ba03-28336ba7d1a1
+  cilium: 01a2c9a8-fade-71cf-a8e4-0771d3413a34
+  cert-manager: 01a2c9a8-fba5-7280-90eb-b725d1c26f99
+  kubevirt: 01a2c9a8-fa8d-7529-86e8-494b3e39a8bb
+  cloudflare: 01a2c9a8-fcf1-774c-8bff-8f74ab775614
+  talos-linux: 01a2c9a8-fabf-75c4-82c3-f3bb4b6b38e4
+  longhorn: 01a2c9a8-fba5-7280-90eb-b727a34f12ce
+  tailwind-css: 01a2c9a8-fbfa-770a-b9e9-79b8e61da1fc
+  openbao: 01a2c9a8-fb5c-755b-b93a-d9632a685254
+engagements:
+  openstack-private-cloud-platform:
+    icon: Cloud
+    technology_ids:
+    - 01a2c9a8-fa01-7226-ab5b-a201d6ab2e08
+    - 01a2c9a8-fa80-7609-880b-9d31fd18d75f
+    - 01a2c9a8-fcf2-750b-a4f3-a36fbdd3de66
+  kubernetes-self-service-automation:
+    icon: Container
+    technology_ids:
+    - 01a2c9a8-fa9f-7186-bfa9-11fa9a6431e4
+    - 01a2c9a8-fa64-71a7-bffb-56ca95ddc862
+    - 01a2c9a8-fb90-70af-ac4b-91cc256bfbd5
+  vmware-migration-public-sector:
+    icon: Server
+    technology_ids:
+    - 01a2c9a8-fa64-71a7-bffb-56ca95ddc862
+    - 01a2c9a8-fa80-7609-880b-9d31fd18d75f
+  vmware-migration-sovereign-cloud:
+    icon: FolderSync
+    technology_ids:
+    - 01a2c9a8-fa64-71a7-bffb-56ca95ddc862
+    - 01a2c9a8-fa80-7609-880b-9d31fd18d75f
+    - 01a2c9a8-fa2a-766c-962d-4b73bb3fc91f
+  magnum-kubernetes-poc:
+    icon: Wrench
+    technology_ids:
+    - 01a2c9a8-fcf2-750b-a4f3-a3704a1ae306
+    - 01a2c9a8-fa9f-7186-bfa9-11fa9a6431e4
+  cluster-api-provider-openstack:
+    icon: CodeXml
+    technology_ids:
+    - 01a2c9a8-fba5-7280-90eb-b734ba001129
+    - 01a2c9a8-fa9f-7186-bfa9-11fa9a6431e4
+  kubelet-credential-provider:
+    icon: KeyRound
+    technology_ids:
+    - 01a2c9a8-fba5-7280-90eb-b734ba001129
+    - 01a2c9a8-fb50-7505-b297-13a7d472a5b1
+    - 01a2c9a8-fb67-7344-b1b4-48b0aae1fe96

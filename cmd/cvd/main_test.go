@@ -313,6 +313,9 @@ func TestInvalidDataStopsTheStart(t *testing.T) {
 
 	const canary = "CANARY-AMPERSAND-TEXT"
 	dir := t.TempDir()
+	if err := os.CopyFS(dir, os.DirFS("../../data")); err != nil {
+		t.Fatal(err)
+	}
 	for _, name := range []string{"cv.de.yaml", "cv.en.yaml"} {
 		data, err := os.ReadFile(filepath.Join("..", "..", "data", name)) //nolint:gosec // A file of the test.
 		if err != nil {
@@ -647,5 +650,24 @@ func TestAFileThatIsNotAPDFStopsTheStart(t *testing.T) {
 	}
 	if !bytes.Contains(out, []byte("cv.de.pdf is not a PDF")) {
 		t.Errorf("the log does not name the file:\n%s", out)
+	}
+}
+
+func TestMissingLogoStopsStartup(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	if err := os.CopyFS(dir, os.DirFS("../../data")); err != nil {
+		t.Fatal(err)
+	}
+	files, err := os.ReadDir(filepath.Join(dir, "logos"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(dir, "logos", files[0].Name())); err != nil {
+		t.Fatal(err)
+	}
+	out, code := runServe(t, "CVD_DATA_DIR="+dir)
+	if code != 1 || !strings.Contains(out, "invalid data") || !strings.Contains(out, "logo") {
+		t.Fatalf("exit %d: %s", code, out)
 	}
 }
