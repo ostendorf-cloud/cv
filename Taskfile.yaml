@@ -308,7 +308,7 @@ tasks:
       - python scripts/release.py verify-release
 
   release:image:
-    desc: Build the release image for amd64 and arm64. With PUBLISH=true push it with its SBOM and sign it. Needs RELEASE_TAG and REPO_OWNER.
+    desc: Build the release image locally for amd64 and arm64. Needs RELEASE_TAG and REPO_OWNER.
     vars:
       IMAGE: '{{.IMAGE | default "api"}}'
       PUBLISH: '{{.PUBLISH | default "false"}}'

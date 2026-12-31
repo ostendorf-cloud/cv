@@ -5,11 +5,6 @@
 # signs and publishes the image and the chart. Only when both are there does it make the release
 # public. The release has no binaries. Nobody runs a release by hand.
 #
-# A manual run with a tag repeats the publish for that existing tag, for example after a failure.
-# It works only on the default branch, and the tag must be on the default branch and have a
-# release. A repeat completes what is missing: an image or a chart that is in the registry is only
-# signed if it has no signature. A version in the registry is never overwritten.
-#
 # Needs the variable GH_APP_RELEASE_CLIENT_ID and the secret GH_APP_RELEASE_PRIVATE_KEY of a GitHub App that is
 # installed on this repository with write access to contents, pull requests and issues.
 #
@@ -94,13 +89,16 @@ jobs:
     needs: release
     if: >-
       !cancelled() &&
-      github.event_name != 'pull_request' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
       ((github.event_name == 'push' && needs.release.outputs.released == 'true') ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
+    outputs:
+      version: ${{ steps.source.outputs.version }}
+      revision: ${{ steps.source.outputs.revision }}
     env:
       RELEASE_TAG: ${{ inputs.tag || needs.release.outputs.tag }}
     steps:
@@ -113,7 +111,11 @@ jobs:
       - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           install_args: python task
-      - run: task release:verify
+      - id: source
+        run: |
+          task release:verify
+          revision=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
+          printf 'version=%s\nrevision=%s\n' "${RELEASE_TAG#v}" "$revision" >> "$GITHUB_OUTPUT"
 
   # Only a manual run: the tag must have a release. A draft release is listed only to a token
   # with push access, so this job has contents: write. It writes nothing.
@@ -144,44 +146,25 @@ jobs:
       !cancelled() && github.event_name != 'pull_request' &&
       needs.preflight.result == 'success' &&
       (needs.release-exists.result == 'success' || needs.release-exists.result == 'skipped')
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
     permissions:
       contents: read
       packages: write
       id-token: write
-    strategy:
-      fail-fast: false
-      matrix:
-        image: [api]
-    env:
-      RELEASE_TAG: ${{ inputs.tag || needs.release.outputs.tag }}
-      REPO_OWNER: ${{ github.repository_owner }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: refs/tags/${{ env.RELEASE_TAG }}
-          persist-credentials: false
-      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
-        with:
-          install_args: python task cosign gh
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      # The token asks the GitHub API whether the package exists, for a registry answer of denied.
-      - run: task release:image IMAGE=${{ matrix.image }} PUBLISH=true
-        env:
-          GH_TOKEN: ${{ github.token }}
+    uses: ostendorf-cloud/workflows/.github/workflows/common-image.yaml@276a8791650b0023834d02d721ac3f2cc8f06e9b # v0.3.0
+    with:
+      ref: ${{ needs.preflight.outputs.revision }}
+      images: >-
+        [{"name":"ghcr.io/ostendorf-cloud/cv-api","context":".","file":"build/api/Containerfile",
+          "args":"VERSION=${{ needs.preflight.outputs.version }}\nREVISION=${{ needs.preflight.outputs.revision }}"}]
+      tags: '[${{ toJSON(needs.preflight.outputs.version) }}]'
+      publish: true
+      latest: false
 
   chart:
     # The chart comes after the image it points at.
     needs: [release, images]
     if: >-
-      !cancelled() && github.event_name != 'pull_request' && needs.images.result == 'success'
+      !cancelled() && github.event_name != 'pull_request' && needs.images.result == 'success' && needs.images.outputs.digest != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -233,3 +216,17 @@ jobs:
       - run: task release:publish
         env:
           GH_TOKEN: ${{ github.token }}
+
+  promote:
+    needs: [release, images, publish]
+    if: >-
+      !cancelled() && needs.publish.result == 'success' &&
+      !contains(inputs.tag || needs.release.outputs.tag, '-')
+    permissions:
+      contents: read
+      packages: write
+    uses: ostendorf-cloud/workflows/.github/workflows/common-image-promote.yaml@276a8791650b0023834d02d721ac3f2cc8f06e9b # v0.3.0
+    with:
+      image: ghcr.io/ostendorf-cloud/cv-api
+      tag: ${{ inputs.tag || needs.release.outputs.tag }}
+      digest: ${{ needs.images.outputs.digest }}

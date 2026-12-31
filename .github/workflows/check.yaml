@@ -171,6 +171,12 @@ jobs:
       - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
       - run: task check:image-build
 
+  image-platforms:
+    if: github.event_name == 'pull_request'
+    uses: ostendorf-cloud/workflows/.github/workflows/common-image-build.yaml@276a8791650b0023834d02d721ac3f2cc8f06e9b # v0.3.0
+    with:
+      images: '[{"name":"ghcr.io/ostendorf-cloud/cv-api","context":".","file":"build/api/Containerfile"}]'
+
   image-run:
     runs-on: ubuntu-latest
     timeout-minutes: 15
