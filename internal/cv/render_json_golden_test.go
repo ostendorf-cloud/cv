@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/ostendorf-cloud/cv/internal/api/gen"
 )
 
 // update rewrites the golden files from the current renderer output:
@@ -72,8 +74,14 @@ func fixtureDocument(lang string, p func(string) string) Document {
 		{ID: p("org-1"), Name: p("Example Society " + lang), Role: p("Member " + lang), Start: p("2018-01"), End: p("2020-12")},
 		{ID: p("org-2"), Name: p("Other Society " + lang), Role: p(""), Start: p("2021-01"), End: p("")},
 	}
+	group := p("019a0000-0000-7000-8000-000000000001")
+	tech := p("019a0000-0000-7000-8000-000000000002")
+	doc.TechnologyGroups = []gen.TechnologyGroup{{Id: group, Name: p("Software " + lang), Order: 1}}
+	doc.Technologies = []gen.Technology{{Id: tech, GroupId: group, Name: p("Go"), Placement: gen.Featured, Order: 1}}
+	doc.HostingTechnologyIDs = []string{tech}
+	doc.Projects[0].TechnologyIDs = []string{tech}
 	doc.Engagements = []EngagementEntry{
-		{ID: p("eng-1"), Experience: p("exp-1"), Title: p("Example Engagement " + lang), Industry: p("Example Industry " + lang), Start: p("2020-03"), End: p("2021"), Summary: p("Engagement text " + lang + ".")},
+		{ID: p("eng-1"), TechnologyIDs: []string{tech}, Icon: p("Cloud"), ShortTitle: p("Cloud " + lang), ShortText: p("Deployment " + lang), Experience: p("exp-1"), Title: p("Example Engagement " + lang), Industry: p("Example Industry " + lang), Start: p("2020-03"), End: p("2021"), Summary: p("Engagement text " + lang + ".")},
 		{ID: p("eng-2"), Experience: p("exp-2"), Title: p("Other Engagement " + lang), Industry: p(""), Start: p(""), End: p(""), Summary: p("Other engagement text " + lang + ".")},
 	}
 	// The file order is cat-1, cat-2, cat-3: the output sorts cat-2 (order 1)

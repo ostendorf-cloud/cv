@@ -192,7 +192,7 @@ func TestRenderJSONNewKeysComeLast(t *testing.T) {
 		"schema_version", "language", "experience", "education", "certificates", "skills",
 		"projects", "references", "languages", "contact",
 		"volunteering", "awards", "exam_results", "courses", "publications", "patents", "organisations", "engagements",
-		"skill_categories", "tools",
+		"skill_categories", "tools", "technology_groups", "technologies", "hosting_technology_ids",
 	}
 	if strings.Join(keys, ",") != strings.Join(want, ",") {
 		t.Errorf("top level keys = %v, want %v", keys, want)

@@ -174,3 +174,53 @@ func (h *Handlers) HeadCvPdf(ctx context.Context, r gen.HeadCvPdfRequestObject) 
 	}
 	return headResponse(v.VisitGetCvPdfResponse), nil
 }
+
+type logoResponse struct {
+	body   []byte
+	etag   string
+	cached bool
+}
+
+func (r logoResponse) VisitGetTechnologyLogoResponse(w http.ResponseWriter) error {
+	return r.write(w, true)
+}
+
+func (r logoResponse) VisitHeadTechnologyLogoResponse(w http.ResponseWriter) error {
+	return r.write(w, false)
+}
+
+func (r logoResponse) write(w http.ResponseWriter, send bool) error {
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("ETag", r.etag)
+	if r.cached {
+		w.WriteHeader(http.StatusNotModified)
+		return nil
+	}
+	w.Header().Set("Content-Type", "image/png")
+	w.Header().Set("Content-Length", strconv.Itoa(len(r.body)))
+	w.WriteHeader(http.StatusOK)
+	if send {
+		_, err := w.Write(r.body)
+		return err
+	}
+	return nil
+}
+
+func (h *Handlers) logo(digest string, condition *string) (logoResponse, error) {
+	body, ok := h.store.logos[digest]
+	if !ok {
+		return logoResponse{}, problem.ErrNotFound
+	}
+	etag := strconv.Quote(digest)
+	return logoResponse{body: body, etag: etag, cached: condition != nil && matches(*condition, etag)}, nil
+}
+
+// GetTechnologyLogo serves only PNGs verified at startup.
+func (h *Handlers) GetTechnologyLogo(_ context.Context, r gen.GetTechnologyLogoRequestObject) (gen.GetTechnologyLogoResponseObject, error) {
+	return h.logo(r.Sha256, r.Params.IfNoneMatch)
+}
+
+// HeadTechnologyLogo checks the same validator without writing the image.
+func (h *Handlers) HeadTechnologyLogo(_ context.Context, r gen.HeadTechnologyLogoRequestObject) (gen.HeadTechnologyLogoResponseObject, error) {
+	return h.logo(r.Sha256, r.Params.IfNoneMatch)
+}

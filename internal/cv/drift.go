@@ -22,10 +22,24 @@ import (
 // Every missing id is reported together; Drift never stops at the first
 // one.
 func Drift(de, en Document) error {
+	var problems []error
+	byID := map[string]EngagementEntry{}
+	for _, e := range en.Engagements {
+		byID[e.ID] = e
+	}
+	for _, e := range de.Engagements {
+		other, ok := byID[e.ID]
+		if !ok {
+			continue
+		}
+		if e.Icon != other.Icon || !slices.Equal(e.TechnologyIDs, other.TechnologyIDs) ||
+			(e.ShortTitle == "") != (other.ShortTitle == "") || (e.ShortText == "") != (other.ShortText == "") {
+			problems = append(problems, fmt.Errorf("engagements %s: technology IDs, icon or short copy presence differ", e.ID))
+		}
+	}
 	deIDs := sectionIDs(de)
 	enIDs := sectionIDs(en)
 
-	var problems []error
 	for _, section := range sectionNames {
 		deSet := toSet(deIDs[section])
 		enSet := toSet(enIDs[section])
@@ -66,7 +80,7 @@ func projectGroupingDrift(de, en Document) []error {
 		if !ok {
 			continue
 		}
-		if p.GithubRepo != other.GithubRepo || p.License != other.License || p.LicenseKind != other.LicenseKind || !slices.Equal(p.Technologies, other.Technologies) || !reflect.DeepEqual(p.LatestRelease, other.LatestRelease) {
+		if p.GithubRepo != other.GithubRepo || p.License != other.License || p.LicenseKind != other.LicenseKind || !slices.Equal(p.TechnologyIDs, other.TechnologyIDs) || !slices.Equal(p.Technologies, other.Technologies) || !reflect.DeepEqual(p.LatestRelease, other.LatestRelease) {
 			problems = append(problems, fmt.Errorf("cv: drift: project %q has different repository, technologies, license or release", p.ID))
 		}
 		if p.CategoryID != other.CategoryID {

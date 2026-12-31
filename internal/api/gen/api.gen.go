@@ -182,6 +182,27 @@ func (e ProjectState) Valid() bool {
 	}
 }
 
+// Defines values for TechnologyPlacement.
+const (
+	Featured    TechnologyPlacement = "featured"
+	Further     TechnologyPlacement = "further"
+	ProjectOnly TechnologyPlacement = "project-only"
+)
+
+// Valid indicates whether the value is a known member of the TechnologyPlacement enum.
+func (e TechnologyPlacement) Valid() bool {
+	switch e {
+	case Featured:
+		return true
+	case Further:
+		return true
+	case ProjectOnly:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ToolGroup.
 const (
 	CommandLine     ToolGroup = "command-line"
@@ -362,36 +383,44 @@ type Course struct {
 	Provider *string `json:"provider"`
 }
 
-// Cv One language of the curriculum vitae. Every list is present, empty when there is
-// no entry. Every optional value is present and `null` when it is not set. A
+// Cv One language of the curriculum vitae. Required lists are empty when there is
+// no entry. Legacy documents omit the catalog and its references. A
 // consumer refuses a `schema_version` it does not know. The key order is fixed.
 type Cv struct {
-	Awards        []Award        `json:"awards"`
-	Certificates  []Certificate  `json:"certificates"`
-	Contact       Contact        `json:"contact"`
-	Courses       []Course       `json:"courses"`
-	Education     []Education    `json:"education"`
-	Engagements   []Engagement   `json:"engagements"`
-	ExamResults   []ExamResult   `json:"exam_results"`
-	Experience    []Experience   `json:"experience"`
-	Language      CvLanguage     `json:"language"`
-	Languages     []Language     `json:"languages"`
-	Organisations []Organisation `json:"organisations"`
-	Patents       []Patent       `json:"patents"`
-	Projects      []Project      `json:"projects"`
-	Publications  []Publication  `json:"publications"`
-	References    []Reference    `json:"references"`
+	Awards       []Award       `json:"awards"`
+	Certificates []Certificate `json:"certificates"`
+	Contact      Contact       `json:"contact"`
+	Courses      []Course      `json:"courses"`
+	Education    []Education   `json:"education"`
+	Engagements  []Engagement  `json:"engagements"`
+	ExamResults  []ExamResult  `json:"exam_results"`
+	Experience   []Experience  `json:"experience"`
+
+	// HostingTechnologyIds Ordered references to technologies in the localized CV.
+	HostingTechnologyIds *TechnologyIds `json:"hosting_technology_ids,omitempty"`
+	Language             CvLanguage     `json:"language"`
+	Languages            []Language     `json:"languages"`
+	Organisations        []Organisation `json:"organisations"`
+	Patents              []Patent       `json:"patents"`
+	Projects             []Project      `json:"projects"`
+	Publications         []Publication  `json:"publications"`
+	References           []Reference    `json:"references"`
 
 	// SchemaVersion Example: 1
-	SchemaVersion   int             `json:"schema_version"`
-	SkillCategories []SkillCategory `json:"skill_categories"`
-	Skills          []Skill         `json:"skills"`
-	Tools           []Tool          `json:"tools"`
-	Volunteering    []Volunteering  `json:"volunteering"`
+	SchemaVersion    int                `json:"schema_version"`
+	SkillCategories  []SkillCategory    `json:"skill_categories"`
+	Skills           []Skill            `json:"skills"`
+	Technologies     *[]Technology      `json:"technologies,omitempty"`
+	TechnologyGroups *[]TechnologyGroup `json:"technology_groups,omitempty"`
+	Tools            []Tool             `json:"tools"`
+	Volunteering     []Volunteering     `json:"volunteering"`
 }
 
 // CvLanguage defines model for Cv.Language.
 type CvLanguage string
+
+// Digest defines model for Digest.
+type Digest = string
 
 // Education defines model for Education.
 type Education struct {
@@ -412,14 +441,28 @@ type Engagement struct {
 	End *string `json:"end"`
 
 	// Experience The id of the experience entry it belongs to.
-	Experience string  `json:"experience"`
-	Id         string  `json:"id"`
-	Industry   *string `json:"industry"`
+	Experience string `json:"experience"`
+
+	// Icon Lucide component name.
+	//
+	// Example: Cloud
+	Icon     *string `json:"icon,omitempty"`
+	Id       string  `json:"id"`
+	Industry *string `json:"industry"`
+
+	// ShortText Example: Automated provisioning for OpenStack.
+	ShortText *string `json:"short_text,omitempty"`
+
+	// ShortTitle Example: Private cloud
+	ShortTitle *string `json:"short_title,omitempty"`
 
 	// Start YYYY-MM or YYYY
 	Start   *string `json:"start"`
 	Summary string  `json:"summary"`
-	Title   string  `json:"title"`
+
+	// TechnologyIds Ordered references to technologies in the localized CV.
+	TechnologyIds *TechnologyIds `json:"technology_ids,omitempty"`
+	Title         string         `json:"title"`
 }
 
 // ErrorCode Stable and machine readable.
@@ -493,6 +536,20 @@ type Language struct {
 //
 // Example: proficient
 type Level string
+
+// LogoAsset defines model for LogoAsset.
+type LogoAsset struct {
+	OriginalSha256 Digest `json:"original_sha256"`
+	Sha256         Digest `json:"sha256"`
+
+	// Source Artwork provenance.
+	Source string `json:"source"`
+
+	// Url Root-relative path on the trusted cvd origin.
+	//
+	// Example: /v1/technology-logos/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+	Url string `json:"url"`
+}
 
 // Organisation defines model for Organisation.
 type Organisation struct {
@@ -601,9 +658,12 @@ type Project struct {
 	State ProjectState `json:"state"`
 
 	// Summary A short text in the language of the document.
-	Summary      *string   `json:"summary,omitempty"`
-	Technologies []string  `json:"technologies"`
-	Topics       *[]string `json:"topics,omitempty"`
+	Summary      *string  `json:"summary,omitempty"`
+	Technologies []string `json:"technologies"`
+
+	// TechnologyIds Ordered references to technologies in the localized CV.
+	TechnologyIds *TechnologyIds `json:"technology_ids,omitempty"`
+	Topics        *[]string      `json:"topics,omitempty"`
 }
 
 // ProjectLicenseKind defines model for Project.LicenseKind.
@@ -662,6 +722,50 @@ type SkillCategory struct {
 	Id    string `json:"id"`
 	Name  string `json:"name"`
 	Order *int   `json:"order"`
+}
+
+// Technology defines model for Technology.
+type Technology struct {
+	// GroupId Example: 019a0000-0000-7000-8000-000000000001
+	GroupId string `json:"group_id"`
+
+	// Homepage Example: https://www.openstack.org/
+	Homepage *string `json:"homepage,omitempty"`
+
+	// Id Example: 019a0000-0000-7000-8000-000000000002
+	Id   string          `json:"id"`
+	Logo *TechnologyLogo `json:"logo,omitempty"`
+
+	// Name Example: OpenStack
+	Name string `json:"name"`
+
+	// Order One-based position in the catalog.
+	Order     int                 `json:"order"`
+	Placement TechnologyPlacement `json:"placement"`
+}
+
+// TechnologyPlacement defines model for Technology.Placement.
+type TechnologyPlacement string
+
+// TechnologyGroup defines model for TechnologyGroup.
+type TechnologyGroup struct {
+	// Id Example: 019a0000-0000-7000-8000-000000000001
+	Id string `json:"id"`
+
+	// Name Example: Infrastructure
+	Name string `json:"name"`
+
+	// Order Example: 1
+	Order int `json:"order"`
+}
+
+// TechnologyIds Ordered references to technologies in the localized CV.
+type TechnologyIds = []string
+
+// TechnologyLogo defines model for TechnologyLogo.
+type TechnologyLogo struct {
+	Dark  LogoAsset `json:"dark"`
+	Light LogoAsset `json:"light"`
 }
 
 // Tool defines model for Tool.
@@ -775,6 +879,18 @@ type HeadProjectsParams struct {
 // HeadProjectsParamsLang defines parameters for HeadProjects.
 type HeadProjectsParamsLang string
 
+// GetTechnologyLogoParams defines parameters for GetTechnologyLogo.
+type GetTechnologyLogoParams struct {
+	// IfNoneMatch A list of entity tags or '*'.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
+// HeadTechnologyLogoParams defines parameters for HeadTechnologyLogo.
+type HeadTechnologyLogoParams struct {
+	// IfNoneMatch A list of entity tags or '*'.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 	// GetCv Get the curriculum vitae
@@ -795,6 +911,12 @@ type ServerInterface interface {
 	// HeadProjects Check the headers of /v1/projects
 	// (HEAD /v1/projects)
 	HeadProjects(w http.ResponseWriter, r *http.Request, params HeadProjectsParams)
+	// GetTechnologyLogo Get a technology logo
+	// (GET /v1/technology-logos/{sha256})
+	GetTechnologyLogo(w http.ResponseWriter, r *http.Request, sha256 Digest, params GetTechnologyLogoParams)
+	// HeadTechnologyLogo Check a technology logo
+	// (HEAD /v1/technology-logos/{sha256})
+	HeadTechnologyLogo(w http.ResponseWriter, r *http.Request, sha256 Digest, params HeadTechnologyLogoParams)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -1182,6 +1304,106 @@ func (siw *ServerInterfaceWrapper) HeadProjects(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// GetTechnologyLogo operation middleware
+func (siw *ServerInterfaceWrapper) GetTechnologyLogo(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "sha256" -------------
+	var sha256 Digest
+
+	err = runtime.BindStyledParameterWithOptions("simple", "sha256", r.PathValue("sha256"), &sha256, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "sha256", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetTechnologyLogoParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-None-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-None-Match")]; found {
+		var IfNoneMatch string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-None-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-None-Match", valueList[0], &IfNoneMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-None-Match", Err: err})
+			return
+		}
+
+		params.IfNoneMatch = &IfNoneMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetTechnologyLogo(w, r, sha256, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// HeadTechnologyLogo operation middleware
+func (siw *ServerInterfaceWrapper) HeadTechnologyLogo(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "sha256" -------------
+	var sha256 Digest
+
+	err = runtime.BindStyledParameterWithOptions("simple", "sha256", r.PathValue("sha256"), &sha256, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "sha256", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params HeadTechnologyLogoParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-None-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-None-Match")]; found {
+		var IfNoneMatch string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-None-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-None-Match", valueList[0], &IfNoneMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-None-Match", Err: err})
+			return
+		}
+
+		params.IfNoneMatch = &IfNoneMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.HeadTechnologyLogo(w, r, sha256, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 type UnescapedCookieParamError struct {
 	ParamName string
 	Err       error
@@ -1304,6 +1526,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/cv", wrapper.GetCv)
 	m.HandleFunc(http.MethodHead+" "+options.BaseURL+"/v1/cv", wrapper.HeadCv)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/technology-logos/{sha256}", wrapper.GetTechnologyLogo)
+	m.HandleFunc(http.MethodHead+" "+options.BaseURL+"/v1/technology-logos/{sha256}", wrapper.HeadTechnologyLogo)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/projects", wrapper.GetProjects)
 	m.HandleFunc(http.MethodHead+" "+options.BaseURL+"/v1/projects", wrapper.HeadProjects)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/cv.pdf", wrapper.GetCvPdf)
@@ -1909,6 +2133,260 @@ func (response HeadProjectsdefaultResponse) VisitHeadProjectsResponse(w http.Res
 	return nil
 }
 
+type GetTechnologyLogoRequestObject struct {
+	Sha256 Digest `json:"sha256"`
+	Params GetTechnologyLogoParams
+}
+
+type GetTechnologyLogoResponseObject interface {
+	VisitGetTechnologyLogoResponse(w http.ResponseWriter) error
+}
+
+type GetTechnologyLogo200ResponseHeaders struct {
+	ETag string
+}
+
+type GetTechnologyLogo200ImagepngResponse struct {
+	Body          io.Reader
+	Headers       GetTechnologyLogo200ResponseHeaders
+	ContentLength int64
+}
+
+func (response GetTechnologyLogo200ImagepngResponse) VisitGetTechnologyLogoResponse(w http.ResponseWriter) error {
+
+	w.Header().Set("Content-Type", "image/png")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetTechnologyLogo304ResponseHeaders struct {
+	ETag string
+}
+
+type GetTechnologyLogo304Response struct {
+	Headers GetTechnologyLogo304ResponseHeaders
+}
+
+func (response GetTechnologyLogo304Response) VisitGetTechnologyLogoResponse(w http.ResponseWriter) error {
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(304)
+	return nil
+}
+
+type GetTechnologyLogo400ApplicationProblemPlusJSONResponse struct {
+	ProblemApplicationProblemPlusJSONResponse
+}
+
+func (response GetTechnologyLogo400ApplicationProblemPlusJSONResponse) VisitGetTechnologyLogoResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ProblemApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTechnologyLogo401ApplicationProblemPlusJSONResponse struct {
+	AccessDeniedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTechnologyLogo401ApplicationProblemPlusJSONResponse) VisitGetTechnologyLogoResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	if response.Headers.WWWAuthenticate != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "WWW-Authenticate", *response.Headers.WWWAuthenticate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header WWW-Authenticate: %w", err)
+			}
+			w.Header().Set("WWW-Authenticate", v)
+		}
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTechnologyLogo404ApplicationProblemPlusJSONResponse Problem
+
+func (response GetTechnologyLogo404ApplicationProblemPlusJSONResponse) VisitGetTechnologyLogoResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTechnologyLogodefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetTechnologyLogodefaultApplicationProblemPlusJSONResponse) VisitGetTechnologyLogoResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HeadTechnologyLogoRequestObject struct {
+	Sha256 Digest `json:"sha256"`
+	Params HeadTechnologyLogoParams
+}
+
+type HeadTechnologyLogoResponseObject interface {
+	VisitHeadTechnologyLogoResponse(w http.ResponseWriter) error
+}
+
+type HeadTechnologyLogo200ResponseHeaders struct {
+	ETag string
+}
+
+type HeadTechnologyLogo200Response struct {
+	Headers HeadTechnologyLogo200ResponseHeaders
+}
+
+func (response HeadTechnologyLogo200Response) VisitHeadTechnologyLogoResponse(w http.ResponseWriter) error {
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(200)
+	return nil
+}
+
+type HeadTechnologyLogo304ResponseHeaders struct {
+	ETag string
+}
+
+type HeadTechnologyLogo304Response struct {
+	Headers HeadTechnologyLogo304ResponseHeaders
+}
+
+func (response HeadTechnologyLogo304Response) VisitHeadTechnologyLogoResponse(w http.ResponseWriter) error {
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "ETag", response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header ETag: %w", err)
+		}
+		w.Header().Set("ETag", v)
+	}
+	w.WriteHeader(304)
+	return nil
+}
+
+type HeadTechnologyLogo400ApplicationProblemPlusJSONResponse struct {
+	ProblemApplicationProblemPlusJSONResponse
+}
+
+func (response HeadTechnologyLogo400ApplicationProblemPlusJSONResponse) VisitHeadTechnologyLogoResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ProblemApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HeadTechnologyLogo401ApplicationProblemPlusJSONResponse struct {
+	AccessDeniedApplicationProblemPlusJSONResponse
+}
+
+func (response HeadTechnologyLogo401ApplicationProblemPlusJSONResponse) VisitHeadTechnologyLogoResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	if response.Headers.WWWAuthenticate != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "WWW-Authenticate", *response.Headers.WWWAuthenticate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header WWW-Authenticate: %w", err)
+			}
+			w.Header().Set("WWW-Authenticate", v)
+		}
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HeadTechnologyLogo404ApplicationProblemPlusJSONResponse Problem
+
+func (response HeadTechnologyLogo404ApplicationProblemPlusJSONResponse) VisitHeadTechnologyLogoResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HeadTechnologyLogodefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response HeadTechnologyLogodefaultApplicationProblemPlusJSONResponse) VisitHeadTechnologyLogoResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 	// GetCv Get the curriculum vitae
@@ -1929,6 +2407,12 @@ type StrictServerInterface interface {
 	// HeadProjects Check the headers of /v1/projects
 	// (HEAD /v1/projects)
 	HeadProjects(ctx context.Context, request HeadProjectsRequestObject) (HeadProjectsResponseObject, error)
+	// GetTechnologyLogo Get a technology logo
+	// (GET /v1/technology-logos/{sha256})
+	GetTechnologyLogo(ctx context.Context, request GetTechnologyLogoRequestObject) (GetTechnologyLogoResponseObject, error)
+	// HeadTechnologyLogo Check a technology logo
+	// (HEAD /v1/technology-logos/{sha256})
+	HeadTechnologyLogo(ctx context.Context, request HeadTechnologyLogoRequestObject) (HeadTechnologyLogoResponseObject, error)
 }
 
 // StrictHandlerFunc and StrictMiddlewareFunc are type aliases rather than
@@ -2129,86 +2613,153 @@ func (sh *strictHandler) HeadProjects(w http.ResponseWriter, r *http.Request, pa
 	}
 }
 
+// GetTechnologyLogo operation middleware
+func (sh *strictHandler) GetTechnologyLogo(w http.ResponseWriter, r *http.Request, sha256 Digest, params GetTechnologyLogoParams) {
+	var request GetTechnologyLogoRequestObject
+
+	request.Sha256 = sha256
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetTechnologyLogo(ctx, request.(GetTechnologyLogoRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTechnologyLogo")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetTechnologyLogoResponseObject); ok {
+		if err := validResponse.VisitGetTechnologyLogoResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// HeadTechnologyLogo operation middleware
+func (sh *strictHandler) HeadTechnologyLogo(w http.ResponseWriter, r *http.Request, sha256 Digest, params HeadTechnologyLogoParams) {
+	var request HeadTechnologyLogoRequestObject
+
+	request.Sha256 = sha256
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.HeadTechnologyLogo(ctx, request.(HeadTechnologyLogoRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "HeadTechnologyLogo")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(HeadTechnologyLogoResponseObject); ok {
+		if err := validResponse.VisitHeadTechnologyLogoResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // Base64 encoded, compressed with deflate, json marshaled OpenAPI spec.
 // Stored as a slice of fixed-width chunks rather than one concatenated
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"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",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

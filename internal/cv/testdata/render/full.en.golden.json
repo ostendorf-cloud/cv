@@ -99,7 +99,10 @@
         "Go"
       ],
       "license": "Apache-2.0",
-      "license_kind": "open_source"
+      "license_kind": "open_source",
+      "technology_ids": [
+        "019a0000-0000-7000-8000-000000000002"
+      ]
     }
   ],
   "references": [
@@ -261,7 +264,13 @@
       "industry": "Example Industry en",
       "start": "2020-03",
       "end": "2021",
-      "summary": "Engagement text en."
+      "summary": "Engagement text en.",
+      "technology_ids": [
+        "019a0000-0000-7000-8000-000000000002"
+      ],
+      "short_title": "Cloud en",
+      "short_text": "Deployment en",
+      "icon": "Cloud"
     },
     {
       "id": "eng-2",
@@ -303,5 +312,24 @@
       "group": "homelab-platform",
       "description": "Platform text en."
     }
+  ],
+  "technology_groups": [
+    {
+      "id": "019a0000-0000-7000-8000-000000000001",
+      "name": "Software en",
+      "order": 1
+    }
+  ],
+  "technologies": [
+    {
+      "group_id": "019a0000-0000-7000-8000-000000000001",
+      "id": "019a0000-0000-7000-8000-000000000002",
+      "name": "Go",
+      "order": 1,
+      "placement": "featured"
+    }
+  ],
+  "hosting_technology_ids": [
+    "019a0000-0000-7000-8000-000000000002"
   ]
 }
