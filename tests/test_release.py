@@ -2,6 +2,7 @@
 """Tests of the release steps, with every command replaced."""
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -93,6 +94,41 @@ class WorkflowGuardTest(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             release.signer_identity("no-slash")
+
+    def test_image_signer_matches_promotion_and_contributing_guide(self) -> None:
+        workflow = (ROOT / ".github/workflows/release.yaml").read_text(encoding="utf-8")
+        guide = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+        publishers = re.findall(
+            r"^    uses: ([\w.-]+/[\w.-]+/\.github/workflows/common-image\.yaml@[0-9a-f]{40})\b",
+            workflow,
+            re.MULTILINE,
+        )
+        promotions = re.findall(
+            r"^    uses: ([\w.-]+/[\w.-]+/\.github/workflows)/common-image-promote\.yaml@"
+            r"([0-9a-f]{40})\b",
+            workflow,
+            re.MULTILINE,
+        )
+        self.assertEqual(len(publishers), 1, "Expected one pinned image publisher in release.yaml")
+        self.assertEqual(len(promotions), 1, "Expected one pinned image promotion in release.yaml")
+
+        publisher_identity = f"https://github.com/{publishers[0]}"
+        promotion_path, promotion_sha = promotions[0]
+        self.assertEqual(
+            publisher_identity,
+            f"https://github.com/{promotion_path}/common-image.yaml@{promotion_sha}",
+            "The promotion pin must derive the same signer as the publisher",
+        )
+        documented_signer = re.findall(
+            r"^Verify new image indexes .*?certificate identity `([^`]+)`",
+            guide,
+            re.MULTILINE,
+        )
+        self.assertEqual(
+            documented_signer,
+            [publisher_identity],
+            "The current signer in CONTRIBUTING.md must match the publisher",
+        )
 
 
 class RegistryTest(unittest.TestCase):
