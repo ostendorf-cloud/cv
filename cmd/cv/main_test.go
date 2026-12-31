@@ -302,3 +302,24 @@ func TestWritePairKeepsReplacement(t *testing.T) {
 		t.Fatalf("replacement = %q", got)
 	}
 }
+
+func TestMissingCatalogStopsRender(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	if err := os.CopyFS(dir, os.DirFS("../../data")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(dir, "technologies.yaml")); err != nil {
+		t.Fatal(err)
+	}
+	out := filepath.Join(dir, "out")
+	for _, args := range [][]string{{"validate", "--dir", dir}, {"render", "json", "--dir", dir, "--out", out}} {
+		code, stdout, stderr := run(t, args...)
+		if code != 1 || stdout != "" || !strings.Contains(stderr, "technologies.yaml") {
+			t.Fatalf("%v: exit %d: %s", args, code, stderr)
+		}
+	}
+	if _, err := os.Stat(out); !os.IsNotExist(err) {
+		t.Fatalf("render produced output: %v", err)
+	}
+}

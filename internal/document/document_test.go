@@ -142,6 +142,9 @@ func TestLoadRefusesInvalidData(t *testing.T) {
 
 	const canary = "CANARY-ASCII-EMOJI"
 	dir := t.TempDir()
+	if err := os.CopyFS(dir, os.DirFS(dataDir)); err != nil {
+		t.Fatal(err)
+	}
 	for _, name := range []string{"cv.de.yaml", "cv.en.yaml"} {
 		data, err := os.ReadFile(filepath.Join(dataDir, name)) //nolint:gosec // A file of the test.
 		if err != nil {

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 
 	"gopkg.in/yaml.v3"
 )
@@ -19,12 +20,32 @@ import (
 // managed to fill in, and both sets of problems come back together. source
 // names where data came from, for the error messages only.
 func Parse(source string, data []byte) (Document, error) {
+	return parse(source, data, nil, "")
+}
+
+func parse(source string, data []byte, c *catalog, lang string) (Document, error) {
 	var doc Document
+	decodeErr := decodeYAML(source, data, &doc)
+	var resolveErr error
+	if c != nil {
+		resolveErr = c.resolve(&doc, lang, source)
+	} else if lang != "" {
+		for _, e := range doc.Engagements {
+			if e.ShortTitle != "" || e.ShortText != "" {
+				resolveErr = fmt.Errorf("cv: %s: engagement %q needs technologies.yaml", source, e.ID)
+				break
+			}
+		}
+	}
+	return doc, errors.Join(decodeErr, resolveErr, Validate(doc, source))
+}
+
+func decodeYAML(source string, data []byte, target any) error {
 	var problems []error
 
 	dec := yaml.NewDecoder(bytes.NewReader(data))
 	dec.KnownFields(true)
-	if err := dec.Decode(&doc); err != nil {
+	if err := dec.Decode(target); err != nil {
 		problems = append(problems, fmt.Errorf("cv: %s: %w", source, err))
 	} else {
 		var extra yaml.Node
@@ -35,21 +56,21 @@ func Parse(source string, data []byte) (Document, error) {
 		}
 	}
 
-	if err := Validate(doc, source); err != nil {
-		problems = append(problems, err)
-	}
-
-	return doc, errors.Join(problems...)
+	return errors.Join(problems...)
 }
 
 // Load reads path and parses it into a Document, the same validated model
 // Parse returns.
 func Load(path string) (Document, error) {
+	return load(path, nil, "")
+}
+
+func load(path string, c *catalog, lang string) (Document, error) {
 	data, err := os.ReadFile(path) //nolint:gosec // The path is the data directory the operator names.
 	if err != nil {
 		return Document{}, fmt.Errorf("cv: %s: %w", path, err)
 	}
-	return Parse(path, data)
+	return parse(path, data, c, lang)
 }
 
 // LoadPair loads dePath and enPath, validates each on its own, and then
@@ -60,11 +81,13 @@ func Load(path string) (Document, error) {
 func LoadPair(dePath, enPath string) (de, en Document, err error) {
 	var problems []error
 
-	de, deErr := Load(dePath)
+	cat, catErr := readCatalog(filepath.Dir(dePath))
+	problems = append(problems, catErr)
+	de, deErr := load(dePath, cat, "de")
 	if deErr != nil {
 		problems = append(problems, deErr)
 	}
-	en, enErr := Load(enPath)
+	en, enErr := load(enPath, cat, "en")
 	if enErr != nil {
 		problems = append(problems, enErr)
 	}

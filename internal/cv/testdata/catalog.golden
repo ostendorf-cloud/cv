@@ -1,0 +1,275 @@
+group Infrastructure | Infrastruktur
+group Kubernetes | Kubernetes
+group Software | Software
+group AI agents | KI-Agenten
+group Where it runs | Wo es läuft
+Infrastructure featured OpenStack | OpenStack
+Infrastructure featured Proxmox | Proxmox
+Infrastructure featured VMware | VMware
+Infrastructure featured Ceph | Ceph
+Infrastructure featured Linux | Linux
+Infrastructure featured Windows | Windows
+Infrastructure featured macOS | macOS
+Infrastructure featured OpenTofu | OpenTofu
+Infrastructure featured Terraform | Terraform
+Infrastructure featured Ansible | Ansible
+Infrastructure further Kolla-Ansible | Kolla-Ansible
+Infrastructure further KubeVirt | KubeVirt
+Infrastructure further PowerShell | PowerShell
+Infrastructure further Debian | Debian
+Infrastructure further Ubuntu | Ubuntu
+Infrastructure further cloud-init | cloud-init
+Infrastructure further KVM/libvirt | KVM/libvirt
+Infrastructure further Windows Server | Windows Server
+Infrastructure further S3 storage | S3-Speicher
+Infrastructure further nginx | nginx
+Infrastructure further HAProxy | HAProxy
+Infrastructure further VLANs and routing | VLAN und Routing
+Infrastructure further Backup and recovery | Backup und Wiederherstellung
+Infrastructure further UniFi | UniFi
+Kubernetes featured Kubernetes | Kubernetes
+Kubernetes featured Cluster API | Cluster API
+Kubernetes featured Talos Linux | Talos Linux
+Kubernetes featured k3s | k3s
+Kubernetes featured Rancher | Rancher
+Kubernetes featured Cilium | Cilium
+Kubernetes featured SPIFFE | SPIFFE
+Kubernetes featured SPIRE | SPIRE
+Kubernetes featured Helm | Helm
+Kubernetes featured Argo CD | Argo CD
+Kubernetes featured Flux | Flux
+Kubernetes featured Vault | Vault
+Kubernetes featured OpenBao | OpenBao
+Kubernetes featured Harbor | Harbor
+Kubernetes featured Prometheus | Prometheus
+Kubernetes featured Grafana | Grafana
+Kubernetes further RKE2 | RKE2
+Kubernetes further kind | kind
+Kubernetes further Fleet | Fleet
+Kubernetes further Gateway API | Gateway API
+Kubernetes further cert-manager | cert-manager
+Kubernetes further External Secrets | External Secrets
+Kubernetes further Longhorn | Longhorn
+Kubernetes further Loki | Loki
+Kubernetes further Traefik | Traefik
+Kubernetes further MetalLB | MetalLB
+Kubernetes further CloudNativePG | CloudNativePG
+Kubernetes further OpenTelemetry | OpenTelemetry
+Kubernetes further Alertmanager | Alertmanager
+Kubernetes further ExternalDNS | ExternalDNS
+Kubernetes further Podman | Podman
+Kubernetes further containerd | containerd
+Kubernetes further Cosign | Cosign
+Kubernetes further Custom operators | Eigene Operatoren
+Software featured Go | Go
+Software featured TypeScript | TypeScript
+Software featured Vue.js | Vue.js
+Software featured Nuxt | Nuxt
+Software featured Python | Python
+Software featured PostgreSQL | PostgreSQL
+Software featured Keycloak | Keycloak
+Software featured Docker | Docker
+Software featured GitLab | GitLab
+Software featured GitHub Actions | GitHub Actions
+Software featured Tailwind CSS | Tailwind CSS
+Software featured Playwright | Playwright
+Software further Java | Java
+Software further C++ | C++
+Software further PHP | PHP
+Software further Bash | Bash
+Software further Node.js | Node.js
+Software further Valkey and Redis | Valkey und Redis
+Software further Renovate | Renovate
+Software further MariaDB | MariaDB
+Software further Passkeys and OIDC | Passkeys und OIDC
+AI agents featured Claude Code | Claude Code
+AI agents featured OpenAI Codex | OpenAI Codex
+AI agents featured Antigravity | Antigravity
+AI agents featured MCP | MCP
+AI agents featured Gemini | Gemini
+AI agents featured Qwen | Qwen
+AI agents featured GitHub Copilot | GitHub Copilot
+AI agents featured n8n | n8n
+AI agents further Agent Skills | Agent Skills
+AI agents further AGENTS.md | AGENTS.md
+AI agents further Claude API | Claude API
+AI agents further Hetzner Inference | Hetzner Inference
+AI agents further Ollama | Ollama
+AI agents further Custom MCP servers | Eigene MCP-Server
+AI agents further AI code reviews | KI-Code-Reviews
+AI agents further Data privacy in AI | Datenschutz bei KI
+Where it runs featured Hetzner | Hetzner
+Where it runs featured AWS | AWS
+Where it runs featured Cloudflare | Cloudflare
+Software project-only CI/CD | CI/CD
+Infrastructure project-only Magnum | Magnum
+Software project-only Typst | Typst
+Software project-only Git | Git
+Software project-only IMAP | IMAP
+Software project-only Swift | Swift
+Software project-only Core Audio | Core Audio
+Software project-only Markdown | Markdown
+Software project-only Ruby | Ruby
+Software project-only Homebrew | Homebrew
+engagement openstack-private-cloud-platform Cloud | OpenStack, Ansible, CI/CD
+Private OpenStack-Cloud für die Verwaltung
+Behörden betreiben ihre Anwendungen auf einer eigenen Cloud. Ich kümmere mich um Netzwerk, Speicher, Härtung und Monitoring und schreibe die Handbücher für den Betrieb.
+Private OpenStack cloud for public administration
+Public agencies run their applications on a dedicated cloud. I handle networking, storage, hardening and monitoring and write the operations manuals.
+engagement magnum-kubernetes-poc Wrench | Magnum, Cluster API
+PoC für Kubernetes as a Service mit OpenStack Magnum
+Testcluster, Schulung für das Team und eine schriftliche Empfehlung, wie es weitergehen kann.
+Kubernetes as a Service proof of concept with OpenStack Magnum
+I built a test cluster, trained the team and wrote a recommendation for the next steps.
+engagement vmware-migration-public-sector Server | OpenTofu, Ansible
+Umzug von Fachverfahren in eine private Cloud
+Jedes Fachverfahren wurde beschrieben, automatisiert neu aufgebaut und an Monitoring und Backup angebunden.
+Migration of government applications to a private cloud
+Each application was documented, rebuilt through automation, and connected to monitoring and backups.
+engagement vmware-migration-sovereign-cloud FolderSync | OpenTofu, Ansible, VMware
+Rechenzentrumsmigration von VMware in eine private Cloud
+Ich erfasste den Bestand, plante und testete die Migration und stimmte die Wartungsfenster mit allen Beteiligten ab.
+Data center migration from VMware to a private cloud
+I inventoried the existing systems, planned and tested the migration, and coordinated maintenance windows with everyone involved.
+engagement kubernetes-self-service-automation Container | Cluster API, OpenTofu, Grafana
+Self-Service für Kubernetes-Cluster
+Kunden bestellen ihren Cluster im Cloud-Portal und bekommen ihn fertig eingerichtet, mit Monitoring und Dashboards. Die Automatisierung dahinter habe ich mitentwickelt.
+Self-service Kubernetes clusters
+Customers order clusters in the cloud portal and receive them ready to use, with monitoring and dashboards. I helped build the automation behind that process.
+engagement cluster-api-provider-openstack CodeXml | Go, Cluster API
+Weiterentwicklung des Cluster API Providers für OpenStack
+Neue Funktionen für Load Balancer und Netzwerk, geschrieben in Go und beim Open-Source-Projekt eingereicht.
+Extensions to the Cluster API provider for OpenStack
+I wrote new load balancer and networking features in Go and submitted them upstream.
+engagement kubelet-credential-provider KeyRound | Go, Vault, Harbor
+Registry-Zugänge für Kubernetes aus Vault
+Eine Erweiterung in Go, mit der Kubernetes die Zugangsdaten für die Registry aus Vault bezieht.
+Kubernetes registry credentials from Vault
+I built a Go extension that lets Kubernetes get registry credentials from Vault.
+project cv | Go, Typst
+project windkraft | Go, Nuxt, PostgreSQL
+project static-server | Go, Docker
+project ui | Vue, Nuxt, TypeScript
+project release-me | Go, GitHub Actions
+project gitcd | Go, Git
+project skills | Python, TypeScript
+project qarr | TypeScript, Nuxt, Go
+project burnlink | Go, Nuxt
+project wishlist | Go, Nuxt
+project calbridge | Go, Nuxt
+project solobill | Go, Nuxt
+project ostendorf-dev | Nuxt, TypeScript
+project ostendorf-tech | Nuxt, Go
+project simon-ostendorf-de | Nuxt, TypeScript
+project alert-board | Go, Nuxt
+project inbox-agent | Go, Nuxt, IMAP
+project cve-notifier | Go, Nuxt
+project cashflut | Go, Nuxt
+project audio-router | Swift, Core Audio
+project decisions | Python, Markdown
+project homebrew-tap | Ruby, Python, Homebrew
+project accounts-go | Go, PostgreSQL
+project ai-go | Go
+project me-ostendorf-link | Nuxt, TypeScript
+project scaffold | Python, GitHub Actions
+project skills-ostendorf-cloud | Python, Markdown
+project enablebanking-go | Go
+project workflows | GitHub Actions, Python
+skill isms | Informationssicherheitsmanagement (ISMS) | Information security management (ISMS)
+skill informationssicherheit | Informationssicherheit | Information security
+skill iso-27001 | ISO 27001 | ISO 27001
+skill webentwicklung | Webentwicklung | Web development
+skill interdisziplinaere-zusammenarbeit | Interdisziplinäre Zusammenarbeit | Interdisciplinary collaboration
+skill graphentheorie | Graphentheorie | Graph theory
+skill bash | Bash | Bash
+skill microservices | Microservices | Microservices
+skill helm-charts | Helm | Helm
+skill proxmox | Proxmox | Proxmox
+skill go | Go | Go
+skill hashicorp-vault | HashiCorp Vault | HashiCorp Vault
+skill informatik | Informatik | Computer science
+skill ansible | Ansible | Ansible
+skill ci-cd | CI/CD | CI/CD
+skill docker | Docker | Docker
+skill cluster-api | Cluster API | Cluster API
+skill gitlab | GitLab | GitLab
+skill it-infrastruktur-management | IT-Infrastruktur-Management | IT infrastructure management
+skill devops | DevOps | DevOps
+skill gitops | GitOps | GitOps
+skill infrastructure-as-code | Infrastructure as Code (IaC) | Infrastructure as code (IaC)
+skill yaml | YAML | YAML
+skill kubernetes | Kubernetes | Kubernetes
+skill rancher | Rancher | Rancher
+skill openstack | OpenStack | OpenStack
+skill python | Python | Python
+skill cpp | C++ | C++
+skill mathematik | Mathematik | Mathematics
+skill java | Java | Java
+skill linux-systemadministration | Linux-Systemadministration | Linux system administration
+skill linux | Linux | Linux
+skill sql | SQL | SQL
+skill php | PHP | PHP
+skill git | Git | Git
+skill github | GitHub | GitHub
+skill json | JSON | JSON
+skill opentofu | OpenTofu und Terraform | OpenTofu and Terraform
+skill kolla-ansible | Kolla-Ansible | Kolla-Ansible
+skill openstack-magnum | OpenStack Magnum | OpenStack Magnum
+skill vmware | VMware vSphere | VMware vSphere
+skill ceph | Ceph | Ceph
+skill powershell | PowerShell | PowerShell
+skill prometheus | Prometheus | Prometheus
+skill grafana | Grafana | Grafana
+skill loki | Loki | Loki
+skill harbor | Harbor | Harbor
+skill flux | Flux | Flux
+skill github-actions | GitHub Actions | GitHub Actions
+skill renovate | Renovate | Renovate
+skill vue-js | Vue.js | Vue.js
+skill nuxt | Nuxt | Nuxt
+skill typescript | TypeScript | TypeScript
+skill vitest | Vitest | Vitest
+skill playwright | Playwright | Playwright
+skill postgresql | PostgreSQL | PostgreSQL
+skill oidc | OIDC | OIDC
+skill keycloak | Keycloak | Keycloak
+skill cloud-migration | Cloud-Migration | Cloud migration
+skill cloud-architecture | Cloud-Architektur | Cloud architecture
+skill docker-compose | Docker Compose | Docker Compose
+skill multi-arch-images | Container-Images für mehrere Architekturen (Buildx) | Multi-architecture container images (Buildx)
+skill gateway-api | Kubernetes Gateway API | Kubernetes Gateway API
+skill cilium | Cilium | Cilium
+skill cert-manager | cert-manager | cert-manager
+skill external-secrets-operator | External Secrets Operator | External Secrets Operator
+skill kubevirt | KubeVirt | KubeVirt
+skill cloudflare | Cloudflare | Cloudflare
+skill talos-linux | Talos Linux | Talos Linux
+skill longhorn | Longhorn | Longhorn
+skill valkey-redis | Valkey und Redis | Valkey and Redis
+skill tailwind-css | Tailwind CSS | Tailwind CSS
+skill vite | Vite | Vite
+skill vue-router | Vue Router | Vue Router
+skill internationalisation | Internationalisierung (vue-i18n) | Internationalisation (vue-i18n)
+skill web-accessibility | Barrierefreiheit im Web (WCAG) | Web accessibility (WCAG)
+skill nodejs-pnpm | Node.js und pnpm | Node.js and pnpm
+skill rest-apis | REST-APIs und Webservices | REST APIs and web services
+skill supply-chain-security | Sicherheit der Software-Lieferkette (gepinnte Action-Digests, CodeQL) | Supply chain security (pinned action digests, CodeQL)
+skill secret-scanning | Secret-Scanning (gitleaks) | Secret scanning (gitleaks)
+skill web-application-security | Sicherheit von Webanwendungen (CSP, HSTS, CSRF) | Web application security (CSP, HSTS, CSRF)
+skill openbao | OpenBao | OpenBao
+skill system-hardening | Systemhärtung | System hardening
+skill taskfile | Taskfile (go-task) | Taskfile (go-task)
+skill mise | mise | mise
+skill golangci-lint | golangci-lint | golangci-lint
+skill goreleaser | GoReleaser | GoReleaser
+skill infrastructure-linters | Linter für Infrastrukturcode (actionlint, yamllint, hadolint, ShellCheck, kubeconform) | Linters for infrastructure code (actionlint, yamllint, hadolint, ShellCheck, kubeconform)
+skill eslint-prettier | ESLint und Prettier | ESLint and Prettier
+skill sqlc-migrations | sqlc und Migrationen mit dbmate | sqlc and dbmate migrations
+skill ai-coding-agents | KI-Coding-Agenten (Claude Code, AGENTS.md) | AI coding agents (Claude Code, AGENTS.md)
+skill conventional-commits-semver | Conventional Commits und Semantic Versioning | Conventional Commits and Semantic Versioning
+skill release-automation | Release-Automatisierung | Release automation
+skill adr | Architecture Decision Records (ADR) | Architecture decision records (ADR)
+skill technical-documentation | Technische Dokumentation | Technical documentation
+skill open-source-maintenance | Pflege von Open-Source-Projekten | Open source maintenance
+skill test-automation | Testautomatisierung | Test automation
+skill teaching-tutoring | Lehre und Tutorien | Teaching and tutoring

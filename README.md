@@ -21,7 +21,7 @@
 
 ## ✨ What it is
 
-The content lives in two YAML files, `data/cv.de.yaml` and `data/cv.en.yaml`. Two programs work on them:
+Two programs read `data/cv.de.yaml`, `data/cv.en.yaml` and the shared technology catalog.
 
 - `cv` checks the files and renders them as JSON and as PDF. Each language file must contain exactly one YAML document. `cv validate` reports every problem and fails on an invalid file or a pair that differs in structure. `cv render pdf` needs typst, which mise installs, and prints the level of each skill with `--skill-levels`. Use `--omit-contact` to leave out the contact block. `cv suggest-skills` prints the skills that are missing or stale against the languages GitHub reports for the projects, and writes nothing.
 - `cvd` serves the same JSON from the data in its image: `GET /v1/cv?lang=de|en`. The answer carries an `ETag`, and a request with a matching `If-None-Match` gets 304. It adds each project's languages and latest release from GitHub and refreshes them every two hours, and keeps the last good data when GitHub fails. `cvd` calls GitHub only when it is enabled, and the first answer does not wait for it. It serves the PDF of the same data at `GET /v1/cv.pdf?lang=de|en` with the same `ETag` handling. The image build renders the PDFs, and typst is not part of the image. The PDF includes contact details by default. Use `?lang=en&contact=false&skill_levels=true` to omit the contact block and print skill levels. Both options accept `true` or `false`. When omitted, `skill_levels` follows `CVD_SHOW_SKILL_LEVELS`. A missing variant returns 503. The levels of languages always print. When `cvd` holds no PDF of a language, the PDF route answers 503 with the code `pdf_unavailable` and the other routes work. It has health checks, metrics at `/metrics` and logs in JSON.
@@ -42,6 +42,49 @@ The websites `ostendorf.dev` and `simon-ostendorf.de` copy the rendered JSON at 
 `cv drift` checks the public inventory against both files and exits nonzero on differences or incomplete results. Review code and licenses before adding projects. Archived, empty and old repositories are excluded. The service refreshes in the background. Until a complete refresh, `refreshed_at` is null and `cvd_github_refresh_age_seconds` is -1. Failed rounds preserve both languages and the last success time in memory. Restarting restores the pinned data.
 
 Allow one request per inventory page and two per eligible project, plus language checks for ambiguous entries. For 29 projects on one page that is 59 calls per round, averaging 29.5 per hour for one replica at the two-hour default. The anonymous hourly limit of 60 is shared by replicas, restarts and other traffic on the same egress IP. Avoid simultaneous starts. The client pauses at its call cap or a rate limit. After the reset it reads the inventory again and reuses completed lookups for repositories whose push time has stayed the same.
+
+### Technologies and logos
+
+Keep `data/technologies.yaml` and `data/logos/` beside the language files. The catalog assigns technologies to projects, skills and engagements by record ID. A name applies to both languages unless `de` overrides it. Each language file holds the short engagement titles and texts. Older directories with inline project labels and skill names still work without a catalog.
+
+Join each project's or engagement's `technology_ids` to `technologies` in the CV for the same language. Follow `group_id` to `technology_groups`. Keep the order of the IDs, including the separate `hosting_technology_ids` selection. Use the project's `technologies` labels for its original spelling. For example, the project label `Vue` refers to `Vue.js`. An entry can omit its homepage or logo. Both themes can share a PNG. See [NOTICE](NOTICE) for artwork credits and terms.
+
+Run this Go function in the site build for each available light and dark asset. Pass a trusted HTTPS origin from server configuration, the server's reader token, the asset's `url` and `sha256`, and an empty staging directory. Publish the verified PNG files after the build succeeds. Keep the token and the CV snapshot outside the public directory.
+
+```go
+func saveLogo(ctx context.Context, origin, token, path, digest, dir string) error {
+    hash, err := hex.DecodeString(digest)
+    if err != nil || len(hash) != sha256.Size || path != "/v1/technology-logos/"+digest {
+        return errors.New("invalid logo descriptor")
+    }
+    base, err := url.Parse(origin)
+    if err != nil || base.Scheme != "https" || base.Hostname() == "" || base.User != nil {
+        return errors.New("invalid cvd origin")
+    }
+    endpoint := base.ResolveReference(&url.URL{Path: path})
+    req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint.String(), nil)
+    if err != nil {
+        return err
+    }
+    req.Header.Set("Authorization", "Bearer "+token)
+    client := http.Client{Timeout: 10 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
+        return http.ErrUseLastResponse
+    }}
+    resp, err := client.Do(req)
+    if err != nil {
+        return err
+    }
+    defer resp.Body.Close()
+    if resp.StatusCode != http.StatusOK || resp.Header.Get("Content-Type") != "image/png" {
+        return errors.New("expected a PNG from cvd")
+    }
+    body, err := io.ReadAll(io.LimitReader(resp.Body, (2<<20)+1))
+    if err != nil || len(body) > 2<<20 || sha256.Sum256(body) != [32]byte(hash) {
+        return errors.New("could not verify logo")
+    }
+    return os.WriteFile(filepath.Join(dir, digest+".png"), body, 0644)
+}
+```
 
 ## 🔒 Reader access
 

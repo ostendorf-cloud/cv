@@ -147,7 +147,6 @@ skills:
     level: familiar
   - id: bash
     category: programming
-    name: Bash
     level: proficient
     evidence:
       - {type: experience, ref: cancom-internship-semester}
@@ -161,7 +160,6 @@ skills:
       - {type: experience, ref: cancom-working-student}
   - id: helm-charts
     category: devops-cloud
-    name: Helm
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
@@ -169,11 +167,9 @@ skills:
       - {type: project, ref: burnlink}
   - id: proxmox
     category: platforms
-    name: Proxmox
     level: familiar
   - id: go
     category: programming
-    name: Go
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
@@ -192,33 +188,28 @@ skills:
     level: proficient
   - id: ansible
     category: devops-cloud
-    name: Ansible
     level: proficient
     evidence:
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: ci-cd
     category: devops-cloud
-    name: CI/CD
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
   - id: docker
     category: devops-cloud
-    name: Docker
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
       - {type: project, ref: burnlink}
   - id: cluster-api
     category: devops-cloud
-    name: Cluster API
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: gitlab
     category: tools
-    name: GitLab
     level: working
     evidence:
       - {type: experience, ref: cancom-working-student}
@@ -259,34 +250,29 @@ skills:
       - {type: project, ref: cv}
   - id: kubernetes
     category: devops-cloud
-    name: Kubernetes
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: rancher
     category: devops-cloud
-    name: Rancher
     level: working
     evidence:
       - {type: experience, ref: cancom-working-student}
   - id: openstack
     category: devops-cloud
-    name: OpenStack
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: python
     category: programming
-    name: Python
     level: working
     evidence:
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
       - {type: project, ref: skills}
   - id: cpp
     category: programming
-    name: C++
     level: working
     evidence:
       - {type: experience, ref: fh-tutor-informatik-grundlagen}
@@ -301,7 +287,6 @@ skills:
       - {type: experience, ref: fh-tutor-math-precourse-2022}
   - id: java
     category: programming
-    name: Java
     level: familiar
   - id: linux-systemadministration
     category: platforms
@@ -313,7 +298,6 @@ skills:
       - {type: certificate, ref: linux-essentials}
   - id: linux
     category: platforms
-    name: Linux
     level: proficient
     evidence:
       - {type: experience, ref: cancom-internship-semester}
@@ -326,11 +310,9 @@ skills:
       - {type: project, ref: calbridge}
   - id: php
     category: programming
-    name: PHP
     level: familiar
   - id: git
     category: tools
-    name: Git
     level: proficient
     evidence:
       - {type: experience, ref: cancom-working-student}
@@ -354,7 +336,6 @@ skills:
       - {type: experience, ref: cancom-working-student}
   - id: kolla-ansible
     category: devops-cloud
-    name: Kolla-Ansible
     level: working
     evidence:
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
@@ -372,66 +353,55 @@ skills:
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: ceph
     category: platforms
-    name: Ceph
     level: familiar
     evidence:
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: powershell
     category: programming
-    name: PowerShell
     level: familiar
     evidence:
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: prometheus
     category: tools
-    name: Prometheus
     level: working
     evidence:
       - {type: experience, ref: cancom-working-student}
   - id: grafana
     category: tools
-    name: Grafana
     level: working
     evidence:
       - {type: experience, ref: cancom-working-student}
       - {type: experience, ref: stackmeister-devops-cloud-engineer}
   - id: loki
     category: tools
-    name: Loki
     level: familiar
     evidence:
       - {type: experience, ref: cancom-working-student}
   - id: harbor
     category: devops-cloud
-    name: Harbor
     level: working
     evidence:
       - {type: experience, ref: cancom-working-student}
   - id: flux
     category: devops-cloud
-    name: Flux
     level: working
     evidence:
       - {type: experience, ref: cancom-working-student}
   - id: github-actions
     category: tools
-    name: GitHub Actions
     level: proficient
     evidence:
       - {type: project, ref: release-me}
   - id: renovate
     category: tools
-    name: Renovate
     level: working
   - id: vue-js
     category: programming
-    name: Vue.js
     level: working
     evidence:
       - {type: project, ref: qarr}
   - id: nuxt
     category: programming
-    name: Nuxt
     level: working
     evidence:
       - {type: project, ref: windkraft}
@@ -445,7 +415,6 @@ skills:
       - {type: project, ref: simon-ostendorf-de}
   - id: typescript
     category: programming
-    name: TypeScript
     level: working
     evidence:
       - {type: project, ref: calbridge}
@@ -455,11 +424,9 @@ skills:
     level: working
   - id: playwright
     category: tools
-    name: Playwright
     level: working
   - id: postgresql
     category: platforms
-    name: PostgreSQL
     level: working
     evidence:
       - {type: project, ref: calbridge}
@@ -469,7 +436,6 @@ skills:
     level: working
   - id: keycloak
     category: security
-    name: Keycloak
     level: familiar
   - id: cloud-migration
     category: devops-cloud
@@ -510,11 +476,9 @@ skills:
       - {type: project, ref: burnlink}
   - id: cilium
     category: devops-cloud
-    name: Cilium
     level: working
   - id: cert-manager
     category: devops-cloud
-    name: cert-manager
     level: working
   - id: external-secrets-operator
     category: devops-cloud
@@ -522,29 +486,23 @@ skills:
     level: working
   - id: kubevirt
     category: devops-cloud
-    name: KubeVirt
     level: familiar
   - id: cloudflare
     category: devops-cloud
-    name: Cloudflare
     level: working
   - id: talos-linux
     category: platforms
-    name: Talos Linux
     level: working
   - id: longhorn
     category: platforms
-    name: Longhorn
     level: working
   - id: valkey-redis
     category: platforms
-    name: Valkey und Redis
     level: working
     evidence:
       - {type: project, ref: burnlink}
   - id: tailwind-css
     category: programming
-    name: Tailwind CSS
     level: working
     evidence:
       - {type: project, ref: wishlist}
@@ -619,7 +577,6 @@ skills:
     level: working
   - id: openbao
     category: security
-    name: OpenBao
     level: working
   - id: system-hardening
     category: security
@@ -755,9 +712,6 @@ projects:
       und PDF, ein Dienst stellt beides bereit.
     summary: Ein Kommandozeilenprogramm und ein Webdienst für alle, die ihren Lebenslauf in zwei Sprachen pflegen.
     audience: Menschen mit einem zweisprachigen Lebenslauf
-    technologies:
-    - Go
-    - Typst
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -781,10 +735,6 @@ projects:
       Code oder Codex.
     summary: Eine Aufgabenverwaltung für Teams, die Programmieragenten auf eigenen Rechnern einsetzen und deren Änderungen prüfen.
     audience: Teams, die mit Programmieragenten arbeiten
-    technologies:
-    - Go
-    - Nuxt
-    - PostgreSQL
     license: Elastic-2.0
     license_kind: source_available
     state: active
@@ -812,9 +762,6 @@ projects:
       setzt der Server beim Start ein, sodass dasselbe Image in jeder Umgebung läuft.
     summary: Ein Webserver für Teams, die statische Websites und Single-Page-Apps in Containern ausliefern.
     audience: Teams, die statische Websites betreiben
-    technologies:
-    - Go
-    - Docker
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -841,10 +788,6 @@ projects:
       dunkles Design.
     summary: Eine Nuxt-Schicht für Teams, die dieselben Vue-Komponenten in mehreren Apps verwenden.
     audience: Nuxt-Entwicklungsteams
-    technologies:
-    - Vue
-    - Nuxt
-    - TypeScript
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -868,9 +811,6 @@ projects:
       werden Tag und Release angelegt.
     summary: Ein Werkzeug für Projektverantwortliche, das aus Commits die nächste Version und das Änderungsprotokoll erstellt.
     audience: Verantwortliche für Softwareprojekte
-    technologies:
-    - Go
-    - GitHub Actions
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -897,9 +837,6 @@ projects:
       der Git-Identität und wechselt in der Shell direkt in das gewünschte Repository.
     summary: Ein Kommandozeilenwerkzeug für alle, die viele Git-Klone verwalten und zwischen ihnen wechseln.
     audience: Menschen mit vielen Git-Repositories
-    technologies:
-    - Go
-    - Git
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -926,9 +863,6 @@ projects:
       unter anderem Commits mit Secrets und Pushes auf den Standard-Branch.
     summary: Gemeinsame Anleitungen und automatische Prüfungen für Teams mit Programmierassistenten.
     audience: Teams mit Programmierassistenten
-    technologies:
-    - Python
-    - TypeScript
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -955,10 +889,6 @@ projects:
       oder SVG herunterladen, ganze CSV-Listen als PDF mit Schnittmarken.
     summary: Ein Browserwerkzeug für alle, die QR-Codes mit eigenen Farben und eigenem Logo gestalten möchten.
     audience: Menschen, die QR-Codes gestalten
-    technologies:
-    - TypeScript
-    - Nuxt
-    - Go
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -981,9 +911,6 @@ projects:
       ohne den Schlüssel je zu kennen.
     summary: Ein Dienst für alle, die Dateien oder Nachrichten im Browser verschlüsseln und nur einmal abrufen lassen möchten.
     audience: Menschen, die vertrauliche Dateien oder Nachrichten versenden
-    technologies:
-    - Go
-    - Nuxt
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1008,9 +935,6 @@ projects:
       mit einer Nuxt-App.
     summary: Gemeinsame Wunschlisten für Familien und Freunde, die Geschenke reservieren möchten, ohne die Überraschung zu verraten.
     audience: Familien und Freundeskreise
-    technologies:
-    - Go
-    - Nuxt
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1037,9 +961,6 @@ projects:
       Verbindung lässt sich festlegen, wie viele Details im Zielkalender ankommen. Noch im Aufbau.
     summary: Ein Dienst für Menschen mit mehreren Kalendern, der ausgewählte Termindetails zwischen Anbietern überträgt.
     audience: Menschen mit mehreren Kalendern
-    technologies:
-    - Go
-    - Nuxt
     license: Elastic-2.0
     license_kind: source_available
     state: active
@@ -1067,9 +988,6 @@ projects:
     summary: Eine Rechnungssoftware für Selbstständige in Deutschland, die auf dem eigenen Server Kunden verwalten und Rechnungen
       schreiben.
     audience: Einzelunternehmerinnen und Einzelunternehmer in Deutschland
-    technologies:
-    - Go
-    - Nuxt
     license: Elastic-2.0
     license_kind: source_available
     state: active
@@ -1095,9 +1013,6 @@ projects:
       Die Website von Simon Ostendorf als Entwickler auf Deutsch und Englisch, mit Nuxt vorgerendert.
     summary: Ein zweisprachiges Portfolio für alle, die Simon Ostendorfs Softwareprojekte kennenlernen möchten.
     audience: Interessierte an Softwareprojekten
-    technologies:
-    - Nuxt
-    - TypeScript
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1122,9 +1037,6 @@ projects:
       dunklem Design. Die Seiten werden beim Build vorgerendert.
     summary: Eine zweisprachige Website für Bands und Veranstalter auf der Suche nach Veranstaltungstechnik.
     audience: Veranstalter und Bands
-    technologies:
-    - Nuxt
-    - Go
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1150,9 +1062,6 @@ projects:
     summary: Eine persönliche Website für alle, die den Lebenslauf und die Arbeit in Softwareentwicklung und Veranstaltungstechnik
       kennenlernen möchten.
     audience: Interessierte am beruflichen Werdegang
-    technologies:
-    - Nuxt
-    - TypeScript
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1177,9 +1086,6 @@ projects:
       Störungen anzeigen, ohne selbst auf das überwachte Netz zuzugreifen.
     summary: Eine gemeinsame Alarmübersicht für Betriebsteams, die Alertmanager und Uptime Kuma nutzen.
     audience: Betriebsteams
-    technologies:
-    - Go
-    - Nuxt
     license: Elastic-2.0
     license_kind: source_available
     state: active
@@ -1206,10 +1112,6 @@ projects:
       jede Nachricht zusammen und kann vorschlagen, sie zu verschieben oder zu archivieren.
     summary: Eine Tagesübersicht für Menschen mit vielen E-Mails, die auf einen Blick sehen möchten, was eine Antwort braucht.
     audience: Menschen mit vielen E-Mails
-    technologies:
-    - Go
-    - Nuxt
-    - IMAP
     license: Elastic-2.0
     license_kind: source_available
     state: active
@@ -1236,9 +1138,6 @@ projects:
       Benachrichtigung nennt den Suchbegriff und die Fundstelle.
     summary: Ein Benachrichtigungsdienst für Teams, die Hinweise zu Sicherheitslücken in ihrer eingesetzten Software brauchen.
     audience: Teams, die Software aktuell halten
-    technologies:
-    - Go
-    - Nuxt
     license: Elastic-2.0
     license_kind: source_available
     state: active
@@ -1265,9 +1164,6 @@ projects:
       zuordnen und für jedes Mitglied einen Anteil festlegen.
     summary: Eine Finanzübersicht für alle, die ihre Bankkonten auf dem eigenen Server im Blick behalten möchten.
     audience: Menschen mit mehreren Bankkonten
-    technologies:
-    - Go
-    - Nuxt
     license: Elastic-2.0
     license_kind: source_available
     state: active
@@ -1294,9 +1190,6 @@ projects:
       Solange die Verbindung besteht, bleibt der gewohnte Ausgang für diese App stumm.
     summary: Ein macOS-Werkzeug für alle, die den Ton jeder App auf ein anderes Kanalpaar legen möchten.
     audience: Mac-Nutzer mit Mehrkanalgeräten
-    technologies:
-    - Swift
-    - Core Audio
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1323,9 +1216,6 @@ projects:
       vorher nachlesen, welche Regeln dafür gelten.
     summary: Eine Sammlung von Entscheidungen mit automatischen Prüfungen für Teams, die mehrere Repositories betreuen.
     audience: Teams mit zusammengehörigen Repositories
-    technologies:
-    - Python
-    - Markdown
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1343,10 +1233,6 @@ projects:
       Formel installieren und testen automatische Prüfungen das Werkzeug.
     summary: Ein Homebrew-Tap für alle, die Kommandozeilenwerkzeuge von ostendorf-cloud installieren möchten.
     audience: Menschen, die Homebrew nutzen
-    technologies:
-    - Ruby
-    - Python
-    - Homebrew
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1364,9 +1250,6 @@ projects:
       speichern. Die Anwendung legt fest, wer sich registrieren darf und wie viele Anmeldeversuche erlaubt sind.
     summary: Eine Bibliothek für Go-Teams, die Anmeldung und Browsersitzungen in Anwendungen mit PostgreSQL einbauen.
     audience: Go-Entwicklungsteams
-    technologies:
-    - Go
-    - PostgreSQL
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1389,8 +1272,6 @@ projects:
       Modellwahl freigeben und Zugangsdaten verschlüsselt in PostgreSQL speichern.
     summary: Eine Go-Bibliothek für Teams, die Claude und OpenAI-kompatible Dienste über dieselbe Schnittstelle ansprechen.
     audience: Go-Entwicklungsteams
-    technologies:
-    - Go
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1413,9 +1294,6 @@ projects:
       Erst wenn Besucher eine Sprache oder ein Farbschema wählen, merkt sich der Browser die Auswahl.
     summary: Eine Linkseite für alle, die sich für Softwareentwicklung oder Veranstaltungstechnik interessieren.
     audience: Besucherinnen und Besucher der Profilseiten
-    technologies:
-    - Nuxt
-    - TypeScript
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1440,9 +1318,6 @@ projects:
       Vorlage.
     summary: Eine Repository-Vorlage mit Einrichtungsskripten für Teams, die ein neues Projekt beginnen.
     audience: Teams, die ein Repository anlegen
-    technologies:
-    - Python
-    - GitHub Actions
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1460,9 +1335,6 @@ projects:
       zusätzlich gelten.
     summary: Projektspezifische Anleitungen für Mitwirkende, die bei ostendorf-cloud Programmieragenten einsetzen.
     audience: Mitwirkende bei ostendorf-cloud
-    technologies:
-    - Python
-    - Markdown
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1487,8 +1359,6 @@ projects:
       Zahlungen löst er dabei nicht aus.
     summary: Ein Client für Go-Teams, die Kontoinformationen über Enable Banking abrufen.
     audience: Go-Teams mit Bankanbindung
-    technologies:
-    - Go
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1511,9 +1381,6 @@ projects:
       Rechtschreibung. Jedes Projekt legt über einen Commit fest, welche Fassung des Workflows es nutzt.
     summary: Wiederverwendbare GitHub-Actions-Workflows für Teams, die Prüfungen und Releases projektübergreifend organisieren.
     audience: Repository-Verantwortliche
-    technologies:
-    - GitHub Actions
-    - Python
     license: Apache-2.0
     license_kind: open_source
     state: active
@@ -1667,6 +1534,8 @@ exam_results:
 
 engagements:
   - id: openstack-private-cloud-platform
+    short_title: "Private OpenStack-Cloud für die Verwaltung"
+    short_text: "Behörden betreiben ihre Anwendungen auf einer eigenen Cloud. Ich kümmere mich um Netzwerk, Speicher, Härtung und Monitoring und schreibe die Handbücher für den Betrieb."
     experience: stackmeister-devops-cloud-engineer
     title: Aufbau und Betrieb einer Private Cloud mit OpenStack im öffentlichen Sektor
     industry: Öffentlicher Sektor
@@ -1678,6 +1547,8 @@ engagements:
       Basissysteme, Konzepte für Netzwerk, Storage und Mandanten, Monitoring, Patch-Management und Upgrades, außerdem
       Betriebshandbücher und die Abstimmung mit Fachabteilungen, Betrieb und Sicherheitsverantwortlichen.
   - id: magnum-kubernetes-poc
+    short_title: "PoC für Kubernetes as a Service mit OpenStack Magnum"
+    short_text: "Testcluster, Schulung für das Team und eine schriftliche Empfehlung, wie es weitergehen kann."
     experience: stackmeister-devops-cloud-engineer
     title: Proof of Concept für Kubernetes as a Service auf OpenStack
     industry: Öffentlicher Sektor
@@ -1690,6 +1561,8 @@ engagements:
       Installation, Konfiguration und Anpassung geschult. Am Ende stand eine dokumentierte Entscheidungsvorlage für die
       Wahl eines passenden Cluster-API-Providers.
   - id: vmware-migration-public-sector
+    short_title: "Umzug von Fachverfahren in eine private Cloud"
+    short_text: "Jedes Fachverfahren wurde beschrieben, automatisiert neu aufgebaut und an Monitoring und Backup angebunden."
     experience: stackmeister-devops-cloud-engineer
     title: Migration einer virtualisierten Bestandsumgebung in eine OpenStack-Cloud im öffentlichen Sektor
     industry: Öffentlicher Sektor
@@ -1701,6 +1574,8 @@ engagements:
       Software mit Ansible automatisiert bereitgestellt. Zum Projekt gehörten auch Architekturentscheidungen zu Netzwerk
       und Cloud, die Anbindung an Monitoring und Backup, Betriebshandbücher und die Schulung der Mitarbeitenden.
   - id: vmware-migration-sovereign-cloud
+    short_title: "Rechenzentrumsmigration von VMware in eine private Cloud"
+    short_text: "Ich erfasste den Bestand, plante und testete die Migration und stimmte die Wartungsfenster mit allen Beteiligten ab."
     experience: stackmeister-devops-cloud-engineer
     title: Migration einer VMware-Umgebung in eine souveräne OpenStack-Cloud
     industry: Verbände und Organisationen
@@ -1715,6 +1590,8 @@ engagements:
       Kunden und externen Dienstleistern abgestimmt und in Migrationskonzepten, ADRs und Betriebsanleitungen
       dokumentiert.
   - id: kubernetes-self-service-automation
+    short_title: "Self-Service für Kubernetes-Cluster"
+    short_text: "Kunden bestellen ihren Cluster im Cloud-Portal und bekommen ihn fertig eingerichtet, mit Monitoring und Dashboards. Die Automatisierung dahinter habe ich mitentwickelt."
     experience: cancom-working-student
     title: Durchgängige Automatisierung von Kubernetes-Clustern im Self-Service
     industry: IT-Dienstleistung
@@ -1726,6 +1603,8 @@ engagements:
       selbst gehörte nicht zum Projekt. Jeder Cluster erhält einen einheitlichen Satz von Add-ons und wird an das
       zentrale Monitoring angebunden, wo Grafana-Dashboards die Auslastung zeigen.
   - id: cluster-api-provider-openstack
+    short_title: "Weiterentwicklung des Cluster API Providers für OpenStack"
+    short_text: "Neue Funktionen für Load Balancer und Netzwerk, geschrieben in Go und beim Open-Source-Projekt eingereicht."
     experience: cancom-working-student
     title: Weiterentwicklung des Cluster-API-Providers für OpenStack
     industry: IT-Dienstleistung
@@ -1738,6 +1617,8 @@ engagements:
       Upstream-Projekt eingereicht und laufend per Rebase auf neue Upstream-Versionen gebracht. Auch Updates des
       Providers wurden vorbereitet und dokumentiert.
   - id: kubelet-credential-provider
+    short_title: "Registry-Zugänge für Kubernetes aus Vault"
+    short_text: "Eine Erweiterung in Go, mit der Kubernetes die Zugangsdaten für die Registry aus Vault bezieht."
     experience: cancom-working-student
     title: Entwicklung eines Kubelet-Credential-Providers
     industry: IT-Dienstleistung

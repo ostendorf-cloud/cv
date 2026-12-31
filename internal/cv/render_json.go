@@ -11,6 +11,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/ostendorf-cloud/cv/internal/api/gen"
 )
 
 // SchemaVersion is the version of the JSON document RenderJSON writes. It is
@@ -34,9 +36,8 @@ func JSONFileName(lang string) string {
 // YAML model with tags, so that renaming a YAML key can never change the
 // contract by accident. Where a type matches its YAML model field for field,
 // it is converted, so a new model field breaks the build until someone
-// decides whether it joins the contract. Key order is the field order below. Every
-// list is always present, empty rather than null, and every optional scalar
-// is always present, null when unset, so a consumer never probes for a key.
+// decides whether it joins the contract. Key order is the field order below.
+// Legacy inputs omit the technology catalog and its references.
 type jsonDocument struct {
 	SchemaVersion int               `json:"schema_version"`
 	Language      string            `json:"language"`
@@ -64,7 +65,10 @@ type jsonDocument struct {
 	SkillCategories []jsonSkillCategory `json:"skill_categories"`
 
 	// Tools follows skill_categories, again without moving an earlier key.
-	Tools []jsonTool `json:"tools"`
+	Tools                []jsonTool            `json:"tools"`
+	TechnologyGroups     []gen.TechnologyGroup `json:"technology_groups,omitempty"`
+	Technologies         []gen.Technology      `json:"technologies,omitempty"`
+	HostingTechnologyIDs []string              `json:"hosting_technology_ids,omitempty"`
 }
 
 type jsonTool struct {
@@ -163,13 +167,17 @@ type jsonOrganisation struct {
 }
 
 type jsonEngagement struct {
-	ID         string  `json:"id"`
-	Experience string  `json:"experience"`
-	Title      string  `json:"title"`
-	Industry   *string `json:"industry"`
-	Start      *string `json:"start"`
-	End        *string `json:"end"`
-	Summary    string  `json:"summary"`
+	ID            string   `json:"id"`
+	Experience    string   `json:"experience"`
+	Title         string   `json:"title"`
+	Industry      *string  `json:"industry"`
+	Start         *string  `json:"start"`
+	End           *string  `json:"end"`
+	Summary       string   `json:"summary"`
+	TechnologyIDs []string `json:"technology_ids,omitempty"`
+	ShortTitle    string   `json:"short_title,omitempty"`
+	ShortText     string   `json:"short_text,omitempty"`
+	Icon          string   `json:"icon,omitempty"`
 }
 
 type jsonCertificate struct {
@@ -221,6 +229,7 @@ type jsonProject struct {
 	Technologies  []string              `json:"technologies,omitempty"`
 	License       string                `json:"license,omitempty"`
 	LicenseKind   string                `json:"license_kind,omitempty"`
+	TechnologyIDs []string              `json:"technology_ids,omitempty"`
 }
 
 type jsonProjectLanguage struct {
@@ -381,6 +390,7 @@ func RenderJSONEnriched(doc Document, lang string, enr Enrichment) ([]byte, erro
 	}
 	for _, e := range doc.Engagements {
 		out.Engagements = append(out.Engagements, jsonEngagement{
+			TechnologyIDs: slices.Clone(e.TechnologyIDs), ShortTitle: e.ShortTitle, ShortText: e.ShortText, Icon: e.Icon,
 			ID: e.ID, Experience: e.Experience, Title: e.Title, Industry: optional(e.Industry),
 			Start: optional(e.Start), End: optional(e.End), Summary: e.Summary,
 		})
@@ -402,7 +412,7 @@ func RenderJSONEnriched(doc Document, lang string, enr Enrichment) ([]byte, erro
 	}
 	for _, e := range doc.Projects {
 		p := jsonProject{
-			CategoryID: e.CategoryID, Audience: e.Audience, Technologies: e.Technologies, License: e.License, LicenseKind: e.LicenseKind,
+			CategoryID: e.CategoryID, Audience: e.Audience, TechnologyIDs: slices.Clone(e.TechnologyIDs), Technologies: slices.Clone(e.Technologies), License: e.License, LicenseKind: e.LicenseKind,
 			ID: e.ID, GithubRepo: e.GithubRepo, Description: e.Description,
 			Category: e.Category, Emoji: optional(e.Emoji),
 			Name: e.Name, Summary: e.Summary, State: string(e.State),
@@ -455,6 +465,14 @@ func RenderJSONEnriched(doc Document, lang string, enr Enrichment) ([]byte, erro
 		out.Contact.Profiles = append(out.Contact.Profiles, jsonProfile(p))
 	}
 
+	out.TechnologyGroups = slices.Clone(doc.TechnologyGroups)
+	out.Technologies = slices.Clone(doc.Technologies)
+	for i, t := range out.Technologies {
+		if t.Logo != nil {
+			out.Technologies[i].Logo = new(*t.Logo)
+		}
+	}
+	out.HostingTechnologyIDs = slices.Clone(doc.HostingTechnologyIDs)
 	trimStrings(reflect.ValueOf(&out).Elem())
 
 	var buf bytes.Buffer

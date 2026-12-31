@@ -337,6 +337,11 @@ func (v *validator) engagements(entries []EngagementEntry, experienceIDs map[str
 		ref := entryRef("engagements", i, e.ID)
 		v.required(ref, "id", e.ID)
 		v.required(ref, "experience", e.Experience)
+		if e.ShortTitle != "" || e.ShortText != "" || e.Icon != "" {
+			v.publicText(ref, "short_title", e.ShortTitle)
+			v.publicText(ref, "short_text", e.ShortText)
+			v.required(ref, "icon", e.Icon)
+		}
 		v.required(ref, "title", e.Title)
 		v.required(ref, "summary", e.Summary)
 		if strings.TrimSpace(e.Experience) != "" && !experienceIDs[e.Experience] {

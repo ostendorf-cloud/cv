@@ -430,3 +430,10 @@ func hostnameIn(text string) string {
 	}
 	return ""
 }
+
+func (v *validator) publicText(ref, field, value string) {
+	v.required(ref, field, value)
+	for _, reason := range forbiddenContent(value) {
+		v.fail(ref, "%s: %s", field, reason)
+	}
+}

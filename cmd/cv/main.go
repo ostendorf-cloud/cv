@@ -74,11 +74,11 @@ func command(stdout, stderr io.Writer) *cobra.Command {
 	validate := &cobra.Command{
 		Use:   "validate",
 		Short: "Validate both data files",
-		Long:  "validate checks cv.de.yaml and cv.en.yaml against the data model and against each other.\nIt prints every problem and exits non-zero on any.",
+		Long:  "validate checks the technology catalog, logos, cv.de.yaml and cv.en.yaml against the data model and against each other.\nIt prints every problem and exits non-zero on any.",
 		Args:  cobra.NoArgs,
 		RunE:  func(_ *cobra.Command, _ []string) error { return runValidate(stdout, dir) },
 	}
-	validate.Flags().StringVar(&dir, "dir", "data", "directory that holds cv.de.yaml and cv.en.yaml")
+	validate.Flags().StringVar(&dir, "dir", "data", "directory with cv.de.yaml, cv.en.yaml and optional technologies.yaml and logos/")
 
 	render := &cobra.Command{Use: "render", Short: "Render the data", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error { return cmd.Help() }}
 	var renderDir, out string
@@ -89,7 +89,7 @@ func command(stdout, stderr io.Writer) *cobra.Command {
 		Args:  cobra.NoArgs,
 		RunE:  func(_ *cobra.Command, _ []string) error { return runRenderJSON(stdout, renderDir, out) },
 	}
-	renderJSON.Flags().StringVar(&renderDir, "dir", "data", "directory that holds cv.de.yaml and cv.en.yaml")
+	renderJSON.Flags().StringVar(&renderDir, "dir", "data", "directory with cv.de.yaml, cv.en.yaml and optional technologies.yaml and logos/")
 	renderJSON.Flags().StringVar(&out, "out", "rendered", "directory the JSON documents are written to")
 	render.AddCommand(renderJSON, readmeCommand(stdout))
 
@@ -115,7 +115,7 @@ func command(stdout, stderr io.Writer) *cobra.Command {
 			})
 		},
 	}
-	renderPDF.Flags().StringVar(&pdfDir, "dir", "data", "directory that holds cv.de.yaml and cv.en.yaml")
+	renderPDF.Flags().StringVar(&pdfDir, "dir", "data", "directory with cv.de.yaml, cv.en.yaml and optional technologies.yaml and logos/")
 	renderPDF.Flags().StringVar(&pdfOut, "out", "rendered", "directory the PDFs are written to")
 	renderPDF.Flags().StringVar(&typst, "typst", "typst", "the typst binary")
 	renderPDF.Flags().StringVar(&photo, "photo", "assets/portrait.jpg", "JPEG portrait of the header, empty for none")

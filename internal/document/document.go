@@ -32,8 +32,9 @@ type Document struct {
 // rendered documents. Get takes no lock: Enrich swaps the documents in as a whole, so a reader
 // sees either the old pair or the new one.
 type Store struct {
-	pair map[string]cv.Document
-	docs atomic.Pointer[map[string]Document]
+	logos map[string][]byte
+	pair  map[string]cv.Document
+	docs  atomic.Pointer[map[string]Document]
 	// render renders one language. It is cv.RenderJSONEnriched, and a test replaces it.
 	render func(doc cv.Document, lang string, enr cv.Enrichment) ([]byte, error)
 	// pdfs holds the PDFs that LoadPDFs found. A language without one is missing. LoadPDFs runs
@@ -50,7 +51,7 @@ func Load(dir string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	store := &Store{pair: map[string]cv.Document{"de": de, "en": en}, render: cv.RenderJSONEnriched}
+	store := &Store{logos: de.Logos, pair: map[string]cv.Document{"de": de, "en": en}, render: cv.RenderJSONEnriched}
 	if err := store.Enrich(nil); err != nil {
 		return nil, err
 	}

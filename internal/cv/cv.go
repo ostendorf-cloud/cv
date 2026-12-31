@@ -19,6 +19,8 @@ package cv
 import (
 	"fmt"
 
+	"github.com/ostendorf-cloud/cv/internal/api/gen"
+
 	"gopkg.in/yaml.v3"
 )
 
@@ -59,14 +61,18 @@ const (
 // decode into the same Go type; nothing here merges the two languages, that
 // stays the renderer's job once one exists.
 type Document struct {
-	Experience   []ExperienceEntry  `yaml:"experience"`
-	Education    []EducationEntry   `yaml:"education"`
-	Certificates []CertificateEntry `yaml:"certificates"`
-	Skills       []SkillEntry       `yaml:"skills"`
-	Projects     []ProjectEntry     `yaml:"projects"`
-	References   []ReferenceEntry   `yaml:"references"`
-	Languages    []LanguageEntry    `yaml:"languages"`
-	Contact      Contact            `yaml:"contact"`
+	TechnologyGroups     []gen.TechnologyGroup `yaml:"-"`
+	Technologies         []gen.Technology      `yaml:"-"`
+	HostingTechnologyIDs []string              `yaml:"-"`
+	Logos                map[string][]byte     `yaml:"-"`
+	Experience           []ExperienceEntry     `yaml:"experience"`
+	Education            []EducationEntry      `yaml:"education"`
+	Certificates         []CertificateEntry    `yaml:"certificates"`
+	Skills               []SkillEntry          `yaml:"skills"`
+	Projects             []ProjectEntry        `yaml:"projects"`
+	References           []ReferenceEntry      `yaml:"references"`
+	Languages            []LanguageEntry       `yaml:"languages"`
+	Contact              Contact               `yaml:"contact"`
 
 	// The sections below are optional lists. They sit after Contact, in the
 	// order the JSON document carries them.
@@ -200,6 +206,7 @@ type PinnedRelease struct {
 
 // ProjectEntry holds localized copy and shared facts for one public repository.
 type ProjectEntry struct {
+	TechnologyIDs []string       `yaml:"-"`
 	CategoryID    string         `yaml:"category_id"`
 	Audience      string         `yaml:"audience"`
 	Technologies  []string       `yaml:"technologies"`
@@ -400,13 +407,17 @@ func (e OrganisationEntry) identity() string { return e.ID }
 // only: never a customer or client name, an internal project or product name,
 // or any detail an NDA covers. Industry names the sector instead.
 type EngagementEntry struct {
-	ID         string `yaml:"id"`
-	Experience string `yaml:"experience"`
-	Title      string `yaml:"title"`
-	Industry   string `yaml:"industry,omitempty"`
-	Start      string `yaml:"start,omitempty"`
-	End        string `yaml:"end,omitempty"`
-	Summary    string `yaml:"summary"`
+	TechnologyIDs []string `yaml:"-"`
+	ShortTitle    string   `yaml:"short_title"`
+	ShortText     string   `yaml:"short_text"`
+	Icon          string   `yaml:"-"`
+	ID            string   `yaml:"id"`
+	Experience    string   `yaml:"experience"`
+	Title         string   `yaml:"title"`
+	Industry      string   `yaml:"industry,omitempty"`
+	Start         string   `yaml:"start,omitempty"`
+	End           string   `yaml:"end,omitempty"`
+	Summary       string   `yaml:"summary"`
 }
 
 func (e EngagementEntry) identity() string { return e.ID }

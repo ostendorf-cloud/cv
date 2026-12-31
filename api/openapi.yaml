@@ -102,6 +102,11 @@ paths:
               example:
                 schema_version: 1
                 language: en
+                technology_groups:
+                  - { id: 019a0000-0000-7000-8000-000000000001, name: Software, order: 1 }
+                technologies:
+                  - { id: 019a0000-0000-7000-8000-000000000002, group_id: 019a0000-0000-7000-8000-000000000001, name: Go, order: 1, placement: featured }
+                  - { id: 019a0000-0000-7000-8000-000000000003, group_id: 019a0000-0000-7000-8000-000000000001, name: Typst, order: 2, placement: project-only }
                 experience: []
                 education: []
                 certificates: []
@@ -114,6 +119,7 @@ paths:
                     category_id: tools
                     audience: CV maintainers
                     technologies: [Go, Typst]
+                    technology_ids: [019a0000-0000-7000-8000-000000000002, 019a0000-0000-7000-8000-000000000003]
                     license: Apache-2.0
                     license_kind: open_source
                     state: active
@@ -153,6 +159,84 @@ paths:
                 detail: Use de or en.
         default: { $ref: "#/components/responses/Problem" }
 
+  /v1/technology-logos/{sha256}:
+    get:
+      tags: [cv]
+      operationId: getTechnologyLogo
+      summary: Get a technology logo
+      description: Returns a private PNG representation by digest. A matching validator returns 304.
+      parameters:
+        - name: sha256
+          in: path
+          required: true
+          description: SHA-256 of the PNG bytes.
+          schema: { $ref: "#/components/schemas/Digest" }
+          example: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        - name: If-None-Match
+          in: header
+          description: A list of entity tags or '*'.
+          schema: { type: string }
+          example: '"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+      responses:
+        "200":
+          description: The requested logo.
+          headers:
+            ETag:
+              description: Strong entity tag of the PNG.
+              required: true
+              schema: { type: string }
+              example: '"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+        "304":
+          description: The cached logo is current.
+          headers:
+            ETag:
+              description: Strong entity tag of the PNG.
+              required: true
+              schema: { type: string }
+        "401": { $ref: "#/components/responses/AccessDenied" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    head:
+      tags: [cv]
+      operationId: headTechnologyLogo
+      summary: Check a technology logo
+      description: Returns a private PNG representation by digest without the body. A matching validator returns 304.
+      parameters:
+        - name: sha256
+          in: path
+          required: true
+          description: SHA-256 of the PNG bytes.
+          schema: { $ref: "#/components/schemas/Digest" }
+          example: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        - name: If-None-Match
+          in: header
+          description: A list of entity tags or '*'.
+          schema: { type: string }
+          example: '"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+      responses:
+        "200":
+          description: The requested logo.
+          headers:
+            ETag:
+              description: Strong entity tag of the PNG.
+              required: true
+              schema: { type: string }
+              example: '"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+        "304":
+          description: The cached logo is current.
+          headers:
+            ETag:
+              description: Strong entity tag of the PNG.
+              required: true
+              schema: { type: string }
+        "401": { $ref: "#/components/responses/AccessDenied" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
   /v1/projects:
     head:
       tags: [cv]
@@ -440,11 +524,52 @@ components:
         - internal
       example: invalid_language
 
+    Digest:
+      type: string
+      pattern: '^[0-9a-f]{64}$'
+    TechnologyIds:
+      type: array
+      uniqueItems: true
+      description: Ordered references to technologies in the localized CV.
+      items: { type: string }
+    TechnologyGroup:
+      type: object
+      required: [id, name, order]
+      properties:
+        id: { type: string, example: 019a0000-0000-7000-8000-000000000001 }
+        name: { type: string, example: Infrastructure }
+        order: { type: integer, minimum: 1, example: 1 }
+    Technology:
+      type: object
+      required: [id, name, order, group_id, placement]
+      properties:
+        id: { type: string, example: 019a0000-0000-7000-8000-000000000002 }
+        name: { type: string, example: OpenStack }
+        order: { type: integer, minimum: 1, description: One-based position in the catalog. }
+        group_id: { type: string, example: 019a0000-0000-7000-8000-000000000001 }
+        placement: { type: string, enum: [featured, further, project-only] }
+        homepage: { type: string, format: uri, example: "https://www.openstack.org/" }
+        logo: { $ref: "#/components/schemas/TechnologyLogo" }
+    TechnologyLogo:
+      type: object
+      required: [light, dark]
+      properties:
+        light: { $ref: "#/components/schemas/LogoAsset" }
+        dark: { $ref: "#/components/schemas/LogoAsset" }
+    LogoAsset:
+      type: object
+      required: [url, sha256, source, original_sha256]
+      properties:
+        url: { type: string, description: Root-relative path on the trusted cvd origin., example: "/v1/technology-logos/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+        sha256: { $ref: "#/components/schemas/Digest" }
+        source: { type: string, description: Artwork provenance. }
+        original_sha256: { $ref: "#/components/schemas/Digest" }
+
     Cv:
       type: object
       description: |
-        One language of the curriculum vitae. Every list is present, empty when there is
-        no entry. Every optional value is present and `null` when it is not set. A
+        One language of the curriculum vitae. Required lists are empty when there is
+        no entry. Legacy documents omit the catalog and its references. A
         consumer refuses a `schema_version` it does not know. The key order is fixed.
       required:
         - schema_version
@@ -468,6 +593,9 @@ components:
         - skill_categories
         - tools
       properties:
+        technology_groups: { type: array, items: { $ref: "#/components/schemas/TechnologyGroup" } }
+        technologies: { type: array, items: { $ref: "#/components/schemas/Technology" } }
+        hosting_technology_ids: { $ref: "#/components/schemas/TechnologyIds" }
         schema_version: { type: integer, example: 1 }
         language: { type: string, enum: [de, en] }
         experience: { type: array, items: { $ref: "#/components/schemas/Experience" } }
@@ -571,6 +699,7 @@ components:
       type: object
       required: [id, github_repo, description, category, category_id, audience, technologies, license, license_kind, state, emoji, name]
       properties:
+        technology_ids: { $ref: "#/components/schemas/TechnologyIds" }
         id: { type: string }
         category_id: { type: string, example: tools }
         audience: { type: string, example: CV maintainers }
@@ -735,6 +864,10 @@ components:
       description: A client or internal project of a position, described without a repository and without a customer name.
       required: [id, experience, title, industry, start, end, summary]
       properties:
+        short_title: { type: string, example: Private cloud }
+        short_text: { type: string, example: Automated provisioning for OpenStack. }
+        icon: { type: string, description: Lucide component name., example: Cloud }
+        technology_ids: { $ref: "#/components/schemas/TechnologyIds" }
         id: { type: string }
         experience: { type: string, description: The id of the experience entry it belongs to. }
         title: { type: string }

@@ -9,7 +9,7 @@ Copyright (c) 2026 Simon Ostendorf. All rights reserved.
 
 The content is:
 
-- `data/`: the curriculum vitae in German and English, texts and personal data
+- `data/` except `data/logos/`: the curriculum vitae in German and English, texts and personal data
 - `assets/portrait.jpg`: the portrait, which the PDF carries
 - `.github/assets/wordmark.svg` and `.github/assets/wordmark-dark.svg`: the logo
 
@@ -26,6 +26,20 @@ license to the content.
 The reservation also covers every document rendered from the data (JSON, PDF,
 the profile README block) and the copies in the container image, where the data
 is in `/data` and the PDFs are in `/pdf`.
+
+## Technology logos
+
+The marks in `data/logos/` identify their respective products and belong to
+their owners. Their own terms apply. The sources and original SHA-256 values
+in `data/technologies.yaml` refer to the artwork in `apps/site/public/logos/`
+of ostendorf-cloud/ostendorf.dev at 55e3ddccc3a552159fea45c930308d29e6cac5bd.
+See `apps/site/logos.md` there for the source variants and extracted symbols.
+SVG and ICO files were converted to PNG. Dark versions of the monochrome
+GitHub Actions, GitHub Copilot and n8n marks invert their colors.
+
+Tux is by Larry Ewing, Garrett LeSage and IFo Hancroft.
+Evan You designed the Vue.js logo. Its PNG carries the same CC BY-NC-SA 4.0
+license as the original (https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
 ## Third party components
 
