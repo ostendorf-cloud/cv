@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 func TestTechnologyInventory(t *testing.T) {
@@ -21,9 +23,7 @@ func TestTechnologyInventory(t *testing.T) {
 	if len(en.Technologies) != 108 || len(en.Logos) != 58 || len(en.TechnologyGroups) != 5 {
 		t.Fatal("incomplete technology import")
 	}
-	if de.TechnologyGroups[0].Name != "Infrastruktur" || en.TechnologyGroups[0].Name != "Infrastructure" {
-		t.Fatal("group translation")
-	}
+	checkImportedCatalog(t, de, en)
 	for _, d := range []Document{de, en} {
 		names := map[string]string{}
 		for _, item := range d.Technologies {
@@ -40,27 +40,65 @@ func TestTechnologyInventory(t *testing.T) {
 		if first.Id != d.HostingTechnologyIDs[0] || first.Logo.Light != first.Logo.Dark || d.Technologies[10].Logo != nil || d.Technologies[10].Homepage != nil {
 			t.Error("shared and absent assets")
 		}
-		for _, p := range d.Projects {
-			if len(p.TechnologyIDs) != len(p.Technologies) {
-				t.Fatalf("%s: incomplete references", p.ID)
-			}
-			for i, id := range p.TechnologyIDs {
-				label := names[id]
-				if label == "Vue.js" {
-					label = "Vue"
-				}
-				if p.Technologies[i] != label {
-					t.Errorf("%s: expected %q", p.ID, label)
-				}
-			}
-		}
-	}
-	if de.Engagements[0].ShortTitle != "Private OpenStack-Cloud für die Verwaltung" || en.Engagements[0].ShortTitle != "Private OpenStack cloud for public administration" || en.Engagements[0].Icon != "Cloud" {
-		t.Error("OpenStack copy")
 	}
 	en.Engagements[0].TechnologyIDs = nil
 	if err := Drift(de, en); err == nil || !strings.Contains(err.Error(), "openstack-private-cloud-platform") {
 		t.Errorf("drift = %v", err)
+	}
+}
+
+// The fixture records ostendorf.dev at 55e3ddc and the inline CV labels at fd774b2.
+func checkImportedCatalog(t *testing.T, de, en Document) {
+	t.Helper()
+	want, err := os.ReadFile("testdata/catalog.golden")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got strings.Builder
+	groups := map[string]string{}
+	for i, g := range en.TechnologyGroups {
+		groups[g.Id] = g.Name
+		fmt.Fprintln(&got, "group", g.Name, "|", de.TechnologyGroups[i].Name)
+	}
+	names := map[string]string{}
+	for i, item := range en.Technologies {
+		names[item.Id] = item.Name
+		fmt.Fprintln(&got, groups[item.GroupId], item.Placement, item.Name, "|", de.Technologies[i].Name)
+	}
+	for i, e := range en.Engagements {
+		var labels []string
+		for _, id := range e.TechnologyIDs {
+			labels = append(labels, names[id])
+		}
+		fmt.Fprintln(&got, "engagement", e.ID, e.Icon, "|", strings.Join(labels, ", "))
+		fmt.Fprintln(&got, de.Engagements[i].ShortTitle)
+		fmt.Fprintln(&got, de.Engagements[i].ShortText)
+		fmt.Fprintln(&got, e.ShortTitle)
+		fmt.Fprintln(&got, e.ShortText)
+	}
+	for i, p := range en.Projects {
+		if diff := cmp.Diff(p.Technologies, de.Projects[i].Technologies); diff != "" {
+			t.Errorf("%s labels (-en +de)\n%s", p.ID, diff)
+		}
+		fmt.Fprintln(&got, "project", p.ID, "|", strings.Join(p.Technologies, ", "))
+		if len(p.Technologies) != len(p.TechnologyIDs) {
+			t.Fatalf("%s incomplete references", p.ID)
+		}
+		for j, id := range p.TechnologyIDs {
+			label := names[id]
+			if label == "Vue.js" {
+				label = "Vue"
+			}
+			if label != p.Technologies[j] {
+				t.Errorf("%s reference %s resolves to %q", p.ID, id, label)
+			}
+		}
+	}
+	for i, s := range en.Skills {
+		fmt.Fprintln(&got, "skill", s.ID, "|", de.Skills[i].Name, "|", s.Name)
+	}
+	if diff := cmp.Diff(strings.Split(string(want), "\n"), strings.Split(got.String(), "\n")); diff != "" {
+		t.Errorf("catalog import (-want +got)\n%s", diff)
 	}
 }
 
