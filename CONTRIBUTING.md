@@ -97,13 +97,17 @@ The script writes only to the branch `cv/readme-block` and refuses a branch equa
 
 Releases are cut with `release-me`. It keeps one release pull request open with the next version and the changelog. Merging that pull request tags the commit and creates the release as a draft. The workflow `release` then publishes, for that tag:
 
-- the image `ghcr.io/<owner>/cv-api` for `linux/amd64` and `linux/arm64`, signed with keyless `cosign`, with an SBOM per platform in the image index. `latest` moves only on a stable release.
+- the image `ghcr.io/ostendorf-cloud/cv-api`. GitHub Actions builds `linux/amd64` on `ubuntu-latest` and `linux/arm64` on `ubuntu-24.04-arm`. The shared workflow requires both digests, each with its SBOM and provenance, and signs the combined index with keyless `cosign`.
 - the chart as `oci://ghcr.io/<owner>/charts/cv`, signed. The version of the chart and of its `appVersion` is the release version, and the release pull request sets both.
 
 A release has no binaries. The image holds the data of the version, so a change of the data is a release.
 
-The image and the chart can be pulled before the release is public: they are signed and a published version is never overwritten. When a later job fails, run the workflow by hand with the tag, and it completes what is missing. When both are there, the workflow makes the release public. `task release:next` shows the next version. Releases start once the variable `GH_APP_RELEASE_CLIENT_ID` and the secret `GH_APP_RELEASE_PRIVATE_KEY` of a GitHub App with write access to contents, pull requests and issues exist. Until then the release job is skipped.
+The image and chart can be pulled before the release is public. Once both are signed, the workflow makes the release public. The promotion job moves `latest` only if GitHub lists that stable release as the latest. `task release:next` shows the next version. Releases start once the variable `GH_APP_RELEASE_CLIENT_ID` and the secret `GH_APP_RELEASE_PRIVATE_KEY` of a GitHub App with write access to contents, pull requests and issues exist. Until then the release job is skipped.
 
 After the first release the owner makes the packages `cv-api` and `charts/cv` public in the package settings, because the chart pulls without a pull secret.
 
-To repeat a failed publish for an existing tag, run the workflow by hand on `main` with the tag. The tag must be on `main` and have a release. The repeat completes what is missing, signs an image or chart that has no signature and never overwrites a published version. `--publish` steps refuse to run outside this workflow.
+The `image-platforms` pull request job builds both platforms with a read-only token.
+
+For a failed release, choose **Re-run failed jobs** on the original run while its digest artifacts are available. The merge job verifies the existing version against those digests and can finish signing it. A manual run on `main` accepts an existing tag with a GitHub release. It rebuilds the platforms and requires any existing image version to match the rebuilt index byte for byte. New provenance timestamps can cause a mismatch.
+
+Verify new image indexes with the Sigstore issuer `https://token.actions.githubusercontent.com` and the certificate identity `https://github.com/ostendorf-cloud/workflows/.github/workflows/common-image.yaml@276a8791650b0023834d02d721ac3f2cc8f06e9b`. Use `ostendorf-cloud/cv` as the GitHub workflow repository and `refs/heads/main` as the workflow ref. Verify older images and charts with the certificate identity `https://github.com/ostendorf-cloud/cv/.github/workflows/release.yaml@refs/heads/main`.

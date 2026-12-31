@@ -1,21 +1,18 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The publish steps of a release: the image and the chart.
+"""Local release image builds and chart and GitHub release publishing.
 
-The release workflow calls these steps through the tasks `release:verify`, `release:image`,
-`release:chart` and `release:publish`. Without `--publish` a step builds what it can without
-pushing, signing or uploading anything. With `--publish` it refuses to run outside the workflow
-`release` of GitHub Actions.
+GitHub Actions publishes the image through the shared image workflow. This script
+builds the image locally and publishes the chart and GitHub release inside the
+`release` workflow. Chart publication completes what is missing without overwriting
+an existing chart.
 
-The tag comes from RELEASE_TAG, for example `v1.2.3`. The registry owner comes from REPO_OWNER
-and is written in lower case. The revision is the full commit hash of the checkout.
-
-A step completes what is missing and never overwrites: an image or a chart that is already in
-the registry is only signed if it has no signature.
+The tag comes from RELEASE_TAG, for example `v1.2.3`. The registry owner comes from
+REPO_OWNER and is written in lower case.
 
 Usage:
     python scripts/release.py verify
     python scripts/release.py verify-release
-    python scripts/release.py [--publish] image api
+    python scripts/release.py image api
     python scripts/release.py [--publish] chart
     python scripts/release.py publish
 """
@@ -23,7 +20,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import re
 import subprocess
@@ -43,12 +39,6 @@ IMAGE_PLATFORMS = ("linux/amd64", "linux/arm64")
 IMAGES = ("api",)
 
 WORKFLOW = "release"
-# The scanner of the build writes one SBOM attestation per platform into the image index. The
-# signature of the index covers them. The scanner is pinned like every other image.
-SBOM_SCANNER = (
-    "docker/buildkit-syft-scanner:1.9.0@sha256:"
-    "e930c2697be77cb7271d316ecfa78768b5eac73de3b16018ed38eb0ea0b5a7cb"
-)
 OIDC_ISSUER = "https://token.actions.githubusercontent.com"
 TAG_PATTERN = re.compile(r"v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)")
 DIGEST_PATTERN = re.compile(r"sha256:[0-9a-f]{64}\b")
@@ -123,10 +113,8 @@ def build_command(
     revision: str,
     owner: str,
     created: str,
-    metadata_file: str,
-    publish: bool,
 ) -> list[str]:
-    """The multi-platform build of one image. With publish it pushes and adds the SBOM."""
+    """The local multi-platform build of one image."""
     reference = registry_path(owner, f"cv-{name}")
     command = [
         "docker",
@@ -143,20 +131,9 @@ def build_command(
         "--label",
         f"org.opencontainers.image.created={created}",
     ]
-    if publish:
-        command += ["--metadata-file", metadata_file, "--sbom", f"generator={SBOM_SCANNER}"]
-        command += ["--push"]
     for tag in image_tags(reference, version):
         command += ["--tag", tag]
     return [*command, "."]
-
-
-def digest_from_metadata(text: str) -> str:
-    """Reads the digest of the pushed image from the metadata file of buildx."""
-    digest = json.loads(text).get("containerimage.digest", "")
-    if not DIGEST_PATTERN.fullmatch(digest):
-        raise ValueError("the build metadata has no image digest")
-    return digest
 
 
 def digest_from_output(output: str) -> str:
@@ -203,29 +180,6 @@ def lookup(
         raise
 
 
-def published_digest(run: Runner, owner: str, name: str, version: str) -> str | None:
-    """The digest of an image version that is already in the registry.
-
-    None only when the registry says that the version is not there. A lookup that succeeds without
-    exactly one digest raises ValueError.
-    """
-    reference = registry_path(owner, name)
-    command = ["docker", "buildx", "imagetools", "inspect", f"{reference}:{version}"]
-    try:
-        output = lookup(
-            run,
-            [*command, "--format", "{{.Manifest.Digest}}"],
-            None,
-            lambda: package_exists(run, owner, name),
-        )
-    except Missing:
-        return None
-    found = DIGEST_PATTERN.findall(output)
-    if len(found) != 1:
-        raise ValueError(f"the lookup of {reference}:{version} did not print exactly one digest")
-    return found[0]
-
-
 def is_signed(run: Runner, target: str, repository: str) -> bool:
     """Whether the release workflow already signed this digest."""
     command = [
@@ -258,25 +212,12 @@ def release_image(
     name: str,
     tag: str,
     owner: str,
-    repository: str,
     revision: str,
-    publish: bool,
     now: datetime,
 ) -> None:
     version = version_from_tag(tag)
-    reference = registry_path(owner, f"cv-{name}")
     created = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-    if not publish:
-        run(build_command(name, version, revision, owner, created, "", False), None, None)
-        return
-    digest = published_digest(run, owner, f"cv-{name}", version)
-    if digest is None:
-        with tempfile.TemporaryDirectory() as tmp:
-            metadata = Path(tmp) / "metadata.json"
-            command = build_command(name, version, revision, owner, created, str(metadata), True)
-            run(command, None, None)
-            digest = digest_from_metadata(metadata.read_text())
-    sign_if_missing(run, reference, digest, repository)
+    run(build_command(name, version, revision, owner, created), None, None)
 
 
 def subprocess_runner(
@@ -438,10 +379,9 @@ def main(argv: list[str]) -> int:
         if args.publish or args.step in ("publish", "verify", "verify-release"):
             require_workflow(env)
         if args.step == "image":
-            revision = git_revision(run)
-            release_image(
-                run, args.name, tag, owner, repository, revision, args.publish, datetime.now(UTC)
-            )
+            if args.publish:
+                raise ValueError("the shared image workflow publishes the release image")
+            release_image(run, args.name, tag, owner, git_revision(run), datetime.now(UTC))
         elif args.step == "chart":
             release_chart(run, tag, owner, repository, args.publish)
         elif args.step in ("verify", "verify-release"):
