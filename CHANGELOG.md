@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.3.0](https://github.com/ostendorf-cloud/cv/compare/v0.2.1...v0.3.0) (2026-12-31)
+
+### Features
+
+- **api:** serve localized technologies and verified logos through cvd ([#25](https://github.com/ostendorf-cloud/cv/pull/25))
+
 ## [v0.2.1](https://github.com/ostendorf-cloud/cv/compare/v0.2.0...v0.2.1) (2026-12-30)
 
 ### Bug Fixes
