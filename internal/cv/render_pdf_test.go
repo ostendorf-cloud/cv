@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 // pdfNow is the fixed date every typst test renders at, so expiry and the
@@ -70,9 +72,9 @@ func TestRenderTypstExpiry(t *testing.T) {
 	}{
 		"past is expired":            {validUntil: "2026-01", want: `marker: "expired Jan 2026"`, notWant: "valid until"},
 		"previous month is expired":  {validUntil: "2026-10", want: `marker: "expired Oct 2026"`, notWant: "valid until"},
-		"current month is still due": {validUntil: "2026-11", want: `org: "Body · valid until Nov 2026"`, notWant: `marker: "`},
-		"future is valid":            {validUntil: "2030-05", want: `org: "Body · valid until May 2030"`, notWant: `marker: "`},
-		"none prints no status":      {validUntil: "", want: `org: "Body")`, notWant: "valid until"},
+		"current month is still due": {validUntil: "2026-11", want: `place: "Body · valid until Nov 2026"`, notWant: `marker: "`},
+		"future is valid":            {validUntil: "2030-05", want: `place: "Body · valid until May 2030"`, notWant: `marker: "`},
+		"none prints no status":      {validUntil: "", want: `place: "Body")`, notWant: "valid until"},
 	}
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -110,12 +112,12 @@ func TestRenderTypstLanguageLevels(t *testing.T) {
 
 	want := map[string]map[Level]string{
 		"de": {
-			LevelExpert: "Muttersprache", LevelProficient: "Fließend",
-			LevelWorking: "Gute Kenntnisse", LevelFamiliar: "Grundkenntnisse",
+			LevelExpert: "Muttersprache", LevelProficient: "fließend",
+			LevelWorking: "gute Kenntnisse", LevelFamiliar: "Grundkenntnisse",
 		},
 		"en": {
-			LevelExpert: "Native", LevelProficient: "Fluent",
-			LevelWorking: "Good working knowledge", LevelFamiliar: "Basic",
+			LevelExpert: "native", LevelProficient: "fluent",
+			LevelWorking: "good working knowledge", LevelFamiliar: "basic",
 		},
 	}
 	for lang, words := range want {
@@ -157,8 +159,9 @@ func TestRenderTypstLanguageLevels(t *testing.T) {
 }
 
 // TestRenderTypstSkillCategories proves the grouping: categories in display
-// order, skills inside by level, highest first, equal levels in file order,
-// and an empty category left out.
+// order, strong skills as chips and the others as text, both in file order
+// and without a trailing part in parentheses, and no trace of an empty
+// category or an empty group.
 func TestRenderTypstSkillCategories(t *testing.T) {
 	t.Parallel()
 
@@ -168,69 +171,79 @@ func TestRenderTypstSkillCategories(t *testing.T) {
 			{ID: "cloud", Name: "Cloud"},
 			{ID: "empty", Name: "Nobody Here"},
 			{ID: "code", Name: "Code", Order: &one},
+			{ID: "security", Name: "Security"},
+			{ID: "tools", Name: "Tools"},
 		},
 		Skills: []SkillEntry{
+			{ID: "m", Name: "Magnum", Level: LevelFamiliar, Category: "cloud"},
 			{ID: "a", Name: "Ansible", Level: LevelWorking, Category: "cloud"},
 			{ID: "b", Name: "Bash", Level: LevelFamiliar, Category: "code"},
+			{ID: "i", Name: "Infrastructure as Code (IaC)", Level: LevelProficient, Category: "cloud"},
 			{ID: "k", Name: "Kubernetes", Level: LevelExpert, Category: "cloud"},
 			{ID: "g", Name: "Go", Level: LevelProficient, Category: "code"},
-			{ID: "h", Name: "Helm", Level: LevelWorking, Category: "cloud"},
+			{ID: "s", Name: "Secret scanning (gitleaks)", Level: LevelWorking, Category: "security"},
+			{ID: "t", Name: "Git", Level: LevelProficient, Category: "tools"},
 		},
 	}
-	src := renderSource(t, doc, "en")
+	tests := map[string]struct {
+		lang        string
+		skillLevels bool
+		want        []string
+	}{
+		"english": {lang: "en", want: []string{
+			`skills("Code", ("", true, ("Go", )), ("Also", false, ("Bash", ))),`,
+			`skills("Cloud", ("", true, ("Infrastructure as Code", "Kubernetes", )), ("Also", false, ("Magnum", "Ansible", ))),`,
+			`skills("Security", ("Also", false, ("Secret scanning", ))),`,
+			`skills("Tools", ("", true, ("Git", ))),`,
+		}},
+		"german": {lang: "de", want: []string{
+			`skills("Code", ("", true, ("Go", )), ("Außerdem", false, ("Bash", ))),`,
+		}},
+		"english with levels": {lang: "en", skillLevels: true, want: []string{
+			`skills("Code", ("Proficient", true, ("Go", )), ("Familiar", false, ("Bash", ))),`,
+			`skills("Cloud", ("Expert", true, ("Kubernetes", )), ("Proficient", true, ("Infrastructure as Code", )), ("Working knowledge", false, ("Ansible", )), ("Familiar", false, ("Magnum", ))),`,
+			`skills("Security", ("Working knowledge", false, ("Secret scanning", ))),`,
+			`skills("Tools", ("Proficient", true, ("Git", ))),`,
+		}},
+		"german with levels": {lang: "de", skillLevels: true, want: []string{
+			`skills("Code", ("Vertiefte Kenntnisse", true, ("Go", )), ("Grundkenntnisse", false, ("Bash", ))),`,
+			`skills("Security", ("Gute Kenntnisse", false, ("Secret scanning", ))),`,
+		}},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 
-	for _, want := range []string{
-		`side-skills("Code", ("", ("Go", "Bash", )))`,
-		`side-skills("Cloud", ("", ("Kubernetes", "Ansible", "Helm", )))`,
-	} {
-		if !strings.Contains(src, want) {
-			t.Errorf("source lacks %s:\n%s", want, src)
-		}
-	}
-	if strings.Index(src, `side-skills("Code"`) > strings.Index(src, `side-skills("Cloud"`) {
-		t.Errorf("Code (order 1) does not come before Cloud:\n%s", src)
-	}
-	if strings.Contains(src, "Nobody Here") {
-		t.Errorf("the empty category is printed:\n%s", src)
-	}
-	for _, level := range []string{"expert", "proficient", "Expert", "Proficient"} {
-		if strings.Contains(src, level) {
-			t.Errorf("source prints the level %q:\n%s", level, src)
-		}
-	}
-
-	t.Run("with skill levels the skills are grouped by level", func(t *testing.T) {
-		t.Parallel()
-
-		tests := map[string][]string{
-			"de": {
-				`side-skills("Code", ("Vertiefte Kenntnisse", ("Go", )), ("Grundkenntnisse", ("Bash", )))`,
-				`side-skills("Cloud", ("Experte", ("Kubernetes", )), ("Gute Kenntnisse", ("Ansible", "Helm", )))`,
-			},
-			"en": {
-				`side-skills("Code", ("Proficient", ("Go", )), ("Familiar", ("Bash", )))`,
-				`side-skills("Cloud", ("Expert", ("Kubernetes", )), ("Working knowledge", ("Ansible", "Helm", )))`,
-			},
-		}
-		for lang, wants := range tests {
-			got, err := RenderTypst(doc, lang, TypstOptions{Now: pdfNow, SkillLevels: true})
+			got, err := RenderTypst(doc, tc.lang, TypstOptions{Now: pdfNow, SkillLevels: tc.skillLevels})
 			if err != nil {
-				t.Fatalf("RenderTypst(%s) error = %v", lang, err)
+				t.Fatalf("RenderTypst() error = %v", err)
 			}
-			for _, want := range wants {
-				if !strings.Contains(string(got), want) {
-					t.Errorf("%s: source lacks %s:\n%s", lang, want, got)
+			src := string(got)
+			last := -1
+			for _, want := range tc.want {
+				at := strings.Index(src, want)
+				if at < 0 {
+					t.Errorf("source lacks %s:\n%s", want, src)
+				} else if at < last {
+					t.Errorf("%s is out of order:\n%s", want, src)
 				}
+				last = at
 			}
-		}
-	})
+			if strings.Contains(src, "Nobody Here") {
+				t.Errorf("the empty category is printed:\n%s", src)
+			}
+			if !tc.skillLevels && strings.Contains(src, pdfLabels[tc.lang].SkillLevels[LevelProficient]) {
+				t.Errorf("source prints a skill level:\n%s", src)
+			}
+		})
+	}
 
 	t.Run("no skill at all leaves the section out", func(t *testing.T) {
 		t.Parallel()
 
 		doc := Document{SkillCategories: []SkillCategoryEntry{{ID: "empty", Name: "Nobody Here"}}}
 		src := renderSource(t, doc, "en")
-		if strings.Contains(src, `caps("Skills"`) || strings.Contains(src, `side-skills("`) || strings.Contains(src, "Nobody") {
+		if strings.Contains(src, `#section("Skills"`) || strings.Contains(src, `skills("`) || strings.Contains(src, "Nobody") {
 			t.Errorf("source prints a skills section without skills:\n%s", src)
 		}
 	})
@@ -286,8 +299,8 @@ func TestRenderTypstOmitsEmptySections(t *testing.T) {
 	}
 }
 
-// TestRenderTypstHeader covers the sidebar of page one: the headline, the
-// info blocks, the photo, and the footer's date line.
+// TestRenderTypstHeader covers the top of page one: the headline, the facts,
+// the photo, and the footer's date line.
 func TestRenderTypstHeader(t *testing.T) {
 	t.Parallel()
 
@@ -297,57 +310,88 @@ func TestRenderTypstHeader(t *testing.T) {
 			{ID: "now", Employer: "Acme", Title: "Platform Engineer", Start: "2020-01"},
 			{ID: "side", Employer: "Self", Title: "Side Role", Start: "2021-01"},
 		},
-		Contact: Contact{Email: "a@example.com", Address: &Address{City: "Aachen"}},
+		Languages: []LanguageEntry{{ID: "l", Name: "German", Level: LevelExpert}},
+		Contact: Contact{
+			Email: "a@example.com", Address: &Address{City: "Aachen"},
+			Profiles: []Profile{{ID: "p", Platform: "GitHub", URL: "https://example.com/handle"}},
+		},
 	}
 
-	t.Run("without contact", func(t *testing.T) {
+	t.Run("the facts", func(t *testing.T) {
 		t.Parallel()
-		for _, lang := range Languages {
-			src, err := RenderTypst(doc, lang, TypstOptions{OmitContact: true})
-			if err != nil {
-				t.Fatal(err)
-			}
-			for _, value := range []string{"mailto:", "example.com", "Aachen"} {
-				if strings.Contains(string(src), value) {
-					t.Errorf("%s still contains %q", lang, value)
+
+		place := `fact("Place", ("Aachen", )),`
+		email := `fact("Email", (link("mailto:a@example.com", "a@example.com"), )),`
+		languages := `fact("Languages", ("German (native)", )),`
+		profiles := `fact("Profiles", (link("https://example.com/handle", "GitHub: handle"), )),`
+		tests := map[string]struct {
+			change  func(*Document)
+			omit    bool
+			columns string
+			want    []string
+		}{
+			"all":              {columns: "0.55fr, 1fr, 1fr, 1.1fr, ", want: []string{place, email, languages, profiles}},
+			"no address":       {change: func(d *Document) { d.Contact.Address = nil }, columns: "1fr, 1fr, 1.1fr, ", want: []string{email, languages, profiles}},
+			"no profiles":      {change: func(d *Document) { d.Contact.Profiles = nil }, columns: "0.55fr, 1fr, 1fr, ", want: []string{place, email, languages}},
+			"no languages":     {change: func(d *Document) { d.Languages = nil }, columns: "0.55fr, 1fr, 1.1fr, ", want: []string{place, email, profiles}},
+			"contact left out": {omit: true, columns: "1fr, ", want: []string{languages}},
+			"nothing":          {change: func(d *Document) { d.Languages = nil }, omit: true},
+		}
+		for name, tc := range tests {
+			t.Run(name, func(t *testing.T) {
+				t.Parallel()
+
+				changed := doc
+				if tc.change != nil {
+					tc.change(&changed)
 				}
-			}
+				got, err := RenderTypst(changed, "en", TypstOptions{Now: pdfNow, OmitContact: tc.omit})
+				if err != nil {
+					t.Fatal(err)
+				}
+				src := string(got)
+				if n := strings.Count(src, "  fact("); n != len(tc.want) {
+					t.Errorf("facts = %d, want %d:\n%s", n, len(tc.want), src)
+				}
+				for _, want := range tc.want {
+					if !strings.Contains(src, want) {
+						t.Errorf("source lacks %s:\n%s", want, src)
+					}
+				}
+				if tc.columns != "" && !strings.Contains(src, "columns: ("+tc.columns+")") {
+					t.Errorf("source lacks the columns %q:\n%s", tc.columns, src)
+				}
+				if tc.omit {
+					for _, value := range []string{"mailto:", "example.com", "Aachen", "handle"} {
+						if strings.Contains(src, value) {
+							t.Errorf("source still contains %q:\n%s", value, src)
+						}
+					}
+				}
+			})
 		}
 	})
 
-	t.Run("the headline is the first ongoing position", func(t *testing.T) {
+	t.Run("the headline", func(t *testing.T) {
 		t.Parallel()
 
-		src := renderSource(t, doc, "en")
-		if !strings.Contains(src, `text(size: 9pt, fill: muted, "Platform Engineer")`) {
-			t.Errorf("headline is not the first ongoing title:\n%s", src)
+		msc := EducationEntry{ID: "m", Degree: "M.Sc. Physics (part-time)", Start: "2021-01", End: "2023-02"}
+		bsc := EducationEntry{ID: "b", Degree: "B.Sc. Physics", Start: "2017-01", End: "2020-02"}
+		phd := EducationEntry{ID: "d", Degree: "Ph.D.", Start: "2016-01"}
+		tests := map[string]struct {
+			jobs    []ExperienceEntry
+			degrees []EducationEntry
+			want    string
+		}{
+			"the first ongoing job and the latest degree": {doc.Experience, []EducationEntry{bsc, msc}, "Platform Engineer, M.Sc. Physics"},
+			"an open degree is the latest":                {doc.Experience, []EducationEntry{msc, phd, bsc}, "Platform Engineer, Ph.D."},
+			"no ongoing job":                              {doc.Experience[:1], []EducationEntry{bsc}, "B.Sc. Physics"},
+			"no degree":                                   {doc.Experience, nil, "Platform Engineer"},
+			"neither":                                     {doc.Experience[:1], nil, ""},
 		}
-	})
-
-	t.Run("no ongoing position prints no headline", func(t *testing.T) {
-		t.Parallel()
-
-		past := Document{Experience: doc.Experience[:1], Contact: doc.Contact}
-		if src := renderSource(t, past, "en"); strings.Contains(src, `text(size: 9pt, fill: muted, "`) {
-			t.Errorf("source prints a headline:\n%s", src)
-		}
-	})
-
-	t.Run("the info blocks hold what the data has", func(t *testing.T) {
-		t.Parallel()
-
-		src := renderSource(t, doc, "de")
-		for _, want := range []string{
-			`side-block("Ort", ("Aachen", ))`,
-			`side-block("E-Mail", (link("mailto:a@example.com", "a@example.com"), ))`,
-		} {
-			if !strings.Contains(src, want) {
-				t.Errorf("source lacks %s:\n%s", want, src)
-			}
-		}
-		for _, notWant := range []string{"Telefon", "Phone", "Sprachen", "Profile"} {
-			if strings.Contains(src, notWant) {
-				t.Errorf("source prints %q without data for it:\n%s", notWant, src)
+		for name, tc := range tests {
+			if got := headline(Document{Experience: tc.jobs, Education: tc.degrees}); got != tc.want {
+				t.Errorf("%s: headline() = %q, want %q", name, got, tc.want)
 			}
 		}
 	})
@@ -370,7 +414,7 @@ func TestRenderTypstHeader(t *testing.T) {
 		}
 	})
 
-	t.Run("without a photo the sidebar places none", func(t *testing.T) {
+	t.Run("without a photo the header places none", func(t *testing.T) {
 		t.Parallel()
 
 		got, err := RenderTypst(doc, "en", TypstOptions{Now: pdfNow})
@@ -379,21 +423,6 @@ func TestRenderTypstHeader(t *testing.T) {
 		}
 		if src := string(got); strings.Contains(src, "image(") {
 			t.Errorf("source without a photo still places one:\n%s", src)
-		}
-	})
-
-	t.Run("the first section sits beside the sidebar, the rest below", func(t *testing.T) {
-		t.Parallel()
-
-		full := doc
-		full.Education = []EducationEntry{{ID: "u", Institution: "Uni", Degree: "BSc", Start: "2015-10"}}
-		src := renderSource(t, full, "en")
-		grid := strings.Index(src, "\n#grid(\n  columns: (6cm, 1fr),")
-		experience := strings.Index(src, `#section("Experience")`)
-		closing := strings.Index(src, "\n  ],\n)")
-		education := strings.Index(src, `#section("Education")`)
-		if grid < 0 || experience < grid || closing < experience || education < closing {
-			t.Errorf("want Experience inside the page one grid and Education after it:\n%s", src)
 		}
 	})
 }
@@ -429,8 +458,8 @@ func TestRenderTypstFormatsNumbersPerLanguage(t *testing.T) {
 			src := renderSource(t, doc, tc.lang)
 			grade := pdfLabels[tc.lang].Grade
 			for _, want := range []string{
-				`org: "Uni · ` + grade + ` ` + tc.want + `"`,
-				`org: "` + tc.want + `"`,
+				`place: "Uni · ` + grade + ` ` + tc.want + `"`,
+				`place: "` + tc.want + `"`,
 			} {
 				if !strings.Contains(src, want) {
 					t.Errorf("source lacks %s:\n%s", want, src)
@@ -508,6 +537,16 @@ func TestRenderTypstFailsLoudly(t *testing.T) {
 		}
 	})
 
+	t.Run("a pdf row with an unknown id", func(t *testing.T) {
+		t.Parallel()
+
+		doc := good
+		doc.PDF.Experience = []PDFRow{{IDs: []string{"missing"}}}
+		if _, err := RenderTypst(doc, "en", pdfOpts); err == nil || !strings.Contains(err.Error(), `unknown entry "missing"`) {
+			t.Errorf("error = %v, want one naming the entry", err)
+		}
+	})
+
 	t.Run("an unknown skill level", func(t *testing.T) {
 		t.Parallel()
 
@@ -521,26 +560,38 @@ func TestRenderTypstFailsLoudly(t *testing.T) {
 }
 
 // TestRenderTypstPrintsEverySection proves each printed section reaches the
-// source, by a marker text unique to its entries, and that what the page
-// budget leaves out stays out.
+// source in its place, by a marker text unique to its entries, and that what
+// the page budget leaves out stays out.
 func TestRenderTypstPrintsEverySection(t *testing.T) {
 	t.Parallel()
 
 	src := renderSource(t, goldenDocument("en"), "en")
+	last := -1
 	for _, want := range []string{
-		"Summary one en.", "Degree summary en.", "Grade 0,0 en", "Certificate en",
-		"Kubernetes en", "Example Person", "Fluent", "Volunteer text en.",
-		"Award en", "Exam text en.", "Course en", "Article text en.", "Patent text en.",
-		"Example Society en", "Engagement text en.", "Example Industry en",
+		"English en (fluent)", `#section("Experience")`, "Summary one en.",
+		`#section("Projects")`, `"Cloud en", place: "Example Employer en · Example Industry en", body: "Deployment en"`, "Other engagement text en.",
+		`#section("Education")`, "Grade 0,0 en", "Degree summary en.",
+		`#section("Skills")`, "Kubernetes en",
+		`#section("Awards and certificates")`, "Certificate en", "Award text en.",
+		`#section("Volunteering")`, "Volunteer text en.",
+		`#section("Exam results")`, "Exam text en.", `#section("Courses")`, `"Course en", place: "Example Academy en"`,
+		`#section("Publications")`, "Article text en.", `#section("Patents")`, "Patent text en.",
+		`#section("Memberships")`, "Example Society en", `#section("References")`, "Example Person",
 	} {
-		if !strings.Contains(src, want) {
+		at := strings.Index(src, want)
+		if at < 0 {
 			t.Errorf("source lacks %q", want)
+		} else if at < last {
+			t.Errorf("%q is out of order", want)
 		}
+		last = at
 	}
 	for _, notWant := range []string{
-		"example/repo", "Project text en.", "Projects", // the repository projects
-		"Education en",   // the cause of a volunteering entry
-		"Award text en.", // the summary of an award
+		"example/repo", "Project text en.", // the repository projects
+		"Education en",          // the cause of a volunteering entry
+		"Full-time en",          // the employment type
+		"Engagement text en.\"", // the long text of an engagement with a short one
+		"Example Engagement en", // the long title of an engagement with a short one
 	} {
 		if strings.Contains(src, notWant) {
 			t.Errorf("source prints %q", notWant)
@@ -548,65 +599,157 @@ func TestRenderTypstPrintsEverySection(t *testing.T) {
 	}
 }
 
-// TestRenderTypstCompactsSubtitles covers the subtitle rules that keep an
-// entry on few lines.
-func TestRenderTypstCompactsSubtitles(t *testing.T) {
+// TestRenderTypstLayout covers the rows of the PDF layout: without rows every
+// entry prints from its own fields, with rows entries group, move and take
+// other texts.
+func TestRenderTypstLayout(t *testing.T) {
 	t.Parallel()
 
 	doc := Document{
 		Experience: []ExperienceEntry{
-			{
-				ID: "a", Employer: "Selbstständig", Title: "Veranstaltungstechniker", Start: "2023-06",
-				Location: "Aachen", EmploymentType: "Selbstständig",
-			},
-			{
-				ID: "b", Employer: "CANCOM", Title: "Working Student", Start: "2023-07", End: "2026-02",
-				Location: "Städteregion Aachen, Nordrhein-Westfalen, Deutschland, Hybrid", EmploymentType: "Werkstudium",
-			},
-			{ID: "c", Employer: "Acme", Title: "Freelancer", Start: "2020-01", End: "2021-01", EmploymentType: "freelancer"},
+			{ID: "job", Employer: "Acme", Title: "Engineer", Start: "2022-01", Location: "Aachen, Germany, hybrid", Summary: "Long text."},
+			{ID: "tutor-2", Employer: "University", Title: "Tutor two", Start: "2021-04", End: "2021-07"},
+			{ID: "tutor-1", Employer: "University", Title: "Tutor one", Start: "2020-10", End: "2021-09"},
 		},
-		Volunteering: []VolunteeringEntry{
-			{ID: "v", Organisation: "FH Aachen", Role: "Mitglied", Cause: "Politik", Start: "2023-05", End: "2024-05", Summary: "Kassenwart"},
+		Engagements: []EngagementEntry{
+			{ID: "cloud", Experience: "job", Title: "Long cloud", Summary: "Long.", ShortTitle: "Cloud", ShortText: "Short.", Industry: "Public sector", Start: "2026"},
+			{ID: "shop", Experience: "job", Title: "Shop", Summary: "Whole text.", Start: "2025", End: "2025"},
+		},
+		Education: []EducationEntry{
+			{ID: "msc", Institution: "University", Degree: "M.Sc.", Start: "2020-10", End: "2022-09", Grade: "1,6"},
+			{ID: "bsc", Institution: "University", Degree: "B.Sc.", Start: "2017-10", End: "2020-09", Summary: "Summary."},
+		},
+		ExamResults: []ExamResultEntry{
+			{ID: "master", Name: "Thesis: Clouds", Score: "1,0", Date: "2022-09", Summary: "University"},
+			{ID: "test", Name: "Entrance test", Score: "passed", Date: "2017-08"},
 		},
 		Awards: []AwardEntry{
-			{ID: "w", Title: "Stipendium", Issuer: "Stiftung | Firma AG", Date: "2024-10", Summary: "Lange Begründung."},
+			{ID: "grant-2", Title: "Grant", Issuer: "Fund", Date: "2023-10", Summary: "Reason."},
+			{ID: "grant-1", Title: "Grant", Issuer: "Fund", Date: "2021-10"},
+		},
+		Volunteering: []VolunteeringEntry{
+			{ID: "chair", Organisation: "Club", Role: "Chair", Start: "2024-01", Summary: "Runs it."},
+			{ID: "member", Organisation: "Club", Role: "Member", Start: "2020-03", End: "2023-12"},
+			{ID: "helper", Organisation: "Shelter", Role: "Helper", Start: "2019-05", End: "2019-06", Summary: "Long."},
 		},
 	}
-	src := renderSource(t, doc, "de")
-	for _, want := range []string{
-		`org: "Selbstständig · Aachen")`,
-		`org: "CANCOM · Städteregion Aachen · Werkstudium")`,
-		`org: "Acme")`,
-		`#entry("Mai 2023 – Mai 2024", "Mitglied", org: "FH Aachen", body: "Kassenwart")`,
-		`#entry("Okt. 2024", "Stipendium", org: "Stiftung | Firma AG")`,
-	} {
-		if !strings.Contains(src, want) {
-			t.Errorf("source lacks %s:\n%s", want, src)
-		}
+	grouped := doc
+	grouped.PDF = PDFLayout{
+		Experience: []PDFRow{
+			{IDs: []string{"tutor-2", "tutor-1"}, Title: "Tutor", Text: new("Two courses.")},
+			{IDs: []string{"job"}, Place: "Acme only"},
+		},
+		Education: []PDFRow{{IDs: []string{"bsc"}}, {IDs: []string{"msc"}, ExamResultID: "master"}},
+		Awards:    []PDFRow{{IDs: []string{"grant-2", "grant-1"}, Place: "twice", Text: new("")}},
+		Volunteering: []PDFRow{
+			{IDs: []string{"helper"}, Text: new("")},
+			{IDs: []string{"chair", "member"}},
+		},
 	}
-	for _, notWant := range []string{"Nordrhein-Westfalen", "Politik", "Lange Begründung"} {
-		if strings.Contains(src, notWant) {
-			t.Errorf("source prints %q:\n%s", notWant, src)
+
+	tests := map[string]struct {
+		doc  Document
+		lang string
+		want []string
+	}{
+		"without rows": {doc: doc, lang: "en", want: []string{
+			`#entry("since Jan 2022", "Engineer", place: "Acme · Aachen", body: "Long text.")`,
+			`#entry("April 2021 – July 2021", "Tutor two", place: "University")`,
+			`#entry("Oct 2020 – Sep 2021", "Tutor one", place: "University")`,
+			`#entry("since 2026", "Cloud", place: "Acme · Public sector", body: "Short.")`,
+			`#entry("2025", "Shop", place: "Acme", body: "Whole text.")`,
+			`#entry("Oct 2020 – Sep 2022", "M.Sc.", place: "University · Grade 1.6")`,
+			`#entry("Oct 2017 – Sep 2020", "B.Sc.", place: "University", body: "Summary.")`,
+			`#entry("Oct 2023", "Grant", place: "Fund", body: "Reason.")`,
+			`#entry("Oct 2021", "Grant", place: "Fund")`,
+			`#entry("since Jan 2024", "Chair", place: "Club", body: "Runs it.")`,
+			`#entry("March 2020 – Dec 2023", "Member", place: "Club")`,
+			`#entry("May 2019 – June 2019", "Helper", place: "Shelter", body: "Long.")`,
+			`#entry("Sep 2022", "Thesis: Clouds", place: "1.0", body: "University")`,
+			`#entry("Aug 2017", "Entrance test", place: "passed")`,
+		}},
+		"with rows": {doc: grouped, lang: "de", want: []string{
+			`#entry("Okt. 2020 – Sept. 2021", "Tutor", place: "University", body: "Two courses.")`,
+			`#entry("seit Jan. 2022", "Engineer", place: "Acme only", body: "Long text.")`,
+			`#entry("seit 2026", "Cloud", place: "Acme · Public sector", body: "Short.")`,
+			`#entry("2025", "Shop", place: "Acme", body: "Whole text.")`,
+			`#entry("Okt. 2017 – Sept. 2020", "B.Sc.", place: "University", body: "Summary.")`,
+			`#entry("Okt. 2020 – Sept. 2022", "M.Sc.", place: "University · Note 1,6", body: "Thesis: Clouds (Note 1,0)")`,
+			`#entry("2021 – 2023", "Grant", place: "twice")`,
+			`#entry("Mai 2019 – Juni 2019", "Helper", place: "Shelter")`,
+			`#entry("seit März 2020", "Chair", place: "Club", body: "Runs it.")`,
+			`#entry("Aug. 2017", "Entrance test", place: "passed")`,
+		}},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			var got []string
+			for line := range strings.Lines(renderSource(t, tc.doc, tc.lang)) {
+				if strings.HasPrefix(line, "#entry(") {
+					got = append(got, strings.TrimSpace(line))
+				}
+			}
+			if diff := cmp.Diff(tc.want, got); diff != "" {
+				t.Errorf("entries (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
+
+func TestSpan(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]struct {
+		entries    []pdfSource
+		start, end string
+	}{
+		"earliest start and latest end": {[]pdfSource{{Start: "2022-05", End: "2023-05"}, {Start: "2021-05", End: "2022-05"}}, "2021-05", "2023-05"},
+		"an open entry keeps it open":   {[]pdfSource{{Start: "2022-05"}, {Start: "2021-05", End: "2023-05"}}, "2021-05", ""},
+		"a year ends in December":       {[]pdfSource{{Start: "2022-02", End: "2022-11"}, {Start: "2022", End: "2022"}}, "2022", "2022"},
+		"an entry without dates":        {[]pdfSource{{}, {Start: "2022-02", End: "2022-11"}}, "2022-02", "2022-11"},
+		"no dates":                      {[]pdfSource{{}, {}}, "", ""},
+	}
+	for name, tc := range tests {
+		if start, end := span(tc.entries); start != tc.start || end != tc.end {
+			t.Errorf("%s: span() = %q, %q, want %q, %q", name, start, end, tc.start, tc.end)
 		}
 	}
 }
 
-func TestSubtitle(t *testing.T) {
+func TestProfileHandle(t *testing.T) {
 	t.Parallel()
 
-	tests := []struct {
-		title string
-		parts []string
-		want  string
-	}{
-		{"T", []string{"A", "", " B "}, "A · B"},
-		{"T", []string{"A", "a"}, "A"},
-		{"Freelancer", []string{"Acme", "freelancer"}, "Acme"},
-		{"T", nil, ""},
+	for in, want := range map[string]string{
+		"https://github.com/example":          "example",
+		"https://www.linkedin.com/in/someone": "someone",
+		"https://github.com/example/":         "example",
+		"https://example.com/a%20b?tab=x#top": "a b",
+		"https://example.com/name/%20/":       "name",
+		"https://example.com":                 "",
+		"https://example.com/":                "",
+		"https://example.com/\x00":            "",
+		"":                                    "",
+	} {
+		if got := profileHandle(in); got != want {
+			t.Errorf("profileHandle(%q) = %q, want %q", in, got, want)
+		}
 	}
-	for _, tt := range tests {
-		if got := subtitle(tt.title, tt.parts...); got != tt.want {
-			t.Errorf("subtitle(%q, %q) = %q, want %q", tt.title, tt.parts, got, tt.want)
+}
+
+func TestWithoutExpansion(t *testing.T) {
+	t.Parallel()
+
+	for in, want := range map[string]string{
+		"Infrastructure as Code (IaC)": "Infrastructure as Code",
+		"Web (CSP, HSTS, CSRF) ":       "Web",
+		"C (ISO) compilers":            "C (ISO) compilers",
+		"(only)":                       "(only)",
+		"Go":                           "Go",
+	} {
+		if got := withoutExpansion(in); got != want {
+			t.Errorf("withoutExpansion(%q) = %q, want %q", in, got, want)
 		}
 	}
 	for in, want := range map[string]string{
@@ -623,22 +766,23 @@ func TestSubtitle(t *testing.T) {
 func TestPeriod(t *testing.T) {
 	t.Parallel()
 
-	l := pdfLabels["en"]
 	tests := []struct {
-		start, end string
-		ongoing    bool
-		want       string
+		lang, start, end string
+		want             string
 	}{
-		{"2020-01", "2021-03", true, "Jan 2020 – Mar 2021"},
-		{"2020-01", "", true, "Jan 2020 – present"},
-		{"2020-01", "", false, "Jan 2020"},
-		{"2021-09", "2021-09", true, "Sep 2021"},
-		{"2026", "2026", false, "2026"},
-		{"", "2022-05", false, "May 2022"},
+		{"en", "2020-01", "2021-03", "Jan 2020 – March 2021"},
+		{"de", "2020-01", "2021-03", "Jan. 2020 – März 2021"},
+		{"en", "2020-04", "", "since April 2020"},
+		{"de", "2020-04", "", "seit Apr. 2020"},
+		{"en", "2021-09", "2021-09", "Sep 2021"},
+		{"en", "2026", "2026", "2026"},
+		{"en", "2026", "", "since 2026"},
+		{"en", "", "2022-06", "June 2022"},
+		{"en", "", "", ""},
 	}
 	for _, tt := range tests {
-		if got := l.period(tt.start, tt.end, tt.ongoing); got != tt.want {
-			t.Errorf("period(%q, %q, %v) = %q, want %q", tt.start, tt.end, tt.ongoing, got, tt.want)
+		if got := pdfLabels[tt.lang].period(tt.start, tt.end); got != tt.want {
+			t.Errorf("%s: period(%q, %q) = %q, want %q", tt.lang, tt.start, tt.end, got, tt.want)
 		}
 	}
 }
@@ -684,16 +828,16 @@ func TestLoadPhoto(t *testing.T) {
 func TestBundledFonts(t *testing.T) {
 	t.Parallel()
 
-	for _, name := range []string{"Go-Regular.ttf", "Go-Bold.ttf"} {
+	for _, name := range []string{"Inter-Regular.ttf", "Inter-Medium.ttf", "Inter-SemiBold.ttf", "Inter-Bold.ttf"} {
 		data, err := fonts.ReadFile("templates/fonts/" + name)
 		if err != nil || len(data) == 0 {
 			t.Errorf("%s: %d bytes, %v", name, len(data), err)
 		}
 	}
-	if !strings.Contains(typstTemplate, `font: "Go"`) {
-		t.Error(`the template does not name the bundled font "Go"`)
+	if !strings.Contains(typstTemplate, `font: "Inter"`) {
+		t.Error(`the template does not name the bundled font "Inter"`)
 	}
-	if _, err := os.Stat(filepath.Join("templates", "fonts", "LICENSE")); err != nil {
+	if _, err := os.Stat(filepath.Join("templates", "fonts", "LICENSE.txt")); err != nil {
 		t.Errorf("the font licence is missing: %v", err)
 	}
 }

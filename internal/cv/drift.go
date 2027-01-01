@@ -63,7 +63,25 @@ func Drift(de, en Document) error {
 		problems = append(problems, errors.New("cv: drift: project order differs"))
 	}
 	problems = append(problems, projectGroupingDrift(de, en)...)
+	problems = append(problems, pdfLayoutDrift(de, en)...)
 	return errors.Join(problems...)
+}
+
+// pdfLayoutDrift reports a section whose PDF rows differ in number, order,
+// entries or exam result between the two files. Titles, places and texts are
+// prose and may differ.
+func pdfLayoutDrift(de, en Document) []error {
+	var problems []error
+	enSections := en.PDF.sections()
+	for i, section := range de.PDF.sections() {
+		if !slices.EqualFunc(section.Rows, enSections[i].Rows, func(a, b PDFRow) bool {
+			return slices.Equal(a.IDs, b.IDs) && a.ExamResultID == b.ExamResultID
+		}) {
+			problems = append(problems, fmt.Errorf(
+				"cv: drift: pdf.%s has other rows, order or references in the German file than in the English one", section.Name))
+		}
+	}
+	return problems
 }
 
 // projectGroupingDrift reports a project whose category or emoji differs

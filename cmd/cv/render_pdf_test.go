@@ -29,7 +29,7 @@ func fakeTypst(t *testing.T, script string) string {
 
 // copySource copies the source to the output, so the test can read back what
 // the CLI handed over. It fails unless the bundled font sits in --font-path.
-const copySource = `[ "$1" = compile ] && [ "$2" = --font-path ] && [ -f "$3/Go-Regular.ttf" ] && [ "$6" = --ignore-system-fonts ] && cp "$4" "$5"`
+const copySource = `[ "$1" = compile ] && [ "$2" = --font-path ] && [ -f "$3/Inter-Regular.ttf" ] && [ "$6" = --ignore-system-fonts ] && cp "$4" "$5"`
 
 // copyWithPhoto is copySource that also fails unless the portrait sits next
 // to the source, where the template reads it.
@@ -89,7 +89,7 @@ func TestRunRenderPDF(t *testing.T) {
 			}
 			src := readFile(t, filepath.Join(out, "cv.en.pdf"))
 			// render-pair holds one skill, of the level expert.
-			if got := strings.Contains(src, `("Expert", (`); got != (name == "on") {
+			if got := strings.Contains(src, `("Expert", true, (`); got != (name == "on") {
 				t.Errorf("%s: the source prints the skill level = %t:\n%s", name, got, src)
 			}
 		}

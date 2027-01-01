@@ -62,6 +62,8 @@ COPY --from=pdf /out/pdf /pdf
 ENV CVD_PDF_DIR=/pdf
 # The image carries content, so the terms travel with it.
 COPY LICENSE NOTICE /
+# The PDFs and the binary carry the font Inter.
+COPY internal/cv/templates/fonts/LICENSE.txt /LICENSE-Inter.txt
 
 USER 65532:65532
 EXPOSE 8080 9090

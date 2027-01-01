@@ -86,6 +86,30 @@ func saveLogo(ctx context.Context, origin, token, path, digest, dir string) erro
 }
 ```
 
+## 🖨️ PDF rows
+
+`cv render pdf` prints one row per entry, in file order, from the fields of the entry. The optional key `pdf` in a language file changes this for `experience`, `engagements`, `education`, `awards` and `volunteering`. A section you leave out keeps one row per entry. The JSON never contains this key, and it keeps every entry in full.
+
+```yaml
+pdf:
+  education:
+    - ids: [example-university-msc]
+      exam_result_id: master-thesis
+    - ids: [example-university-bsc]
+  awards:
+    - ids: [example-grant-2024, example-grant-2023]
+      title: Example grant
+      place: two years in a row
+      text: ""
+```
+
+- `ids` names the entries of the row. List every entry of the section exactly once. The rows print in the order you write them.
+- The dates come from the entries. A group runs from the earliest start to the latest end, and it stays open while one of its entries has no end. Grouped awards print years only.
+- `title`, `place` and `text` are optional and replace what the first entry of the row says. `text: ""` prints no text.
+- `exam_result_id` works in `education` only. It prints the name and the grade of that exam result below the degree and removes it from the exam results.
+
+`cv validate` rejects an ID that is unknown, repeated, missing or from another section, and an exam result that is unknown or used twice. Both language files need the same groups, order and exam results. The texts may differ.
+
 ## 🔒 Reader access
 
 All `/v1` requests require a bearer token. Before upgrading anonymous clients, give each server its own token and mount the verifier file on cvd. Without a file cvd denies all API requests. Health and metrics are unchanged. Keep cvd behind the VPN and keep tokens out of browsers.

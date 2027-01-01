@@ -3,6 +3,7 @@
 package cv
 
 import (
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -20,8 +21,9 @@ func noSpace(s string) string {
 // TestPDFPrintsPayloadsLiterally compiles data full of typst syntax with the
 // real typst and reads the text layer back: every payload prints as the text
 // it is, and nothing is read from typst's working directory. The payloads sit
-// in every free text the PDF prints: a position's title, employer and summary,
-// the email, and a profile's platform and URL.
+// in every kind of free text the PDF prints: the fields of an entry, the title,
+// place and text of a PDF row, a skill, the email, and the platform and URL of
+// a profile.
 func TestPDFPrintsPayloadsLiterally(t *testing.T) {
 	t.Parallel()
 
@@ -31,6 +33,9 @@ func TestPDFPrintsPayloadsLiterally(t *testing.T) {
 		// printed is the payload as the text layer holds it: the payload
 		// itself, unless a control character has no printed form.
 		printed string
+		// reorders is set when the payload changes the reading order of the
+		// rest of its line, so only texts that start a line can be compared.
+		reorders bool
 	}{
 		{name: "read call", payload: `#read("cv.typ")`},
 		{name: "read of an absolute path", payload: `#read("/etc/passwd")`},
@@ -42,7 +47,7 @@ func TestPDFPrintsPayloadsLiterally(t *testing.T) {
 		{name: "nul byte", payload: "before\x00after", printed: "beforeafter"},
 		// The override reverses what follows it, as it does in any text:
 		// pdftotext reads "right" as "thgir", wrapped in bidi marks.
-		{name: "right to left override", payload: "left\u202eright", printed: "left"},
+		{name: "right to left override", payload: "left\u202eright", printed: "left", reorders: true},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -55,12 +60,23 @@ func TestPDFPrintsPayloadsLiterally(t *testing.T) {
 					Employer: "Employer " + tc.payload,
 					Summary:  "Summary " + tc.payload,
 				}},
+				Volunteering: []VolunteeringEntry{{ID: "v", Organisation: "O", Role: "R", Start: "2020-01"}},
+				PDF: PDFLayout{Volunteering: []PDFRow{{
+					IDs:   []string{"v"},
+					Title: "RowTitle " + tc.payload,
+					Place: "RowPlace " + tc.payload,
+					Text:  new("RowText " + tc.payload),
+				}}},
+				SkillCategories: []SkillCategoryEntry{{ID: "c", Name: "Category"}},
+				Skills: []SkillEntry{
+					{ID: "s", Name: "Chip " + tc.payload + "!", Level: LevelProficient, Category: "c"},
+				},
 				Contact: Contact{
 					Email: "mail" + tc.payload + "@example.com",
-					Profiles: []Profile{{
-						Platform: "Platform " + tc.payload,
-						URL:      "https://example.com/" + tc.payload,
-					}},
+					Profiles: []Profile{
+						{Platform: "Platform " + tc.payload, URL: "https://example.com/" + tc.payload},
+						{Platform: "Handle", URL: "https://example.com/" + url.PathEscape("name "+tc.payload)},
+					},
 				},
 			}
 			text := pdfText(t, compileReal(t, doc, "en"))
@@ -72,16 +88,21 @@ func TestPDFPrintsPayloadsLiterally(t *testing.T) {
 			if printed == "" {
 				printed = tc.payload
 			}
-			// The narrow sidebar wraps the email wherever it likes, so the
-			// comparison ignores whitespace.
-			bare := noSpace(text)
-			for _, want := range []string{
+			wants := []string{
 				"Title " + printed,
-				"Employer " + printed,
 				"Summary " + printed,
+				"RowTitle " + printed,
+				"RowText " + printed,
 				"mail" + printed,
 				"Platform " + printed,
-			} {
+			}
+			if !tc.reorders {
+				wants = append(wants, "Employer "+printed, "RowPlace "+printed, "Chip "+printed, "Handle: name "+printed)
+			}
+			// A long text wraps wherever it likes, so the comparison ignores
+			// whitespace.
+			bare := noSpace(text)
+			for _, want := range wants {
 				if !strings.Contains(bare, noSpace(want)) {
 					t.Errorf("text layer lacks %q:\n%s", want, text)
 				}

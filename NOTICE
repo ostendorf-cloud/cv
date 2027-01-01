@@ -57,10 +57,13 @@ The direct dependencies, and the licence each one carries:
 - `github.com/spf13/cobra`: Apache License 2.0
 - `gopkg.in/yaml.v3`: MIT and Apache License 2.0
 
-The PDF embeds the Go fonts, Go Regular and Go Bold, copied from
-`golang.org/x/image/font/gofont/ttfs` into `internal/cv/templates/fonts/`.
-They carry the BSD 3-Clause licence of the Go project, reproduced in full in
-`internal/cv/templates/fonts/LICENSE`.
+The programs and the PDF embed the font Inter 4.1 in the weights Regular,
+Medium, SemiBold and Bold. The files in `internal/cv/templates/fonts/` are
+copied from `extras/ttf` of
+https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip.
+Copyright (c) 2016 The Inter Project Authors. Inter carries the SIL Open Font
+License 1.1, reproduced in full in `internal/cv/templates/fonts/LICENSE.txt`
+and, in the container image, in `/LICENSE-Inter.txt`.
 
 Each dependency's full licence text ships with the dependency itself, in the
 Go module cache, and is not reproduced here. The complete set, including
