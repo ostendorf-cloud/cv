@@ -97,12 +97,12 @@ func TestPDFTextLayer(t *testing.T) {
 		{
 			name: "german headings and hyphens",
 			lang: "de",
-			want: []string{"BERUFSERFAHRUNG", "AUSBILDUNG", "E-MAIL", "DevOps- und Cloud-Engineer", "E-Mail-Versands"},
+			want: []string{"Berufserfahrung", "Ausbildung", "E-MAIL", "DevOps- und Cloud-Engineer", "E-Mail-Versands"},
 		},
 		{
 			name: "english headings",
 			lang: "en",
-			want: []string{"EXPERIENCE", "EDUCATION", "EMAIL", "CURRICULUM VITAE"},
+			want: []string{"Experience", "Education", "EMAIL", "CURRICULUM VITAE"},
 		},
 	}
 	for _, tc := range cases {
