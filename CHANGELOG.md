@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.4.0](https://github.com/ostendorf-cloud/cv/compare/v0.3.0...v0.4.0) (2027-01-01)
+
+### Features
+
+- **pdf:** print the CV in the accepted two page layout ([#28](https://github.com/ostendorf-cloud/cv/pull/28))
+
 ## [v0.3.0](https://github.com/ostendorf-cloud/cv/compare/v0.2.1...v0.3.0) (2026-12-31)
 
 ### Features
