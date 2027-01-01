@@ -141,8 +141,68 @@ func Validate(doc Document, source string) error {
 	}
 
 	v.skillEvidence(doc)
+	v.pdfLayout(doc)
 
 	return v.err()
+}
+
+// pdfLayout checks that the rows of every section with rows name each entry
+// of that section exactly once, so no entry silently drops out of the PDF.
+func (v *validator) pdfLayout(doc Document) {
+	sources := sectionIDs(doc)
+	exams := toSet(ids(doc.ExamResults))
+	usedExams := map[string]bool{}
+	for _, section := range doc.PDF.sections() {
+		if len(section.Rows) == 0 {
+			continue
+		}
+		known := toSet(sources[section.Name])
+		used := map[string]bool{}
+		for i, row := range section.Rows {
+			ref := fmt.Sprintf("pdf.%s[%d]", section.Name, i)
+			if len(row.IDs) == 0 {
+				v.fail(ref, "ids: is required")
+			}
+			for _, id := range row.IDs {
+				switch {
+				case !known[id]:
+					v.fail(ref, "ids: no entry with id %q exists in %s", id, section.Name)
+				case used[id]:
+					v.fail(ref, "ids: %q is already used", id)
+				}
+				used[id] = true
+			}
+			if row.Title != "" {
+				v.publicText(ref, "title", row.Title)
+			}
+			if row.Place != "" {
+				v.publicText(ref, "place", row.Place)
+			}
+			if row.Text != nil && *row.Text != "" {
+				v.publicText(ref, "text", *row.Text)
+			}
+			v.pdfExamResult(ref, section.Name, row.ExamResultID, exams, usedExams)
+		}
+		for _, id := range sources[section.Name] {
+			if !used[id] {
+				v.fail("pdf."+section.Name, "no row names %q", id)
+			}
+		}
+	}
+}
+
+func (v *validator) pdfExamResult(ref, section, id string, exams, used map[string]bool) {
+	switch {
+	case id == "":
+		return
+	case section != "education":
+		v.fail(ref, "exam_result_id: only an education row can name an exam result")
+	case !exams[id]:
+		v.fail(ref, "exam_result_id: no exam result with id %q exists", id)
+	case used[id]:
+		v.fail(ref, "exam_result_id: %q is already used", id)
+	}
+	used[id] = true
 }
 
 // project checks the optional fields of a project when they are set.

@@ -88,6 +88,48 @@ type Document struct {
 	// SkillCategories groups Skills. Tools sits last, like the JSON key.
 	SkillCategories []SkillCategoryEntry `yaml:"skill_categories"`
 	Tools           []ToolEntry          `yaml:"tools"`
+
+	// PDF changes how sections print in the PDF. Only RenderTypst reads it.
+	PDF PDFLayout `yaml:"pdf"`
+}
+
+// PDFLayout holds the printed rows of the sections that do not print one row
+// per entry. A section without rows prints every entry in file order. A
+// section with rows names each of its entries exactly once.
+type PDFLayout struct {
+	Experience   []PDFRow `yaml:"experience"`
+	Engagements  []PDFRow `yaml:"engagements"`
+	Education    []PDFRow `yaml:"education"`
+	Awards       []PDFRow `yaml:"awards"`
+	Volunteering []PDFRow `yaml:"volunteering"`
+}
+
+// PDFRow is one printed row for one or more entries of a section. The dates
+// span all entries. An unset Title, Place or Text comes from the first entry,
+// and a Text set to "" prints none. ExamResultID adds an exam result to the
+// text of an education row and takes it out of the exam results.
+type PDFRow struct {
+	IDs          []string `yaml:"ids"`
+	Title        string   `yaml:"title,omitempty"`
+	Place        string   `yaml:"place,omitempty"`
+	Text         *string  `yaml:"text,omitempty"`
+	ExamResultID string   `yaml:"exam_result_id,omitempty"`
+}
+
+// pdfLayoutSection is the rows of one section under its name in sectionIDs.
+type pdfLayoutSection struct {
+	Name string
+	Rows []PDFRow
+}
+
+func (p PDFLayout) sections() []pdfLayoutSection {
+	return []pdfLayoutSection{
+		{"experience", p.Experience},
+		{"engagements", p.Engagements},
+		{"education", p.Education},
+		{"awards", p.Awards},
+		{"volunteering", p.Volunteering},
+	}
 }
 
 // ExperienceEntry is one career entry. Required: ID, Employer, Title, Start.
