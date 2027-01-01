@@ -1629,6 +1629,70 @@ engagements:
       für Credential Provider aufbaut. Getestet wurde in einer eigens aufgebauten Umgebung mit einem Kubernetes-Cluster,
       Vault und einer Harbor-Registry.
 
+# So drucken die Abschnitte im PDF. Jede Zeile nennt ihre Einträge über deren ids, Datum und Noten kommen aus den
+# Einträgen. Ohne title, place und text gelten die Angaben des ersten Eintrags. Das JSON enthält diesen Teil nicht.
+pdf:
+  experience:
+    - ids: [stackmeister-devops-cloud-engineer]
+    - ids: [self-employed-event-technician]
+    - ids: [cancom-working-student]
+    - ids: [cancom-internship-semester]
+    - ids: [cancom-working-student-2022]
+    - ids:
+        - fh-tutor-math-precourse-2022
+        - fh-tutor-hoehere-mathematik-2
+        - fh-tutor-informatik-grundlagen
+        - fh-tutor-hoehere-mathematik-1
+        - fh-tutor-math-precourse-2021
+      title: Tutor für Mathematik und Informatik
+      text: >-
+        Höhere Mathematik 1 und 2, Grundlagen der Informatik und höhere Programmiersprachen, zweimal der
+        Mathematik-Vorkurs.
+  engagements:
+    - ids: [openstack-private-cloud-platform]
+    - ids: [magnum-kubernetes-poc]
+    - ids: [vmware-migration-public-sector]
+    - ids: [vmware-migration-sovereign-cloud]
+      place: Stackmeister
+    - ids: [kubernetes-self-service-automation]
+      place: CANCOM
+    - ids: [cluster-api-provider-openstack]
+      place: CANCOM
+    - ids: [kubelet-credential-provider]
+      place: CANCOM
+  education:
+    - ids: [fh-aachen-msc-computer-science]
+      exam_result_id: master-thesis
+    - ids: [fh-aachen-bsc-computer-science]
+      exam_result_id: bachelor-thesis
+    - ids: [goethe-gymnasium-abitur]
+  awards:
+    - ids: [ehrenplakette-fh-aachen-2024]
+    - ids:
+        - deutschlandstipendium-2024
+        - deutschlandstipendium-2023
+        - deutschlandstipendium-2022
+        - deutschlandstipendium-2021
+      title: Deutschlandstipendium der FH Aachen
+      place: viermal in Folge
+      text: Gefördert von SOPTIM, Kabelwerk Eupen und zweimal VIA Consulting & Development.
+    - ids: [hans-riegel-fachpreis-2019]
+  volunteering:
+    - ids: [cncf-community-group-organizer]
+      title: Mitorganisator Cloud Native Aachen
+      place: Community Group der CNCF
+      text: ""
+    - ids: [studierendenparlament-2025, studierendenparlament-2024, studierendenparlament-2023]
+      title: Studierendenparlament
+      text: Kassenprüfer der Studierendenschaft, zuletzt Vorsitzender des Haushaltsausschusses.
+    - ids: [fachschaftsrat-2025, fachschaftsrat-2024, fachschaftsrat-2023, fachschaftsrat-2022, fachschaftsrat-2021]
+      title: Fachschaftsrat Elektrotechnik und Informationstechnik
+      place: FH Aachen
+      text: Vorsitzender, Kassenwart und IT-Referent.
+    - ids: [berufungskommission]
+      place: FH Aachen
+    - ids: [scheune-ibbenbueren]
+
 # Die Werkzeuge liegen noch nicht vor. Einträge (id, name, group, description) nur mit echten
 # Daten ergänzen, nie mit Hostname, Adresse oder Port: `cv validate` lehnt diese ab.
 tools: []
